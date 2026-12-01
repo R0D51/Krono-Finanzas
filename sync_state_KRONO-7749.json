@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796153215131,
+  "updatedAt": 1796155879414,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -77,81 +77,13 @@
     "gtask_OGw1RlpwWHBQX3EzNURiag",
     "gtask_dU9NZVJiTXdJTjZNUnpSMA"
   ],
-  "externalCommandHistory": [
-    {
-      "id": "gtask_dU9NZVJiTXdJTjZNUnpSMA",
-      "command": "Tarea: Gasto de 38,532 pesos Gasto de 38,532 pesos en crédito a 6 cuotas.",
-      "date": "04:14 p. m."
-    },
-    {
-      "id": "gtask_OGw1RlpwWHBQX3EzNURiag",
-      "command": "Pagué la cuota de este mes en efectivo",
-      "date": "04:12 p. m."
-    },
-    {
-      "id": "gtask_ZGNDeUpwbE9UdnhSTmhOWg",
-      "command": "Pagué la cuota de este mes de la tarjeta de crédito con efectivo",
-      "date": "05:13 p. m."
-    },
-    {
-      "id": "gtask_SGt3TzhSSmR3Y0RIRVhlaQ",
-      "command": "Gasté 1,500 pesos en tres cuotas con crédito",
-      "date": "05:12 p. m."
-    },
-    {
-      "id": "gtask_V3JKYThVUHJXa1JfNVV0cA",
-      "command": "Gasté 1500 pesos en crédito en 4 cuotas",
-      "date": "03:01 p. m."
-    },
-    {
-      "id": "gtask_QUhYYXBVUDRsUnpuT3o2LQ",
-      "command": "Gasté 1500 pesos en efectivo",
-      "date": "02:52 p. m."
-    },
-    {
-      "id": "gtask_STBrUXNSLXlsZFRYUEN5bA",
-      "command": "Gasté 1500 pesos en efectivo",
-      "date": "02:41 p. m."
-    },
-    {
-      "id": "gtask_dHlZV1lSSTRYWjgwc1JXVA",
-      "command": "gaste 1500 en 3 cuotas",
-      "date": "10:55 a. m."
-    },
-    {
-      "id": "gtask_LVBnWnc2UDczZXA0TjN4bQ",
-      "command": "Gasté 1500 pesos en 3 cuotas - Regalo",
-      "date": "10:53 a. m."
-    },
-    {
-      "id": "gtask_ZDNqdmxTM2htNHFnN1JFeQ",
-      "command": "Gasto $2.500 en 10 cuotas Gasto de 2500 pesos en 10 cuotas (250 pesos por cuota), registrado ayer (23 de noviembre de 2026).",
-      "date": "12:58 a. m."
-    }
-  ],
+  "externalCommandHistory": [],
   "accounts": [
     {
-      "id": "acc_uyu",
-      "name": "Cuenta Itaú / Débito",
-      "currency": "UYU",
-      "balance": 0,
-      "color": "from-cyan-400 to-blue-500",
-      "icon": "🏦"
-    },
-    {
-      "id": "acc_usd",
-      "name": "Ahorro Dólares",
-      "currency": "USD",
-      "balance": 0,
-      "color": "from-emerald-400 to-teal-500",
-      "icon": "💵"
-    },
-    {
       "id": "acc_cash",
-      "name": "Efectivo / Billetera",
+      "name": "Efectivo",
       "currency": "UYU",
       "balance": 0,
-      "color": "from-violet-400 to-purple-500",
       "icon": "👛"
     }
   ],
@@ -159,269 +91,47 @@
     {
       "id": "cat_food",
       "name": "Comida y Súper",
-      "limit": 18000,
+      "limit": 0,
       "icon": "🛒",
       "color": "#06b6d4"
     },
     {
-      "id": "cat_trans",
-      "name": "Ruta y Combustible",
-      "limit": 8500,
-      "icon": "⛽",
+      "id": "cat_services",
+      "name": "Servicios y Luz",
+      "limit": 0,
+      "icon": "⚡",
       "color": "#8b5cf6"
     },
     {
-      "id": "cat_tech",
-      "name": "Electrónica y Proyectos",
-      "limit": 12000,
-      "icon": "⚡",
+      "id": "cat_transport",
+      "name": "Transporte y Nafta",
+      "limit": 0,
+      "icon": "🚗",
       "color": "#10b981"
-    },
-    {
-      "id": "cat_home",
-      "name": "Hogar y Servicios",
-      "limit": 15000,
-      "icon": "🏠",
-      "color": "#f59e0b"
-    },
-    {
-      "id": "cat_lei",
-      "name": "Salidas y Ocio",
-      "limit": 7500,
-      "icon": "🎬",
-      "color": "#ec4899"
     }
   ],
-  "creditCards": [
-    {
-      "id": "card_itau_visa",
-      "name": "Itaú Visa",
-      "brand": "Visa",
-      "bank": "Itaú",
-      "currency": "UYU",
-      "closingDay": "3",
-      "dueDay": "25",
-      "creditLimit": 20000,
-      "tempLimitIncreases": [
-        {
-          "id": "tlim_1795645310994_7",
-          "amount": 30000,
-          "currency": "UYU",
-          "expiresAt": "2026-11-30",
-          "note": "Aumento transitorio",
-          "createdAt": 1795645310994
-        }
-      ]
-    },
-    {
-      "id": "card_ita%C3%BA%20dolares",
-      "name": "Itaú Dolares",
-      "bank": "",
-      "brand": "Visa",
-      "currency": "UYU",
-      "closingDay": "",
-      "dueDay": ""
-    }
-  ],
-  "debts": [
-    {
-      "id": "debt_1795720446298_542",
-      "title": "Gasto en crédito",
-      "counterparty": "Itaú Visa",
-      "paymentMethod": "credit_card",
-      "cardName": "Itaú Visa",
-      "installmentsCount": 6,
-      "paidInstallments": 4,
-      "amount": 38532,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "pending",
-      "notes": "",
-      "createdAt": 1795720446298,
-      "lastPaidAt": 1795727899922
-    },
-    {
-      "id": "debt_sync_tx_ai_1795637550371_101_745",
-      "title": "Gasté en tres cuotas con crédito",
-      "counterparty": "Itaú Visa",
-      "paymentMethod": "credit_card",
-      "cardName": "Itaú Visa",
-      "installmentsCount": 3,
-      "paidInstallments": 3,
-      "amount": 1500,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1795637550371,
-      "lastPaidAt": 1795720396214,
-      "settledAt": 1795720396214
-    },
-    {
-      "id": "debt_sync_tx_debt_1795484236579_375_470",
-      "title": "📉 Deuda: Compra (Itaú Visa) • 12 cuotas",
-      "counterparty": "Itaú Dolares",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 12,
-      "paidInstallments": 12,
-      "amount": 100000,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1795484236579,
-      "settledAt": 1795492598852
-    },
-    {
-      "id": "debt_1795489618983_998",
-      "title": "Compra financiada",
-      "counterparty": "Itaú Pesos",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 5,
-      "paidInstallments": 5,
-      "amount": 3500,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1795489618983,
-      "settledAt": 1795489643073
-    },
-    {
-      "id": "debt_1795489596681_398",
-      "title": "Compra financiada",
-      "counterparty": "Itaú Pesos",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 5,
-      "paidInstallments": 5,
-      "amount": 3500,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1795489596681,
-      "settledAt": 1795489643073
-    },
-    {
-      "id": "debt_1795488863401_812",
-      "title": "Compra financiada",
-      "counterparty": "Itaú Pesos",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 5,
-      "paidInstallments": 5,
-      "amount": 5000,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1795488863401,
-      "settledAt": 1795489643073
-    },
-    {
-      "id": "debt_1795488694893_468",
-      "title": "Gasto en cuotas",
-      "counterparty": "Itaú Pesos",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 5,
-      "paidInstallments": 5,
-      "amount": 3500,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1795488694893,
-      "settledAt": 1795488818778
-    },
-    {
-      "id": "debt_1795461994607_298",
-      "title": "Prueba",
-      "counterparty": "Milonga",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 3,
-      "paidInstallments": 3,
-      "amount": 456,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "Cosso Pero Pum",
-      "createdAt": 1795461994607,
-      "settledAt": 1795482996299
-    },
-    {
-      "id": "debt_1795461568642_995",
-      "title": "Compu",
-      "counterparty": "CDR",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 12,
-      "paidInstallments": 12,
-      "amount": 36000,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1795461568642,
-      "settledAt": 1795482996299
-    },
-    {
-      "id": "debt_1795461189346_365",
-      "title": "Porton",
-      "counterparty": "Zodimac",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 12,
-      "paidInstallments": 12,
-      "amount": 13000,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "23/11",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1795461189346,
-      "settledAt": 1795482996299
-    },
-    {
-      "id": "debt_demo_1",
-      "title": "Préstamo a amigo / Crédito",
-      "counterparty": "Lucas",
-      "amount": 3500,
-      "currency": "UYU",
-      "kind": "credit",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "settledAt": 1795318631934
-    },
-    {
-      "id": "debt_demo_2",
-      "title": "Cuota pendiente / Deuda",
-      "counterparty": "Tarjeta / Comercio",
-      "amount": 180,
-      "currency": "USD",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "settledAt": 1795318733832
-    }
-  ],
+  "creditCards": [],
+  "debts": [],
   "transactions": [],
   "recurringExpenses": [],
   "savingsGoals": [],
-  "deletedIds": {}
+  "deletedIds": {
+    "acc_uyu": 1796155879414,
+    "acc_usd": 1796155879414,
+    "card_itau_visa": 1796155879414,
+    "card_ita%C3%BA%20dolares": 1796155879414,
+    "debt_1795720446298_542": 1796155879414,
+    "debt_sync_tx_ai_1795637550371_101_745": 1796155879414,
+    "debt_sync_tx_debt_1795484236579_375_470": 1796155879414,
+    "debt_1795489618983_998": 1796155879414,
+    "debt_1795489596681_398": 1796155879414,
+    "debt_1795488863401_812": 1796155879414,
+    "debt_1795488694893_468": 1796155879414,
+    "debt_1795461994607_298": 1796155879414,
+    "debt_1795461568642_995": 1796155879414,
+    "debt_1795461189346_365": 1796155879414,
+    "debt_demo_1": 1796155879414,
+    "debt_demo_2": 1796155879414
+  },
+  "resetAt": 1796155879414
 }
