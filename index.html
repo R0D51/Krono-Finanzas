@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.84
+    // KRONO OTA BOOTLOADER v6.5.85
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1014,7 +1014,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.84';
+    const APP_BASE_VERSION = '6.5.85';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1027,8 +1027,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.84',
-      lastReleaseNotes: 'v6.5.84: Botón "Desde Cero" completo: reinicia todos los valores monetarios a $ 0, elimina movimientos, créditos, deudas, tarjetas, gastos fijos, metas y cuentas creadas, dejando únicamente la cuenta Efectivo en $ 0 con propagación segura a la nube.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.85',
+      lastReleaseNotes: 'v6.5.85: Gemini ahora puede crear y actualizar cuentas bancarias/billeteras y tarjetas de crédito completas (banco, marca, moneda, límite, día de cierre y vencimiento) por voz, texto o Google Tasks.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -5010,7 +5010,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         exchangeRate: Number(state.exchangeRate) || 41.5,
         accounts: (state.accounts || []).map(a => ({ id: a.id, name: a.name, currency: a.currency, balance: a.balance })),
         budgets: (state.budgets || []).map(b => ({ name: b.name, limit: b.limit })),
-        creditCards: (state.creditCards || []).map(c => ({ id: c.id, name: c.name, bank: c.bank, brand: c.brand, currency: c.currency, closingDay: c.closingDay, dueDay: c.dueDay })),
+        creditCards: (state.creditCards || []).map(c => ({ id: c.id, name: c.name, bank: c.bank, brand: c.brand, currency: c.currency, creditLimit: Number(c.creditLimit) || 0, closingDay: c.closingDay, dueDay: c.dueDay })),
         openDebts: (state.debts || []).filter(d => d.status !== 'settled').map(d => {
           const instCount = Math.max(1, parseInt(d.installmentsCount, 10) || 1);
           const paidInst = Math.max(0, Math.min(instCount, parseInt(d.paidInstallments, 10) || 0));
@@ -5097,7 +5097,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             contents: [{ role: 'user', parts: [{ text: compactPrompt }] }],
             generationConfig: {
               temperature: 0,
-              maxOutputTokens: 512,
+              maxOutputTokens: 1024,
               responseMimeType: 'application/json'
             }
           })
@@ -5141,6 +5141,11 @@ input[type=number]::-webkit-outer-spin-button:hover {
         '   - Sin decir "todo" ni "saldo total": scope="current_installments".',
         '   - Solo usá scope="full_balance" si dice explícitamente "todo" o "saldo total".',
         '4) Consulta de saldo o patrimonio: {"op":"query_balance","accountQuery":"nombre cuenta o vacío"}',
+        '5) Crear o actualizar cuenta bancaria/billetera: {"op":"create_account","name":"Nombre cuenta","currency":"UYU|USD","balance":0,"icon":"🏦|💵|👛|📱"}',
+        '   - Usá create_account cuando el usuario diga "creá/agregá/tengo una cuenta...", "sumá la cuenta..." o quiera fijar el saldo inicial de una cuenta nueva o existente. Podés emitir varias acciones si nombra varias cuentas.',
+        '6) Crear o actualizar tarjeta de crédito: {"op":"create_credit_card","name":"Itaú Visa","bank":"Itaú","brand":"Visa|Mastercard|Oca|Amex|Cabal|Comercio","currency":"UYU|USD","creditLimit":60000,"closingDay":"3","dueDay":"15"}',
+        '   - Usá create_credit_card cuando el usuario diga "creá/agregá/tengo la tarjeta..." o pida configurar límite, cierre o vencimiento de una tarjeta. closingDay y dueDay deben ser solo el número de día (ej. "3", "15") o vacío si no se indica.',
+        '   - Si el usuario pide crear cuentas/tarjetas y además movimientos en la misma frase, devolvé primero create_account / create_credit_card y luego los movimientos.',
         `Contexto:${JSON.stringify(ctx)}`,
         `Frase:"${commandText}"`
       ].join('\n');
@@ -5431,6 +5436,118 @@ input[type=number]::-webkit-outer-spin-button:hover {
             summaryParts.push(`${payMethod === 'personal' ? 'Préstamo' : 'Tarjeta'}: ${act.title || ''} (${formatMoney(totalAmt, cur)}${cuotaTag})`);
             executedAny = true;
           }
+        } else if (act.op === 'create_account') {
+          const accName = String(act.name || '').trim();
+          if (accName) {
+            if (!Array.isArray(state.accounts)) state.accounts = [];
+            const rawCur = String(act.currency || '').trim();
+            const hasExplicitCur = Boolean(rawCur);
+            const cur = hasExplicitCur
+              ? (/usd|dolar|dólar|u\$s|verdes/i.test(rawCur) ? 'USD' : 'UYU')
+              : (state.defaultCurrency || 'UYU');
+            const hasExplicitBal = act.balance !== undefined && act.balance !== null && act.balance !== '' && !isNaN(Number(act.balance));
+            const bal = hasExplicitBal ? Number(Number(act.balance).toFixed(2)) : 0;
+            const inferAccIcon = (n, c) => {
+              const nn = normalizeStr(n);
+              if (/efectivo|billetera|cash|mano/.test(nn)) return '👛';
+              if (/prex|midinero|mercadopago|mercado pago|oca blue|billetera/.test(nn)) return '📱';
+              if (c === 'USD' || /ahorro|dolar/.test(nn)) return '💵';
+              return '🏦';
+            };
+            const icon = String(act.icon || '').trim() || inferAccIcon(accName, cur);
+            const normTarget = normalizeStr(accName);
+            const existing = state.accounts.find(a => normalizeStr(a.name || '') === normTarget);
+            if (existing) {
+              if (hasExplicitCur) existing.currency = cur;
+              if (hasExplicitBal) existing.balance = bal;
+              if (act.icon && String(act.icon).trim()) existing.icon = String(act.icon).trim();
+              existing.updatedAt = Date.now();
+              spawnFloatingBurst(`${existing.icon || '🏦'} ${existing.name} (${formatMoney(existing.balance, existing.currency)})`, true);
+              summaryParts.push(`Cuenta actualizada: ${existing.name} (${formatMoney(existing.balance, existing.currency)})`);
+            } else {
+              const newAcc = {
+                id: 'acc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name: accName,
+                currency: cur,
+                balance: bal,
+                icon,
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+              };
+              state.accounts.push(newAcc);
+              spawnFloatingBurst(`${icon} Cuenta ${accName} (${formatMoney(bal, cur)})`, true);
+              summaryParts.push(`Cuenta creada: ${accName} (${formatMoney(bal, cur)})`);
+            }
+            executedAny = true;
+          }
+        } else if (act.op === 'create_credit_card') {
+          const cardName = String(act.name || '').trim();
+          if (cardName) {
+            if (!Array.isArray(state.creditCards)) state.creditCards = [];
+            const rawCur = String(act.currency || '').trim();
+            const hasExplicitCur = Boolean(rawCur);
+            const cur = hasExplicitCur
+              ? (/usd|dolar|dólar|u\$s|verdes/i.test(rawCur) ? 'USD' : 'UYU')
+              : (state.defaultCurrency || 'UYU');
+            const inferBrand = (n, rawB) => {
+              const b = String(rawB || '').trim();
+              if (b) return b;
+              const nn = normalizeStr(n);
+              if (/master/.test(nn)) return 'Mastercard';
+              if (/\boca\b/.test(nn)) return 'Oca';
+              if (/amex|american/.test(nn)) return 'Amex';
+              if (/cabal/.test(nn)) return 'Cabal';
+              if (/zodimac|tienda|comercio|creditel|passcard/.test(nn)) return 'Comercio';
+              return 'Visa';
+            };
+            const bank = String(act.bank || '').trim();
+            const brand = inferBrand(cardName, act.brand);
+            const hasLimit = act.creditLimit !== undefined && act.creditLimit !== null && act.creditLimit !== '' && !isNaN(Number(act.creditLimit)) && Number(act.creditLimit) >= 0;
+            const limitVal = hasLimit ? Math.max(0, Number(act.creditLimit)) : 0;
+            const closingDay = String(act.closingDay ?? '').replace(/[^0-9/]/g, '').trim();
+            const dueDay = String(act.dueDay ?? '').replace(/[^0-9/]/g, '').trim();
+            const normTarget = normalizeStr(cardName);
+            const existing = state.creditCards.find(c => normalizeStr(c.name || '') === normTarget);
+            if (existing) {
+              if (bank) existing.bank = bank;
+              if (act.brand && String(act.brand).trim()) existing.brand = brand;
+              if (hasExplicitCur) existing.currency = cur;
+              if (hasLimit && limitVal > 0) existing.creditLimit = limitVal;
+              if (closingDay) existing.closingDay = closingDay;
+              if (dueDay) existing.dueDay = dueDay;
+              existing.updatedAt = Date.now();
+              const metaDesc = [
+                existing.creditLimit > 0 ? ('límite ' + formatMoney(existing.creditLimit, existing.currency || 'UYU')) : '',
+                existing.closingDay ? ('cierre día ' + existing.closingDay) : '',
+                existing.dueDay ? ('vto. día ' + existing.dueDay) : ''
+              ].filter(Boolean).join(', ');
+              spawnFloatingBurst(`💳 Tarjeta ${existing.name} actualizada`, true);
+              summaryParts.push(`Tarjeta actualizada: ${existing.name}${metaDesc ? ' (' + metaDesc + ')' : ''}`);
+            } else {
+              const newCard = {
+                id: 'card_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name: cardName,
+                bank,
+                brand,
+                currency: cur,
+                creditLimit: limitVal,
+                tempLimitIncreases: [],
+                closingDay,
+                dueDay,
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+              };
+              state.creditCards.unshift(newCard);
+              const metaDesc = [
+                limitVal > 0 ? ('límite ' + formatMoney(limitVal, cur)) : '',
+                closingDay ? ('cierre día ' + closingDay) : '',
+                dueDay ? ('vto. día ' + dueDay) : ''
+              ].filter(Boolean).join(', ');
+              spawnFloatingBurst(`💳 Tarjeta ${cardName} creada`, true);
+              summaryParts.push(`Tarjeta creada: ${cardName}${metaDesc ? ' (' + metaDesc + ')' : ''}`);
+            }
+            executedAny = true;
+          }
         } else if (act.op === 'query_balance') {
           const acc = act.accountQuery ? matchAccount(act.accountQuery) : null;
           const reply = acc ? `El saldo de ${acc.name} es de ${formatMoney(acc.balance, acc.currency)}.` : `Tu patrimonio total es de ${formatMoney(getTotals().totalUYU, 'UYU')}.`;
@@ -5485,7 +5602,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ui.geminiResponse = {
           mode: 'error',
           prompt: text,
-          reply: `🧠 Gemini (${modelName}) no detectó una acción financiera en esa frase. Probá indicando monto y concepto.`,
+          reply: `🧠 Gemini (${modelName}) no detectó una acción financiera en esa frase. Probá indicando un movimiento, cuenta o tarjeta.`,
           items: []
         };
         render();
@@ -5843,7 +5960,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
         'add_expense',
         'add_income',
         'record_transaction',
-        'get_balance'
+        'get_balance',
+        'create_account',
+        'create_credit_card'
       ],
       async executeAppFunction(fnName, params = {}) {
         const cleanFn = String(fnName || '').trim().toLowerCase();
@@ -5861,6 +5980,35 @@ input[type=number]::-webkit-outer-spin-button:hover {
             ? `El saldo de ${acc.name} es de ${formatMoney(acc.balance, acc.currency)}.`
             : `Tu patrimonio total es de ${formatMoney(totals.totalUYU, 'UYU')}.`;
           return { ok: true, function: cleanFn, message: msg, balance: acc ? acc.balance : totals.totalUYU, currency: acc ? acc.currency : 'UYU' };
+        }
+
+        if (cleanFn === 'create_account') {
+          const name = String(p.name || p.nombre || p.account || p.cuenta || '').trim();
+          if (!name) return { ok: false, function: cleanFn, message: 'Falta el nombre de la cuenta.' };
+          const ok = executeStructuredActions([{
+            op: 'create_account',
+            name,
+            currency,
+            balance: p.balance ?? p.saldo ?? p.amount ?? p.monto ?? 0,
+            icon: p.icon || p.icono || ''
+          }], name, true);
+          return { ok, function: cleanFn, message: ui.geminiResponse?.reply || `Cuenta ${name} guardada.` };
+        }
+
+        if (cleanFn === 'create_credit_card') {
+          const name = String(p.name || p.nombre || p.card || p.tarjeta || '').trim();
+          if (!name) return { ok: false, function: cleanFn, message: 'Falta el nombre de la tarjeta.' };
+          const ok = executeStructuredActions([{
+            op: 'create_credit_card',
+            name,
+            bank: p.bank || p.banco || '',
+            brand: p.brand || p.marca || '',
+            currency,
+            creditLimit: p.creditLimit ?? p.limit ?? p.limite ?? 0,
+            closingDay: p.closingDay ?? p.cierre ?? '',
+            dueDay: p.dueDay ?? p.vencimiento ?? ''
+          }], name, true);
+          return { ok, function: cleanFn, message: ui.geminiResponse?.reply || `Tarjeta ${name} guardada.` };
         }
 
         let txType = 'expense';
@@ -5959,7 +6107,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.84: Botón "Desde Cero" completo: reinicia todos los valores monetarios a $ 0, elimina movimientos, créditos, deudas, tarjetas, gastos fijos, metas y cuentas creadas, dejando únicamente la cuenta Efectivo en $ 0 con propagación segura a la nube.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.85: Gemini ahora puede crear y actualizar cuentas bancarias/billeteras y tarjetas de crédito completas (banco, marca, moneda, límite, día de cierre y vencimiento) por voz, texto o Google Tasks.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
