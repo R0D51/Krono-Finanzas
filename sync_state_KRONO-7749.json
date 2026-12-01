@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796155879414,
+  "updatedAt": 1796159018871,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -75,9 +75,16 @@
     "gtask_SGt3TzhSSmR3Y0RIRVhlaQ",
     "gtask_ZGNDeUpwbE9UdnhSTmhOWg",
     "gtask_OGw1RlpwWHBQX3EzNURiag",
-    "gtask_dU9NZVJiTXdJTjZNUnpSMA"
+    "gtask_dU9NZVJiTXdJTjZNUnpSMA",
+    "gtask_dnZVQjd4YXNTbW5XenVjRQ"
   ],
-  "externalCommandHistory": [],
+  "externalCommandHistory": [
+    {
+      "id": "gtask_dnZVQjd4YXNTbW5XenVjRQ",
+      "command": "Crear nueva cuenta de banco: Itaú débito pesos Nombre: Itaú débito pesos\nTipo: Cuenta de débito\nSaldo: 536 pesos",
+      "date": "06:03 p. m."
+    }
+  ],
   "accounts": [
     {
       "id": "acc_cash",
@@ -85,6 +92,15 @@
       "currency": "UYU",
       "balance": 0,
       "icon": "👛"
+    },
+    {
+      "id": "acc_1796159018866_789",
+      "name": "Itaú débito pesos",
+      "currency": "UYU",
+      "balance": 536,
+      "icon": "🏦",
+      "createdAt": 1796159018866,
+      "updatedAt": 1796159018866
     }
   ],
   "budgets": [
@@ -133,5 +149,5 @@
     "debt_demo_1": 1796155879414,
     "debt_demo_2": 1796155879414
   },
-  "resetAt": 0
+  "resetAt": 1796155879414
 }
