@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.83
+    // KRONO OTA BOOTLOADER v6.5.84
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1014,7 +1014,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.83';
+    const APP_BASE_VERSION = '6.5.84';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1027,8 +1027,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.83',
-      lastReleaseNotes: 'v6.5.83: Fecha editable en movimientos, filtro mensual y subtotales en Movimientos, transferencias trazables con deshacer, gastos fijos con tarjeta, alertas inteligentes, abonos parciales, indicador de mejor tarjeta hoy, buscador en Pendientes, importación múltiple con Gemini, reporte PDF mensual y fusión inteligente anti-conflictos en la nube.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.84',
+      lastReleaseNotes: 'v6.5.84: Botón "Desde Cero" completo: reinicia todos los valores monetarios a $ 0, elimina movimientos, créditos, deudas, tarjetas, gastos fijos, metas y cuentas creadas, dejando únicamente la cuenta Efectivo en $ 0 con propagación segura a la nube.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1054,7 +1054,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       ],
       recurringExpenses: [],
       savingsGoals: [],
-      deletedIds: {}
+      deletedIds: {},
+      resetAt: 0
     };
 
     let state = loadState();
@@ -1157,7 +1158,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
             transactions: Array.isArray(parsed.transactions) ? parsed.transactions : DEMO_STATE.transactions,
             recurringExpenses: Array.isArray(parsed.recurringExpenses) ? parsed.recurringExpenses : [],
             savingsGoals: Array.isArray(parsed.savingsGoals) ? parsed.savingsGoals : [],
-            deletedIds: (parsed.deletedIds && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {}
+            deletedIds: (parsed.deletedIds && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {},
+            resetAt: Number(parsed.resetAt) || 0
           };
         }
       } catch (e) {}
@@ -1363,7 +1365,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           syncCode: state.syncCode, updatedAt: state.updatedAt, cloudWebhookUrl: state.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL,
           exchangeRate: state.exchangeRate, defaultCurrency: state.defaultCurrency,
           processedCommandIds: state.processedCommandIds || [], externalCommandHistory: state.externalCommandHistory || [],
-          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}
+          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, resetAt: Number(state.resetAt) || 0
         };
         await pushSingleFileToGitHub(repo, branch, path, JSON.stringify(payload, null, 2), `🔄 Sync ${state.syncCode}`, token);
         localStorage.setItem('KRONO_LAST_SYNCED_AT', String(state.updatedAt || Date.now()));
@@ -1447,6 +1449,35 @@ input[type=number]::-webkit-outer-spin-button:hover {
     function mergeCloudState(localSt, remoteSt) {
       const rTime = Number(remoteSt && remoteSt.updatedAt) || 0;
       const lTime = Number(localSt && localSt.updatedAt) || 0;
+      const rReset = Number(remoteSt && remoteSt.resetAt) || 0;
+      const lReset = Number(localSt && localSt.resetAt) || 0;
+      const latestResetAt = Math.max(rReset, lReset);
+      if (rReset > lReset) {
+        return {
+          mergedState: {
+            ...localSt,
+            accounts: Array.isArray(remoteSt.accounts) && remoteSt.accounts.length ? remoteSt.accounts : [{ id: 'acc_cash', name: 'Efectivo', currency: localSt.defaultCurrency || 'UYU', balance: 0, icon: '👛' }],
+            budgets: Array.isArray(remoteSt.budgets) ? remoteSt.budgets : [],
+            creditCards: Array.isArray(remoteSt.creditCards) ? remoteSt.creditCards : [],
+            debts: Array.isArray(remoteSt.debts) ? remoteSt.debts : [],
+            transactions: Array.isArray(remoteSt.transactions) ? remoteSt.transactions : [],
+            recurringExpenses: Array.isArray(remoteSt.recurringExpenses) ? remoteSt.recurringExpenses : [],
+            savingsGoals: Array.isArray(remoteSt.savingsGoals) ? remoteSt.savingsGoals : [],
+            deletedIds: mergeDeletedIdMaps(localSt.deletedIds, remoteSt.deletedIds),
+            resetAt: rReset,
+            updatedAt: Math.max(rTime, rReset)
+          },
+          needsPushBack: false,
+          wasConcurrentMerge: false
+        };
+      }
+      if (lReset > rReset) {
+        return {
+          mergedState: { ...localSt, resetAt: lReset, updatedAt: Math.max(lTime, lReset) },
+          needsPushBack: true,
+          wasConcurrentMerge: false
+        };
+      }
       const lastSynced = Number(localStorage.getItem('KRONO_LAST_SYNCED_AT') || 0);
       const localHasConcurrentEdits = lTime > 0 && lastSynced > 0 && lTime > lastSynced;
       const remoteHasConcurrentEdits = rTime > 0 && lastSynced > 0 && rTime > lastSynced;
@@ -1505,6 +1536,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         recurringExpenses: mergedRec,
         savingsGoals: mergedGoals,
         deletedIds: deletedMap,
+        resetAt: latestResetAt,
         exchangeRate: (remoteIsPrimary && remoteSt.exchangeRate) ? remoteSt.exchangeRate : localSt.exchangeRate,
         cloudWebhookUrl: (remoteIsPrimary && remoteSt.cloudWebhookUrl) ? remoteSt.cloudWebhookUrl : localSt.cloudWebhookUrl,
         processedCommandIds: Array.from(new Set([...(localSt.processedCommandIds || []), ...(remoteSt.processedCommandIds || [])])).slice(-200),
@@ -1542,6 +1574,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             if (Array.isArray(remote.recurringExpenses)) state.recurringExpenses = remote.recurringExpenses;
             if (Array.isArray(remote.savingsGoals)) state.savingsGoals = remote.savingsGoals;
             if (remote.deletedIds && typeof remote.deletedIds === 'object') state.deletedIds = mergeDeletedIdMaps(state.deletedIds, remote.deletedIds);
+            if (Number(remote.resetAt) > (Number(state.resetAt) || 0)) state.resetAt = Number(remote.resetAt);
             state.transactions = Array.isArray(remote.transactions) ? remote.transactions : state.transactions;
             if (remote.exchangeRate) state.exchangeRate = remote.exchangeRate;
             if (remote.cloudWebhookUrl) state.cloudWebhookUrl = remote.cloudWebhookUrl;
@@ -4782,7 +4815,74 @@ input[type=number]::-webkit-outer-spin-button:hover {
       });
     }
     function deleteBudgetCategory(id) { openConfirmModal({ title: '🎯 Eliminar Categoría', message: '¿Querés eliminar esta categoría de presupuesto? Tus movimientos anteriores no se borran.', confirmText: 'Eliminar Categoría', danger: true, onConfirm: () => { recordDeletedId(id); state.budgets = state.budgets.filter(x => x.id !== id); saveState(true, true); spawnFloatingBurst('🗑️ Categoría eliminada', false); } }); }
-    function wipeAllAndStartFresh() { openConfirmModal({ title: '🧹 Empezar de Cero', message: 'Esto pondrá todas las cuentas en $ 0 y vaciará los movimientos. ¿Continuar?', confirmText: 'Empezar de Cero', danger: true, onConfirm: () => { state.accounts.forEach(a => a.balance = 0); state.transactions = []; saveState(true, true); spawnFloatingBurst('🧹 Reiniciado de cero', true); } }); }
+    function wipeAllAndStartFresh() {
+      openConfirmModal({
+        title: '🧹 Reiniciar Desde Cero',
+        message: 'Esto reiniciará todo el programa: borrará movimientos, créditos, deudas, tarjetas, gastos fijos, metas y todas las cuentas creadas, dejando únicamente una cuenta "Efectivo" en $ 0 y presupuestos en $ 0. (Tu código de sincronización y Gemini API Key se mantienen.) ¿Continuar?',
+        confirmText: 'Sí, Reiniciar Todo',
+        danger: true,
+        onConfirm: () => {
+          const resetTs = Date.now();
+          (state.accounts || []).forEach(a => { if (a && a.id && a.id !== 'acc_cash') recordDeletedId(a.id); });
+          (state.creditCards || []).forEach(c => { if (c && c.id) recordDeletedId(c.id); });
+          (state.debts || []).forEach(d => { if (d && d.id) recordDeletedId(d.id); });
+          (state.recurringExpenses || []).forEach(r => { if (r && r.id) recordDeletedId(r.id); });
+          (state.savingsGoals || []).forEach(g => { if (g && g.id) recordDeletedId(g.id); });
+          (state.transactions || []).slice(0, 120).forEach(t => { if (t && t.id) recordDeletedId(t.id); });
+
+          state.accounts = [{
+            id: 'acc_cash',
+            name: 'Efectivo',
+            currency: state.defaultCurrency || 'UYU',
+            balance: 0,
+            icon: '👛'
+          }];
+          state.transactions = [];
+          state.creditCards = [];
+          state.debts = [];
+          state.recurringExpenses = [];
+          state.savingsGoals = [];
+          state.budgets = [
+            { id: 'cat_food', name: 'Comida y Súper', limit: 0, icon: '🛒', color: '#06b6d4' },
+            { id: 'cat_services', name: 'Servicios y Luz', limit: 0, icon: '⚡', color: '#8b5cf6' },
+            { id: 'cat_transport', name: 'Transporte y Nafta', limit: 0, icon: '🚗', color: '#10b981' }
+          ];
+          state.externalCommandHistory = [];
+          state.resetAt = resetTs;
+
+          ui.voiceTargetAccountId = 'auto';
+          ui.txSearch = '';
+          ui.txFilterType = 'all';
+          ui.txFilterAccount = 'all';
+          ui.txFilterCurrency = 'all';
+          ui.txFilterMonthMode = 'month';
+          ui.debtFilterKind = 'all';
+          ui.debtFilterStatus = 'pending';
+          ui.debtFilterCard = 'all';
+          ui.debtSearch = '';
+          ui.selectedMonth = getCurrentMonthKey();
+          ui.aiMonthlyAnalysis = null;
+          ui.aiMonthlyError = '';
+          ui.geminiResponse = null;
+          ui.alertsDismissed = false;
+          ui.bulkImportItems = [];
+          ui.bulkImportStatus = '';
+          ui.editingTxId = null;
+          ui.editingDebtId = null;
+          ui.editingCardId = null;
+          ui.editingRecurringId = null;
+          ui.editingGoalId = null;
+          ui.payCardClosingName = null;
+          ui.partialPayDebtId = null;
+          ui.contribGoalId = null;
+          ui.activeTab = 'dashboard';
+
+          saveState(true, true);
+          pushStateToGitHubCloud(false);
+          spawnFloatingBurst('🧹 Programa reiniciado desde cero', true);
+        }
+      });
+    }
     function restoreDemoData() { openConfirmModal({ title: '🔄 Restaurar Datos Demo', message: '¿Querés restaurar los datos de demostración iniciales?', confirmText: 'Restaurar Demo', danger: false, onConfirm: () => { const keep = { githubRepo: state.githubRepo, githubToken: state.githubToken, cloudWebhookUrl: state.cloudWebhookUrl }; state = { ...JSON.parse(JSON.stringify(DEMO_STATE)), ...keep, updatedAt: Date.now() }; saveState(true, true); spawnFloatingBurst('🔄 Demo restaurada', true); } }); }
     function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `Krono_Respaldo_${state.syncCode}.json`; a.click(); }
     function importBackupJSON() {
@@ -5859,7 +5959,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.83: Fecha editable en movimientos, filtro mensual y subtotales en Movimientos, transferencias trazables con deshacer, gastos fijos con tarjeta, alertas inteligentes, abonos parciales, indicador de mejor tarjeta hoy, buscador en Pendientes, importación múltiple con Gemini, reporte PDF mensual y fusión inteligente anti-conflictos en la nube.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.84: Botón "Desde Cero" completo: reinicia todos los valores monetarios a $ 0, elimina movimientos, créditos, deudas, tarjetas, gastos fijos, metas y cuentas creadas, dejando únicamente la cuenta Efectivo en $ 0 con propagación segura a la nube.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -6535,7 +6635,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <div class="glass-97 rounded-3xl p-5 space-y-3">
             <h3 class="text-sm font-extrabold text-white">🗄️ Respaldo</h3>
-            <div class="flex flex-wrap gap-2"><button onclick="exportBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-cyan-500/20 text-cyan-200 font-bold text-xs">📤 Exportar</button><button onclick="importBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-violet-500/20 text-violet-200 font-bold text-xs">📥 Importar</button><button onclick="wipeAllAndStartFresh()" class="spring-btn px-3 py-2 rounded-xl bg-amber-500/20 text-amber-200 font-bold text-xs">🧹 De Cero</button><button onclick="restoreDemoData()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">🔄 Demo</button></div>
+            <div class="flex flex-wrap gap-2"><button onclick="exportBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-cyan-500/20 text-cyan-200 font-bold text-xs">📤 Exportar</button><button onclick="importBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-violet-500/20 text-violet-200 font-bold text-xs">📥 Importar</button><button onclick="wipeAllAndStartFresh()" class="spring-btn px-3 py-2 rounded-xl bg-amber-500/20 text-amber-200 font-bold text-xs">🧹 Desde Cero</button><button onclick="restoreDemoData()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">🔄 Demo</button></div>
           </div>
         </div>
       </div>`;
