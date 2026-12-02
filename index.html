@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.85
+    // KRONO OTA BOOTLOADER v6.5.86
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1014,7 +1014,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.85';
+    const APP_BASE_VERSION = '6.5.86';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1027,8 +1027,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.85',
-      lastReleaseNotes: 'v6.5.85: Gemini ahora puede crear y actualizar cuentas bancarias/billeteras y tarjetas de crédito completas (banco, marca, moneda, límite, día de cierre y vencimiento) por voz, texto o Google Tasks.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.86',
+      lastReleaseNotes: 'v6.5.86: Al crear una nueva tarjeta de crédito ahora podés cargar en el mismo paso todos sus gastos/cuotas previos (concepto, monto total o por cuota, moneda, cuotas totales, cuotas ya pagas y ciclo de cierre), actualizando automáticamente deuda restante, límite disponible y proyección de cuotas.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1063,7 +1063,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
     let pendingInputModalCallback = null;
     let ui = {
       activeTab: 'dashboard', displayCurrency: state.defaultCurrency || 'UYU', voiceTargetAccountId: 'auto',
-      showNewTxModal: false, showNewAccountModal: false, showTransferModal: false, showNewBudgetModal: false, showNewDebtModal: false, showNewCardModal: false, showEditDebtModal: false, editingDebtId: null, showEditCardModal: false, editingCardId: null, debtFilterKind: 'all', debtFilterStatus: 'pending', debtFilterCard: 'all',
+      showNewTxModal: false, showNewAccountModal: false, showTransferModal: false, showNewBudgetModal: false, showNewDebtModal: false, showNewCardModal: false, newCardDraft: null, newCardInitialExpenses: [], showEditDebtModal: false, editingDebtId: null, showEditCardModal: false, editingCardId: null, debtFilterKind: 'all', debtFilterStatus: 'pending', debtFilterCard: 'all',
       showVoiceWidgetOverlay: false, showOtaModal: false, inputModal: null, confirmModal: null, otaStatusMsg: '', otaChecking: false,
       githubPushing: false, releaseNotesInput: '', txSearch: '', txFilterType: 'all', txFilterAccount: 'all',
       txFilterCurrency: 'all', isListening: false, voiceTranscript: '', voiceHintMsg: '',
@@ -4709,9 +4709,177 @@ input[type=number]::-webkit-outer-spin-button:hover {
       saveState(true, true);
     }
 
+    function openNewCardModal() {
+      ui.newCardDraft = {
+        name: '',
+        bank: '',
+        brand: 'Visa',
+        currency: state.defaultCurrency || 'UYU',
+        creditLimit: '',
+        tempAmt: '',
+        tempExp: '',
+        closingDay: '',
+        dueDay: ''
+      };
+      ui.newCardInitialExpenses = [];
+      ui.showNewCardModal = true;
+      render();
+      setTimeout(() => {
+        const el = document.getElementById('cc-name');
+        if (el) el.focus();
+      }, 40);
+    }
+
+    function closeNewCardModal() {
+      ui.showNewCardModal = false;
+      ui.newCardDraft = null;
+      ui.newCardInitialExpenses = [];
+      render();
+    }
+
+    function syncNewCardDraftFromDom() {
+      const g = (id) => document.getElementById(id);
+      if (g('cc-name')) {
+        ui.newCardDraft = {
+          name: g('cc-name').value || '',
+          bank: g('cc-bank') ? g('cc-bank').value : '',
+          brand: g('cc-brand') ? g('cc-brand').value : 'Visa',
+          currency: g('cc-currency') ? g('cc-currency').value : (state.defaultCurrency || 'UYU'),
+          creditLimit: g('cc-limit') ? g('cc-limit').value : '',
+          tempAmt: g('cc-temp-amt') ? g('cc-temp-amt').value : '',
+          tempExp: g('cc-temp-exp') ? g('cc-temp-exp').value : '',
+          closingDay: g('cc-closing') ? g('cc-closing').value : '',
+          dueDay: g('cc-due') ? g('cc-due').value : ''
+        };
+      }
+      if (!Array.isArray(ui.newCardInitialExpenses)) ui.newCardInitialExpenses = [];
+      ui.newCardInitialExpenses = ui.newCardInitialExpenses.map((row, idx) => {
+        const tEl = g(`cc-exp-title-${idx}`);
+        if (!tEl) return row;
+        return {
+          ...row,
+          title: tEl.value || '',
+          amount: g(`cc-exp-amount-${idx}`) ? g(`cc-exp-amount-${idx}`).value : row.amount,
+          amountMode: g(`cc-exp-mode-${idx}`) ? g(`cc-exp-mode-${idx}`).value : (row.amountMode || 'total'),
+          currency: g(`cc-exp-currency-${idx}`) ? g(`cc-exp-currency-${idx}`).value : (row.currency || 'UYU'),
+          installmentsCount: g(`cc-exp-inst-${idx}`) ? g(`cc-exp-inst-${idx}`).value : (row.installmentsCount || '1'),
+          paidInstallments: g(`cc-exp-paid-${idx}`) ? g(`cc-exp-paid-${idx}`).value : (row.paidInstallments || '0'),
+          cyclePlacement: g(`cc-exp-cycle-${idx}`) ? g(`cc-exp-cycle-${idx}`).value : (row.cyclePlacement || 'next')
+        };
+      });
+    }
+
+    function addNewCardInitialExpenseRow() {
+      syncNewCardDraftFromDom();
+      if (!Array.isArray(ui.newCardInitialExpenses)) ui.newCardInitialExpenses = [];
+      const defCur = (ui.newCardDraft && ui.newCardDraft.currency) || state.defaultCurrency || 'UYU';
+      ui.newCardInitialExpenses.push({
+        uid: 'nce_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        title: '',
+        amount: '',
+        amountMode: 'total',
+        currency: defCur,
+        installmentsCount: '1',
+        paidInstallments: '0',
+        cyclePlacement: 'next'
+      });
+      const newIdx = ui.newCardInitialExpenses.length - 1;
+      render();
+      setTimeout(() => {
+        const el = document.getElementById(`cc-exp-title-${newIdx}`);
+        if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+      }, 40);
+    }
+
+    function removeNewCardInitialExpenseRow(idx) {
+      syncNewCardDraftFromDom();
+      if (!Array.isArray(ui.newCardInitialExpenses)) return;
+      ui.newCardInitialExpenses.splice(idx, 1);
+      render();
+    }
+
+    function computeNewCardExpenseMetrics(row) {
+      const rawAmt = Math.abs(parseFloat(String(row.amount || '').replace(',', '.')) || 0);
+      const instCount = Math.max(1, Math.min(120, parseInt(row.installmentsCount, 10) || 1));
+      const paidInst = Math.max(0, Math.min(instCount, parseInt(row.paidInstallments, 10) || 0));
+      const remInst = Math.max(0, instCount - paidInst);
+      const isPerInst = row.amountMode === 'installment';
+      const totalAmount = isPerInst ? Number((rawAmt * instCount).toFixed(2)) : rawAmt;
+      const perInstVal = instCount > 0 ? Number((totalAmount / instCount).toFixed(2)) : totalAmount;
+      const remAmount = instCount > 1 ? Number((perInstVal * remInst).toFixed(2)) : (paidInst >= 1 ? 0 : totalAmount);
+      const cur = row.currency === 'USD' ? 'USD' : 'UYU';
+      return { rawAmt, instCount, paidInst, remInst, totalAmount, perInstVal, remAmount, cur };
+    }
+
+    function buildNewCardExpensePreviewText(row) {
+      const m = computeNewCardExpenseMetrics(row);
+      if (m.rawAmt <= 0) return 'Completá el monto y cuotas para ver el saldo restante.';
+      if (m.remInst <= 0) return `✅ ${m.paidInst}/${m.instCount} pagas — se guardará como saldado ($ 0 restante).`;
+      if (m.instCount > 1) {
+        return `Quedan ${m.remInst}/${m.instCount} cuotas • ${formatMoney(m.perInstVal, m.cur)} c/u • Restante: ${formatMoney(m.remAmount, m.cur)}`;
+      }
+      return `Pago único pendiente • Restante: ${formatMoney(m.remAmount, m.cur)}`;
+    }
+
+    function buildNewCardInitialSummaryHtml() {
+      const list = Array.isArray(ui.newCardInitialExpenses) ? ui.newCardInitialExpenses : [];
+      if (!list.length) return '';
+      const rate = Number(state.exchangeRate) || 41.5;
+      const cardCur = (ui.newCardDraft && ui.newCardDraft.currency) || state.defaultCurrency || 'UYU';
+      const baseLim = Math.max(0, parseFloat(String((ui.newCardDraft && ui.newCardDraft.creditLimit) || '').replace(',', '.')) || 0);
+      const tempLim = Math.max(0, parseFloat(String((ui.newCardDraft && ui.newCardDraft.tempAmt) || '').replace(',', '.')) || 0);
+      const effLim = Math.max(baseLim, tempLim);
+      let totalRemUYU = 0, nextPayUYU = 0, activeCount = 0;
+      list.forEach(r => {
+        const m = computeNewCardExpenseMetrics(r);
+        if (m.rawAmt <= 0 || m.remInst <= 0) return;
+        activeCount++;
+        const remUYU = m.cur === 'USD' ? m.remAmount * rate : m.remAmount;
+        const payNow = m.instCount > 1 ? Math.min(m.remAmount, m.perInstVal) : m.remAmount;
+        const payUYU = m.cur === 'USD' ? payNow * rate : payNow;
+        totalRemUYU += remUYU;
+        nextPayUYU += payUYU;
+      });
+      const usedInCardCur = cardCur === 'USD' ? Number((totalRemUYU / rate).toFixed(2)) : Math.round(totalRemUYU);
+      const availHtml = effLim > 0
+        ? ` • <span class="${effLim - usedInCardCur >= 0 ? 'text-emerald-300' : 'text-rose-300'} font-bold">Disp.: ${formatMoney(Number((effLim - usedInCardCur).toFixed(2)), cardCur)}</span>`
+        : '';
+      return `<div class="p-2.5 rounded-xl bg-slate-950/70 border border-violet-400/25 flex flex-wrap items-center justify-between gap-2 text-[11px] mono">
+        <span class="text-slate-300">Deuda previa (${activeCount} ${activeCount === 1 ? 'gasto' : 'gastos'}): <strong class="text-rose-300">${formatMoney(usedInCardCur, cardCur)}</strong>${availHtml}</span>
+        <span class="text-amber-200 font-bold">Próx. cuota: ${formatMoney(Math.round(nextPayUYU), 'UYU')}</span>
+      </div>`;
+    }
+
+    function updateNewCardExpenseLivePreview() {
+      syncNewCardDraftFromDom();
+      const list = Array.isArray(ui.newCardInitialExpenses) ? ui.newCardInitialExpenses : [];
+      list.forEach((row, idx) => {
+        const el = document.getElementById(`cc-exp-preview-${idx}`);
+        if (el) el.textContent = buildNewCardExpensePreviewText(row);
+      });
+      const sumEl = document.getElementById('cc-exp-summary-box');
+      if (sumEl) sumEl.innerHTML = buildNewCardInitialSummaryHtml();
+    }
+
+    function computePreexistingDebtOriginTimestamp(cardObj, paidInst, cyclePlacement = 'next', now = new Date()) {
+      const closingDay = parseClosingDayNumber(cardObj ? cardObj.closingDay : null);
+      const cycle = getCardClosingCycleDates(closingDay, now);
+      const p = Math.max(0, parseInt(paidInst, 10) || 0);
+      if (cycle.hasClosingDay) {
+        const targetClose = (cyclePlacement === 'current') ? cycle.currentClosingDate : cycle.nextClosingDate;
+        const firstClose = makeClampedMonthDate(targetClose.getFullYear(), targetClose.getMonth() - p, closingDay, true);
+        return firstClose.getTime() - 3600000;
+      }
+      const monthShift = (cyclePlacement === 'current') ? (p + 1) : p;
+      const d = new Date(now.getFullYear(), now.getMonth() - monthShift, Math.min(now.getDate(), 28), 12, 0, 0, 0);
+      return d.getTime();
+    }
+
     function handleCreateCreditCardSubmit(e) {
       if (e) e.preventDefault();
+      syncNewCardDraftFromDom();
       if (!Array.isArray(state.creditCards)) state.creditCards = [];
+      if (!Array.isArray(state.debts)) state.debts = [];
       const name = (document.getElementById('cc-name').value || '').trim();
       if (!name) return;
       const bank = (document.getElementById('cc-bank').value || '').trim();
@@ -4742,8 +4910,47 @@ input[type=number]::-webkit-outer-spin-button:hover {
         dueDay
       };
       state.creditCards.unshift(cardObj);
+
+      const initialRows = Array.isArray(ui.newCardInitialExpenses) ? ui.newCardInitialExpenses : [];
+      const now = new Date();
+      let addedDebtsCount = 0;
+      initialRows.forEach((row, idx) => {
+        const m = computeNewCardExpenseMetrics(row);
+        if (m.rawAmt <= 0 || m.totalAmount <= 0) return;
+        const itemTitle = String(row.title || '').trim() || `Gasto previo #${idx + 1}`;
+        const originTs = computePreexistingDebtOriginTimestamp(cardObj, m.paidInst, row.cyclePlacement || 'next', now);
+        const isFullyPaid = m.paidInst >= m.instCount;
+        const debtObj = {
+          id: 'debt_init_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000),
+          title: itemTitle,
+          counterparty: name,
+          paymentMethod: 'credit_card',
+          cardName: name,
+          installmentsCount: m.instCount,
+          paidInstallments: m.paidInst,
+          amount: m.totalAmount,
+          currency: m.cur,
+          kind: 'debt',
+          dueDate: '',
+          status: isFullyPaid ? 'settled' : 'pending',
+          ...(isFullyPaid ? { settledAt: Date.now() } : {}),
+          notes: 'Gasto / cuotas previas cargadas al crear la tarjeta',
+          createdAt: originTs
+        };
+        if (!isFullyPaid) updateDebtDueDateForNextCycle(debtObj);
+        state.debts.unshift(debtObj);
+        addedDebtsCount++;
+      });
+
       ui.showNewCardModal = false;
-      spawnFloatingBurst(`💳 Tarjeta ${name} creada`, true);
+      ui.newCardDraft = null;
+      ui.newCardInitialExpenses = [];
+      spawnFloatingBurst(
+        addedDebtsCount > 0
+          ? `💳 ${name} creada con ${addedDebtsCount} ${addedDebtsCount === 1 ? 'gasto previo' : 'gastos previos'}`
+          : `💳 Tarjeta ${name} creada`,
+        true
+      );
       saveState(true, true);
       setTimeout(() => {
         const sel = document.getElementById('db-card');
@@ -5948,7 +6155,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { if (ui.confirmModal) closeConfirmModal(); else if (ui.inputModal) closeInputModal(); else if (ui.showPartialPayModal) { ui.showPartialPayModal = false; ui.partialPayDebtId = null; render(); } else if (ui.showBulkImportModal) closeBulkImportModal(); }
+      if (e.key === 'Escape') { if (ui.confirmModal) closeConfirmModal(); else if (ui.inputModal) closeInputModal(); else if (ui.showPartialPayModal) { ui.showPartialPayModal = false; ui.partialPayDebtId = null; render(); } else if (ui.showBulkImportModal) closeBulkImportModal(); else if (ui.showNewCardModal) closeNewCardModal(); }
     });
 
     window.addEventListener('focus', () => { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); });
@@ -6107,7 +6314,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.85: Gemini ahora puede crear y actualizar cuentas bancarias/billeteras y tarjetas de crédito completas (banco, marca, moneda, límite, día de cierre y vencimiento) por voz, texto o Google Tasks.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.86: Al crear una nueva tarjeta de crédito ahora podés cargar en el mismo paso todos sus gastos/cuotas previos (concepto, monto total o por cuota, moneda, cuotas totales, cuotas ya pagas y ciclo de cierre), actualizando automáticamente deuda restante, límite disponible y proyección de cuotas.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -6226,7 +6433,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
             <h3 class="text-sm font-extrabold text-white">📌 Cuentas Pendientes, Prestado y Deudas</h3>
             <div class="flex items-center gap-3 shrink-0">
-              <button onclick="ui.showNewCardModal=true;render();" class="text-xs font-bold text-violet-300 hover:text-violet-200">+ Tarjeta</button>
+              <button onclick="openNewCardModal()" class="text-xs font-bold text-violet-300 hover:text-violet-200">+ Tarjeta</button>
               <button onclick="ui.showNewDebtModal=true;render();" class="text-xs font-bold text-amber-300 hover:text-amber-200">+ Nueva deuda / prestado</button>
               <button onclick="switchTab('debts');" class="text-xs text-cyan-300">Ver todas →</button>
             </div>
@@ -6285,7 +6492,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <div class="flex justify-between items-center mb-3 shrink-0">
               <h3 class="text-sm font-extrabold text-white">💳 Tarjetas de Crédito</h3>
               <div class="flex items-center gap-2.5">
-                <button onclick="ui.showNewCardModal=true;render();" class="text-xs font-bold text-violet-300 hover:text-violet-200">+ Tarjeta</button>
+                <button onclick="openNewCardModal()" class="text-xs font-bold text-violet-300 hover:text-violet-200">+ Tarjeta</button>
                 <button onclick="ui.debtFilterCard='all';switchTab('debts');" class="text-xs text-cyan-300">Ver todas →</button>
               </div>
             </div>
@@ -6559,7 +6766,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <p class="text-xs text-slate-400 mt-0.5">Control individual de tarjetas (ej. Itaú Visa), próximo pago, cuotas y saldos</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="ui.showNewCardModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 font-bold text-xs">+ Nueva tarjeta</button>
+            <button onclick="openNewCardModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 font-bold text-xs">+ Nueva tarjeta</button>
             <button onclick="ui.showNewDebtModal=true;render();" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
           </div>
         </div>
@@ -7024,7 +7231,89 @@ input[type=number]::-webkit-outer-spin-button:hover {
         </form></div>` : ''}
         ${ui.showNewAccountModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="createAccount(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">🏦 Nueva Cuenta</h3><input id="acc-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><select id="acc-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">UYU</option><option value="USD">USD</option></select><input id="acc-balance" type="number" step="0.01" placeholder="Saldo" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="acc-icon" type="text" value="🏦" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showNewAccountModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
         ${ui.showTransferModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleTransferSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">⇄ Transferir</h3><select id="tr-from" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">Desde: ${a.name}</option>`).join('')}</select><select id="tr-to" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map((a,i) => `<option value="${a.id}" ${i===1?'selected':''}>Hacia: ${a.name}</option>`).join('')}</select><input id="tr-amount" type="number" step="0.01" required placeholder="Monto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showTransferModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Transferir</button></div></form></div>` : ''}
-                        ${ui.showNewCardModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleCreateCreditCardSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-violet-400/50 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">💳 Nueva Tarjeta de Crédito</h3><input id="cc-name" type="text" required placeholder="Nombre de la tarjeta (ej: Itaú Visa, BROU Master)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><input id="cc-bank" type="text" placeholder="Banco / Emisor (ej: Itaú)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><select id="cc-brand" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="Visa">Visa</option><option value="Mastercard">Mastercard</option><option value="Oca">Oca</option><option value="Amex">Amex</option><option value="Cabal">Cabal</option><option value="Comercio">Comercio</option></select></div><div class="grid grid-cols-2 gap-2"><select id="cc-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select><input id="cc-limit" type="number" step="0.01" min="0" placeholder="Límite total (ej: 60000)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /></div><div class="grid grid-cols-2 gap-2"><input id="cc-temp-amt" type="number" step="0.01" min="0" placeholder="Extender límite hasta (opc.)" class="bg-slate-950/80 border border-violet-400/35 rounded-xl px-3 py-2.5 text-xs text-violet-200 mono" /><input id="cc-temp-exp" type="date" title="Vencimiento del aumento transitorio" class="bg-slate-950/80 border border-violet-400/35 rounded-xl px-3 py-2.5 text-xs text-violet-200 mono" /></div><div class="grid grid-cols-2 gap-2"><input id="cc-closing" type="text" placeholder="Día cierre (ej: 15)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="cc-due" type="text" placeholder="Día vto. (ej: 25)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showNewCardModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">Guardar Tarjeta</button></div></form></div>` : ''}
+                        ${(() => {
+          if (!ui.showNewCardModal) return '';
+          const d = ui.newCardDraft || { name: '', bank: '', brand: 'Visa', currency: state.defaultCurrency || 'UYU', creditLimit: '', tempAmt: '', tempExp: '', closingDay: '', dueDay: '' };
+          const initExps = Array.isArray(ui.newCardInitialExpenses) ? ui.newCardInitialExpenses : [];
+          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleCreateCreditCardSubmit(event)" class="glass-97 w-full max-w-xl max-h-[90dvh] overflow-y-auto krono-recent-scroll krono-box-scroll rounded-3xl p-5 sm:p-6 border-2 border-violet-400/50 space-y-3 animate-pop-elastic">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-base font-extrabold text-white">💳 Nueva Tarjeta de Crédito</h3>
+              <button type="button" onclick="closeNewCardModal()" class="text-slate-400 text-sm">✕</button>
+            </div>
+            <input id="cc-name" type="text" required value="${escapeAttr(d.name)}" placeholder="Nombre de la tarjeta (ej: Itaú Visa, BROU Master)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="cc-bank" type="text" value="${escapeAttr(d.bank)}" placeholder="Banco / Emisor (ej: Itaú)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+              <select id="cc-brand" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+                ${['Visa', 'Mastercard', 'Oca', 'Amex', 'Cabal', 'Comercio'].map(b => `<option value="${b}" ${d.brand === b ? 'selected' : ''}>${b}</option>`).join('')}
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cc-currency" onchange="updateNewCardExpenseLivePreview()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+                <option value="UYU" ${d.currency !== 'USD' ? 'selected' : ''}>$ UYU</option>
+                <option value="USD" ${d.currency === 'USD' ? 'selected' : ''}>US$ USD</option>
+              </select>
+              <input id="cc-limit" type="number" step="0.01" min="0" value="${escapeAttr(d.creditLimit)}" oninput="updateNewCardExpenseLivePreview()" placeholder="Límite total (ej: 60000)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="cc-temp-amt" type="number" step="0.01" min="0" value="${escapeAttr(d.tempAmt)}" oninput="updateNewCardExpenseLivePreview()" placeholder="Extender límite hasta (opc.)" class="bg-slate-950/80 border border-violet-400/35 rounded-xl px-3 py-2.5 text-xs text-violet-200 mono" />
+              <input id="cc-temp-exp" type="date" value="${escapeAttr(d.tempExp)}" title="Vencimiento del aumento transitorio" class="bg-slate-950/80 border border-violet-400/35 rounded-xl px-3 py-2.5 text-xs text-violet-200 mono" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="cc-closing" type="text" value="${escapeAttr(d.closingDay)}" placeholder="Día cierre (ej: 15)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
+              <input id="cc-due" type="text" value="${escapeAttr(d.dueDay)}" placeholder="Día vto. (ej: 25)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
+            </div>
+            <div class="pt-3 border-t border-white/10 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-cyan-200">🧾 Gastos / cuotas anteriores (opcional)</div>
+                  <div class="text-[10px] text-slate-400">Cargá compras ya existentes en la tarjeta indicando cuántas cuotas totales son y cuántas ya pagaste</div>
+                </div>
+                <button type="button" onclick="addNewCardInitialExpenseRow()" class="spring-btn px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-extrabold text-[11px] shrink-0">+ Agregar gasto</button>
+              </div>
+              ${initExps.length ? `<div class="space-y-2.5">${initExps.map((row, idx) => `<div class="p-3 rounded-2xl bg-slate-950/60 border border-white/12 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-300">Gasto previo #${idx + 1}</span>
+                  <button type="button" onclick="removeNewCardInitialExpenseRow(${idx})" title="Quitar gasto" class="px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-[10px] font-bold text-rose-200">✕ Quitar</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input id="cc-exp-title-${idx}" type="text" value="${escapeAttr(row.title)}" oninput="updateNewCardExpenseLivePreview()" placeholder="Concepto (ej: Celular, Tienda, Seguro)" class="sm:col-span-5 bg-slate-950/85 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white" />
+                  <input id="cc-exp-amount-${idx}" type="number" step="0.01" min="0" value="${escapeAttr(row.amount)}" oninput="updateNewCardExpenseLivePreview()" placeholder="Monto" class="sm:col-span-3 bg-slate-950/85 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+                  <select id="cc-exp-mode-${idx}" onchange="updateNewCardExpenseLivePreview()" title="¿El monto es total o por cuota?" class="sm:col-span-2 bg-slate-950/85 border border-white/15 rounded-xl px-2 py-2 text-[11px] text-white">
+                    <option value="total" ${row.amountMode !== 'installment' ? 'selected' : ''}>Total</option>
+                    <option value="installment" ${row.amountMode === 'installment' ? 'selected' : ''}>x Cuota</option>
+                  </select>
+                  <select id="cc-exp-currency-${idx}" onchange="updateNewCardExpenseLivePreview()" class="sm:col-span-2 bg-slate-950/85 border border-white/15 rounded-xl px-2 py-2 text-[11px] text-white">
+                    <option value="UYU" ${row.currency !== 'USD' ? 'selected' : ''}>$ UYU</option>
+                    <option value="USD" ${row.currency === 'USD' ? 'selected' : ''}>US$</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="text-[10px] text-slate-400 block mb-0.5">Total cuotas</label>
+                    <input id="cc-exp-inst-${idx}" type="number" min="1" max="120" value="${escapeAttr(row.installmentsCount || '1')}" oninput="updateNewCardExpenseLivePreview()" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white mono" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-slate-400 block mb-0.5">Cuotas ya pagas</label>
+                    <input id="cc-exp-paid-${idx}" type="number" min="0" max="120" value="${escapeAttr(row.paidInstallments || '0')}" oninput="updateNewCardExpenseLivePreview()" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-emerald-200 mono" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-slate-400 block mb-0.5">Próx. cuota en</label>
+                    <select id="cc-exp-cycle-${idx}" onchange="updateNewCardExpenseLivePreview()" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-2 py-1.5 text-[11px] text-white">
+                      <option value="next" ${row.cyclePlacement !== 'current' ? 'selected' : ''}>Próximo cierre</option>
+                      <option value="current" ${row.cyclePlacement === 'current' ? 'selected' : ''}>Cierre actual</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="cc-exp-preview-${idx}" class="text-[10px] mono text-cyan-200/90 pt-0.5">${escapeAttr(buildNewCardExpensePreviewText(row))}</div>
+              </div>`).join('')}</div>` : `<div class="p-3 rounded-2xl bg-slate-950/35 border border-dashed border-white/12 text-[11px] text-slate-400 text-center">Sin gastos previos cargados. Si la tarjeta ya tiene compras en cuotas, tocá <strong class="text-cyan-200">+ Agregar gasto</strong>.</div>`}
+              <div id="cc-exp-summary-box">${buildNewCardInitialSummaryHtml()}</div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeNewCardModal()" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">${initExps.length ? `Guardar Tarjeta (${initExps.length} ${initExps.length === 1 ? 'gasto' : 'gastos'})` : 'Guardar Tarjeta'}</button>
+            </div>
+          </form></div>`;
+        })()}
         ${(() => {
           if (!ui.showEditCardModal || !ui.editingCardId) return '';
           const ec = (Array.isArray(state.creditCards) ? state.creditCards : []).find(x => x.id === ui.editingCardId);
@@ -7039,7 +7328,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const paidC = Math.max(0, Math.min(instC, parseInt(ed.paidInstallments, 10) || 0));
           return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleEditDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 animate-pop-elastic"><div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">✏️ Editar Deuda / Prestado</h3><button type="button" onclick="deleteDebtItem('${ed.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button></div><input id="edb-title" type="text" required value="${escapeAttr(ed.title)}" placeholder="Concepto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="edb-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt" ${ed.kind!=='credit'?'selected':''}>📉 Deuda / Debo (-)</option><option value="credit" ${ed.kind==='credit'?'selected':''}>📈 Me deben / Prestado (+)</option></select><select id="edb-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card" ${ed.paymentMethod==='credit_card'?'selected':''}>💳 Tarjeta de Crédito</option><option value="installment_plan" ${ed.paymentMethod==='installment_plan'?'selected':''}>🗓️ Plan / Cuotas</option><option value="personal" ${ed.paymentMethod==='personal'?'selected':''}>🤝 Préstamo / Persona</option><option value="general" ${ed.paymentMethod==='general'?'selected':''}>📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="edb-card-pick" onchange="const c=document.getElementById('edb-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}" ${String(ed.cardName||'').toLowerCase()===String(cc.name||'').toLowerCase()?'selected':''}>💳 ${escapeAttr(cc.name)}</option>`).join('')}</select></div><input id="edb-card" type="text" value="${escapeAttr(ed.cardName || '')}" placeholder="Tarjeta o banco" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="edb-counterparty" type="text" value="${escapeAttr(ed.counterparty || '')}" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="edb-amount" type="number" step="0.01" required value="${escapeAttr(ed.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="edb-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total" selected>Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="edb-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU" ${ed.currency==='UYU'?'selected':''}>$ UYU</option><option value="USD" ${ed.currency==='USD'?'selected':''}>US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400 block mb-1">Total cuotas</label><input id="edb-installments" type="number" min="1" max="120" value="${instC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div><div><label class="text-[10px] text-slate-400 block mb-1">Cuotas pagadas/cobradas</label><input id="edb-paid-inst" type="number" min="0" max="120" value="${paidC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="edb-due" type="text" value="${escapeAttr(ed.dueDate || '')}" placeholder="Vencimiento / Cierre" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><input id="edb-notes" type="text" value="${escapeAttr(ed.notes || '')}" placeholder="Notas adicionales" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showEditDebtModal=false;ui.editingDebtId=null;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar Cambios</button></div></form></div>`;
         })()}
-        ${ui.showNewDebtModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="ui.showNewCardModal=true;render();" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showNewDebtModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
+        ${ui.showNewDebtModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showNewDebtModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
         ${ui.showNewBudgetModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleCreateBudgetSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">🎯 Nueva Categoría</h3><input id="bg-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><input id="bg-limit" type="number" required placeholder="Tope ($ UYU)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="bg-icon" type="text" value="🎯" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showNewBudgetModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
         ${(() => {
           if (!ui.showPayCardClosingModal || !ui.payCardClosingName) return '';
