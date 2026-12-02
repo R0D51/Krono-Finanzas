@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796159018871,
+  "updatedAt": 1796239390371,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -126,7 +126,28 @@
       "color": "#10b981"
     }
   ],
-  "creditCards": [],
+  "creditCards": [
+    {
+      "id": "card_1796239390371_880",
+      "name": "Itaú Visa",
+      "bank": "Itaú",
+      "brand": "Visa",
+      "currency": "UYU",
+      "creditLimit": 20000,
+      "tempLimitIncreases": [
+        {
+          "id": "tlim_1796239390371_807",
+          "amount": 30000,
+          "currency": "UYU",
+          "expiresAt": "",
+          "note": "Aumento transitorio",
+          "createdAt": 1796239390371
+        }
+      ],
+      "closingDay": "03",
+      "dueDay": "11"
+    }
+  ],
   "debts": [],
   "transactions": [],
   "recurringExpenses": [],
