@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.87
+    // KRONO OTA BOOTLOADER v6.5.88
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -46,9 +46,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
-    :root { --spring-bounce: cubic-bezier(0.22, 1, 0.36, 1); --spring-soft: cubic-bezier(0.22, 1, 0.36, 1); }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
-    html, body { margin: 0; padding: 0; width: 100%; max-width: 100vw; height: 100dvh; max-height: 100dvh; background: #040711; color: #f8fafc; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    html, body { margin: 0; padding: 0; width: 100%; max-width: 100vw; height: 100dvh; max-height: 100dvh; background: #040711; color: #f8fafc; overflow: hidden; overscroll-behavior: none; user-select: none; text-rendering: optimizeLegibility; }
     .mono { font-family: 'JetBrains Mono', monospace; }
     @keyframes auroraFloat1 { 0%, 100% { transform: translate3d(0,0,0) scale(1) rotate(0deg); } 50% { transform: translate3d(65px,-45px,0) scale(1.22) rotate(12deg); } }
     @keyframes auroraFloat2 { 0%, 100% { transform: translate3d(0,0,0) scale(1) rotate(0deg); } 50% { transform: translate3d(-55px,50px,0) scale(1.18) rotate(-10deg); } }
@@ -56,23 +55,12 @@
     .aurora-orb-1 { animation: auroraFloat1 14s ease-in-out infinite; }
     .aurora-orb-2 { animation: auroraFloat2 17s ease-in-out infinite; }
     .aurora-orb-3 { animation: auroraFloat3 19s ease-in-out infinite; }
-    .spring-card { transition: box-shadow 0.22s ease, background-color 0.22s ease, border-color 0.22s ease; }
-    .spring-card:hover { background-color: rgba(255,255,255,0.06); box-shadow: 0 20px 42px -12px rgba(6,182,212,0.32), 0 1px 0 0 rgba(255,255,255,0.34) inset; border-color: rgba(34,211,238,0.48); }
-    .spring-card:active { background-color: rgba(255,255,255,0.03); border-color: rgba(34,211,238,0.65); }
-    .spring-btn { transition: box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease; }
-    .spring-btn:hover { box-shadow: 0 8px 24px -6px rgba(6,182,212,0.38), 0 0 0 1px rgba(255,255,255,0.22) inset; }
-    .spring-btn:active { box-shadow: 0 2px 10px -2px rgba(6,182,212,0.28), 0 0 0 1px rgba(255,255,255,0.35) inset; }
-    @keyframes popInElastic { 0% { opacity: 0; } 100% { opacity: 1; } }
-    .animate-pop-elastic { animation: popInElastic 0.18s ease-out both; }
-    @keyframes floatBurst { 0% { opacity: 0; } 12% { opacity: 1; } 82% { opacity: 1; } 100% { opacity: 0; } }
-    .animate-burst { animation: floatBurst 1.5s ease-out forwards; }
-    .glass-97 { background: rgba(255,255,255,0.032); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(32px) saturate(200%); -webkit-backdrop-filter: blur(32px) saturate(200%); box-shadow: 0 16px 40px -8px rgba(0,0,0,0.48), 0 1px 0 0 rgba(255,255,255,0.26) inset, 0 -1px 0 0 rgba(255,255,255,0.08) inset; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(4,7,17,0.6); }
     ::-webkit-scrollbar-thumb { background: rgba(6,182,212,0.35); border-radius: 9999px; }
   </style>
   <style id="krono-core-fx-css">
-/* === KRONO FINANZAS v6.5.76 CRISP-TEXT VISUAL & MOTION ENGINE === */
+/* === KRONO FINANZAS v6.5.88 CRISP-TEXT FLUID MOTION ENGINE === */
 html, body {
   -webkit-font-smoothing: auto !important;
   text-rendering: optimizeLegibility;
@@ -82,26 +70,71 @@ html, body {
   overscroll-behavior: none !important;
 }
 
-/* Text-containing animations use relative top/margin-top (no transform/scale) so Chromium preserves razor-sharp ClearType text on every frame */
+/* Text-containing animations use relative top/left/margin (never scale) so Chromium keeps razor-sharp ClearType text on every frame */
+@keyframes kronoTabInForward {
+  0% { opacity: 0; top: 14px; left: 14px; }
+  100% { opacity: 1; top: 0; left: 0; }
+}
+@keyframes kronoTabInBackward {
+  0% { opacity: 0; top: 14px; left: -14px; }
+  100% { opacity: 1; top: 0; left: 0; }
+}
 @keyframes kronoTabIn {
-  0% { opacity: 0; top: 16px; }
+  0% { opacity: 0; top: 14px; }
   100% { opacity: 1; top: 0; }
 }
 @keyframes kronoModalIn {
-  0% { opacity: 0; top: 18px; }
+  0% { opacity: 0; top: 22px; }
+  70% { opacity: 1; top: -2px; }
   100% { opacity: 1; top: 0; }
+}
+@keyframes kronoModalOut {
+  0% { opacity: 1; top: 0; }
+  100% { opacity: 0; top: 16px; }
 }
 @keyframes kronoBackdropIn {
   0% { opacity: 0; }
   100% { opacity: 1; }
 }
+@keyframes kronoBackdropOut {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
 @keyframes kronoDropIn {
-  0% { opacity: 0; margin-top: -6px; }
+  0% { opacity: 0; margin-top: -7px; }
   100% { opacity: 1; margin-top: 0; }
 }
 @keyframes kronoDropInUp {
-  0% { opacity: 0; margin-top: 6px; }
+  0% { opacity: 0; margin-top: 7px; }
   100% { opacity: 1; margin-top: 0; }
+}
+@keyframes kronoDropOut {
+  0% { opacity: 1; margin-top: 0; }
+  100% { opacity: 0; margin-top: -4px; }
+}
+@keyframes kronoRowEnter {
+  0% { opacity: 0; top: 10px; }
+  100% { opacity: 1; top: 0; }
+}
+@keyframes kronoMonthNext {
+  0% { opacity: 0; left: 10px; }
+  100% { opacity: 1; left: 0; }
+}
+@keyframes kronoMonthPrev {
+  0% { opacity: 0; left: -10px; }
+  100% { opacity: 1; left: 0; }
+}
+@keyframes kronoActivePillIn {
+  0% { opacity: 0; transform: scaleY(0.25); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+@keyframes kronoBarRise {
+  0% { opacity: 0.25; transform: scaleY(0.15); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+@keyframes kronoFabEnter {
+  0% { opacity: 0; transform: translateY(14px) scale(0.84); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes kronoBurstIn {
   0% { opacity: 0; top: 14px; }
@@ -435,6 +468,8 @@ aside nav button.bg-cyan-400::after {
   border-radius: 9999px;
   background: linear-gradient(180deg, #a5f3fc, #22d3ee, #818cf8);
   box-shadow: 0 0 14px rgba(34, 211, 238, 0.95);
+  transform-origin: center;
+  animation: kronoActivePillIn 0.28s cubic-bezier(0.22, 1.5, 0.36, 1) both;
 }
 
 .krono-sync-box {
@@ -694,6 +729,10 @@ select option { background-color: #0b1326 !important; color: #f8fafc !important;
 #krono-glass-dropdown.krono-dd-up {
   animation: kronoDropInUp 0.22s cubic-bezier(0.22, 1.38, 0.36, 1) both;
 }
+#krono-glass-dropdown.krono-dd-closing {
+  pointer-events: none;
+  animation: kronoDropOut 0.13s ease-out forwards;
+}
 .krono-dd-item {
   position: relative;
   left: 0;
@@ -747,17 +786,46 @@ select option { background-color: #0b1326 !important; color: #f8fafc !important;
   animation: kronoBarShine 2.5s ease-in-out infinite;
 }
 
-/* === STAGGERED TAB & MODAL TRANSITIONS (Crisp relative top, zero scaling) === */
-main .animate-pop-elastic { animation: none !important; transform: none !important; }
-main .animate-pop-elastic > * { position: relative; animation: kronoTabIn 0.38s cubic-bezier(0.22, 1.25, 0.36, 1) both !important; }
-main .animate-pop-elastic > *:nth-child(2) { animation-delay: 38ms !important; }
-main .animate-pop-elastic > *:nth-child(3) { animation-delay: 76ms !important; }
-main .animate-pop-elastic > *:nth-child(4) { animation-delay: 114ms !important; }
-main .animate-pop-elastic > *:nth-child(5) { animation-delay: 152ms !important; }
-main .animate-pop-elastic > *:nth-child(6) { animation-delay: 190ms !important; }
-.fixed.inset-0.z-50 { animation: kronoBackdropIn 0.18s ease-out both; }
-.glass-97.animate-pop-elastic { position: relative; animation: kronoModalIn 0.32s cubic-bezier(0.22, 1.32, 0.36, 1) both !important; }
+/* === DIRECTIONAL TAB STAGGER & ZERO-FLICKER MODAL CHOREOGRAPHY === */
+main .krono-tab-stage { animation: none !important; transform: none !important; }
+main .krono-tab-stage > * { position: relative; top: 0; left: 0; animation: kronoTabIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
+main .krono-tab-stage.krono-dir-forward > * { animation-name: kronoTabInForward; }
+main .krono-tab-stage.krono-dir-backward > * { animation-name: kronoTabInBackward; }
+main .krono-tab-stage > *:nth-child(2) { animation-delay: 34ms; }
+main .krono-tab-stage > *:nth-child(3) { animation-delay: 68ms; }
+main .krono-tab-stage > *:nth-child(4) { animation-delay: 102ms; }
+main .krono-tab-stage > *:nth-child(5) { animation-delay: 136ms; }
+main .krono-tab-stage > *:nth-child(6) { animation-delay: 170ms; }
+main .krono-tab-stage > *:nth-child(7) { animation-delay: 204ms; }
+main .krono-tab-stage > *:nth-child(8) { animation-delay: 238ms; }
+main .krono-tab-stage > *:nth-child(n+9) { animation-delay: 265ms; }
+
+/* Bars in 6-month charts animate upward smoothly on entry */
+.krono-tab-stage .krono-svg-bar-rect,
+.krono-tab-stage .krono-proj-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: kronoBarRise 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Month transition pulse */
+.krono-month-pulse-next { position: relative; animation: kronoMonthNext 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.krono-month-pulse-prev { position: relative; animation: kronoMonthPrev 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Modal enter (only when modal opens, never on internal re-render) & smooth exit */
+.krono-modal-backdrop.krono-modal-enter { animation: kronoBackdropIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.krono-modal-card { position: relative; top: 0; }
+.krono-modal-card.krono-modal-enter { animation: kronoModalIn 0.32s cubic-bezier(0.16, 1.18, 0.3, 1) both; }
+.krono-modal-backdrop.krono-modal-leaving { pointer-events: none !important; animation: kronoBackdropOut 0.165s ease-out forwards !important; }
+.krono-modal-backdrop.krono-modal-leaving .krono-modal-card { animation: kronoModalOut 0.165s cubic-bezier(0.4, 0, 1, 1) forwards !important; }
+.krono-row-enter { position: relative; animation: kronoRowEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
 .animate-burst { position: relative !important; top: 0 !important; animation: kronoBurstIn 1.45s cubic-bezier(0.22, 1.25, 0.36, 1) forwards !important; }
+
+/* Mobile bottom nav active icon bounce */
+nav.md\:hidden button.bg-cyan-400 > span:first-child {
+  transform: scale(1.16) translateY(-1px);
+}
 
 /* === LAYOUT-SAFE CLICK RIPPLE (Underneath text so text stays crisp) === */
 .krono-ripple {
@@ -770,9 +838,38 @@ main .animate-pop-elastic > *:nth-child(6) { animation-delay: 190ms !important; 
   z-index: 0 !important;
 }
 
-/* === UPGRADED FLOATING VOICE FAB === */
+/* === FLOATING VOICE FAB (Consolidated — smooth hover lift & elastic mic) === */
 #krono-voice-fab {
+  position: fixed !important;
+  right: 24px !important;
+  bottom: 84px !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 45 !important;
+  width: 50px !important;
+  height: 50px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(10, 22, 38, 0.62) !important;
+  border: 1px solid rgba(103, 232, 249, 0.48) !important;
+  backdrop-filter: blur(16px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(185%) !important;
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(103, 232, 249, 0.16) inset !important;
+  color: #a5f3fc !important;
+  font-size: 19px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  overflow: visible !important;
+  animation: kronoFabEnter 0.32s cubic-bezier(0.16, 1.25, 0.3, 1) both;
   transition: transform 0.32s cubic-bezier(0.22, 1.55, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.26s ease, color 0.22s ease !important;
+}
+@media (min-width: 768px) {
+  #krono-voice-fab {
+    bottom: 24px !important;
+    right: 28px !important;
+  }
 }
 #krono-voice-fab::before {
   content: "";
@@ -785,17 +882,21 @@ main .animate-pop-elastic > *:nth-child(6) { animation-delay: 190ms !important; 
 }
 #krono-voice-fab:hover {
   transform: translateY(-4px) scale(1.07) !important;
-  background: rgba(16, 40, 66, 0.82) !important;
-  border-color: rgba(103, 232, 249, 0.88) !important;
+  background: rgba(16, 40, 66, 0.84) !important;
+  border-color: rgba(103, 232, 249, 0.9) !important;
   box-shadow: 0 18px 36px -6px rgba(6, 182, 212, 0.48), 0 0 0 1px rgba(103, 232, 249, 0.36) inset !important;
+  color: #ecfeff !important;
+}
+#krono-voice-fab > span {
+  display: inline-block;
+  transition: transform 0.3s cubic-bezier(0.34, 1.7, 0.64, 1);
 }
 #krono-voice-fab:hover > span {
-  display: inline-block;
-  transform: scale(1.16) rotate(-8deg);
-  transition: transform 0.3s cubic-bezier(0.34, 1.7, 0.64, 1);
+  transform: scale(1.18) rotate(-8deg);
 }
 #krono-voice-fab:active {
   transform: translateY(0px) scale(0.95) !important;
+  background: rgba(34, 211, 238, 0.22) !important;
 }
 
 /* === v6.5.80 NEW COMPONENTS (Month Pill, SVG Charts, Timeline, Ticket Scan) === */
@@ -893,115 +994,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
   background-color: rgba(34, 211, 238, 0.26) !important;
   border-color: rgba(103, 232, 249, 0.72) !important;
 }</style>
-<style id="krono-voice-fab-css">#krono-voice-fab {
-  position: fixed !important;
-  right: 24px !important;
-  bottom: 84px !important;
-  left: auto !important;
-  top: auto !important;
-  z-index: 45 !important;
-  width: 50px !important;
-  height: 50px !important;
-  border-radius: 9999px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: rgba(10, 22, 38, 0.56) !important;
-  border: 1px solid rgba(103, 232, 249, 0.45) !important;
-  backdrop-filter: blur(16px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
-  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(103, 232, 249, 0.14) inset !important;
-  color: #a5f3fc !important;
-  font-size: 19px !important;
-  line-height: 1 !important;
-  cursor: pointer !important;
-  overflow: visible !important;
-  transform: none !important;
-  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease !important;
-}
-@media (min-width: 768px) {
-  #krono-voice-fab {
-    bottom: 24px !important;
-    right: 28px !important;
-  }
-}
-#krono-voice-fab:hover {
-  transform: none !important;
-  background: rgba(16, 36, 58, 0.72) !important;
-  border-color: rgba(103, 232, 249, 0.78) !important;
-  box-shadow: 0 14px 32px -6px rgba(6, 182, 212, 0.35), 0 0 0 1px rgba(103, 232, 249, 0.28) inset !important;
-  color: #ecfeff !important;
-}
-#krono-voice-fab:active {
-  transform: none !important;
-  background: rgba(34, 211, 238, 0.2) !important;
-}</style>
-<style id="krono-recent-scroll-css">.krono-recent-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(34, 211, 238, 0.45) transparent;
-  overscroll-behavior: contain;
-}
-.krono-recent-scroll::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-.krono-recent-scroll::-webkit-scrollbar-button,
-.krono-recent-scroll::-webkit-scrollbar-button:start:decrement,
-.krono-recent-scroll::-webkit-scrollbar-button:end:increment,
-.krono-recent-scroll::-webkit-scrollbar-button:vertical:start:decrement,
-.krono-recent-scroll::-webkit-scrollbar-button:vertical:end:increment {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-  background: transparent !important;
-}
-.krono-recent-scroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.025);
-  border-radius: 9999px;
-  margin: 4px 0;
-}
-.krono-recent-scroll::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(34, 211, 238, 0.55), rgba(139, 92, 246, 0.48));
-  border-radius: 9999px;
-  border: 1px solid rgba(165, 243, 252, 0.25);
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.22);
-}
-.krono-recent-scroll::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, rgba(103, 232, 249, 0.85), rgba(167, 139, 250, 0.78));
-  border-color: rgba(207, 250, 254, 0.55);
-  box-shadow: 0 0 14px rgba(34, 211, 238, 0.42);
-}
-.krono-recent-scroll::-webkit-scrollbar-corner {
-  background: transparent;
-}
-::-webkit-scrollbar-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}</style>
-<style id="krono-sidebar-css">.krono-sidebar-shell {
-  background: linear-gradient(175deg, rgba(10, 18, 36, 0.72) 0%, rgba(7, 13, 28, 0.62) 55%, rgba(14, 18, 38, 0.68) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 1px 0 0 rgba(255, 255, 255, 0.22) inset !important;
-}
-.krono-brand-card {
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.10), rgba(139, 92, 246, 0.08)) !important;
-  border: 1px solid rgba(103, 232, 249, 0.22) !important;
-  box-shadow: 0 8px 20px -8px rgba(6, 182, 212, 0.25), 0 1px 0 0 rgba(255, 255, 255, 0.16) inset;
-}
-.krono-brand-emblem {
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(139, 92, 246, 0.26));
-  border: 1px solid rgba(103, 232, 249, 0.45);
-  box-shadow: 0 0 18px -4px rgba(34, 211, 238, 0.5), 0 1px 0 0 rgba(255, 255, 255, 0.3) inset;
-}
-.krono-nav-item .krono-nav-icon {
-  transition: transform 0.28s cubic-bezier(0.34, 1.7, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
-}
-.krono-nav-item:hover .krono-nav-icon {
-  transform: scale(1.1) rotate(-4deg);
-  border-color: rgba(103, 232, 249, 0.4);
-  background-color: rgba(34, 211, 238, 0.12);
-}</style>
 </head><body class="min-h-[100dvh] w-full max-w-[100vw] relative selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
   <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
     <div class="aurora-orb-1 absolute -top-24 -left-24 w-[440px] h-[440px] rounded-full bg-cyan-500/25 blur-[110px]"></div>
@@ -1014,7 +1006,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.87';
+    const APP_BASE_VERSION = '6.5.88';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1027,8 +1019,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.87',
-      lastReleaseNotes: 'v6.5.87: Ahora también desde "Editar Tarjeta de Crédito" podés ver los gastos/cuotas ya cargados en la tarjeta y agregar múltiples gastos o cuotas anteriores (con monto total o por cuota, cuotas ya pagas, ciclo de cierre y vista previa de límite disponible en vivo).',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.88',
+      lastReleaseNotes: 'v6.5.88: Auditoría y limpieza integral de código (~20 KB de código muerto y CSS duplicado eliminados), corrección de pérdida de foco/scroll, escapes HTML/comillas, prioridad de Desde Cero ante desfase horario, cierre con Escape/fondo en los 19 modales y nuevo motor de transiciones direccionales, modales sin parpadeo y micro-interacciones fluidas.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1059,7 +1051,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
     };
 
     let state = loadState();
-    let lastAnimatedTab = null, githubStatePushTimer = null, isSyncingState = false, isPollingBridge = false;
+    let lastAnimatedTab = null, lastOpenModalKey = '', tabTransitionDir = 'none', isClosingModalAnim = false, githubStatePushTimer = null, isSyncingState = false, isPollingBridge = false;
+    const NAV_TAB_ORDER = ['dashboard', 'movements', 'accounts', 'budgets', 'debts', 'settings'];
     let pendingInputModalCallback = null;
     let ui = {
       activeTab: 'dashboard', displayCurrency: state.defaultCurrency || 'UYU', voiceTargetAccountId: 'auto',
@@ -1076,7 +1069,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       showPartialPayModal: false, partialPayDebtId: null,
       showBulkImportModal: false, bulkImportItems: [], bulkImportLoading: false, bulkImportStatus: '', bulkImportTone: 'info',
       aiMonthlyAnalysis: null, aiMonthlyLoading: false, aiMonthlyError: '',
-      ticketScanLoading: false, ticketScanStatus: '',
+      monthTransitionDir: '',
       geminiResponse: null, lastInterpreterMode: '', syncStatusText: 'Listo', bridgeDiagnostic: '✅ Puente Activo'
     };
 
@@ -1131,10 +1124,88 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
 
     function getTabAnimationClass() {
-      if (lastAnimatedTab !== ui.activeTab) { lastAnimatedTab = ui.activeTab; return 'animate-pop-elastic'; }
+      if (lastAnimatedTab !== ui.activeTab) {
+        lastAnimatedTab = ui.activeTab;
+        const dirClass = tabTransitionDir === 'forward' ? ' krono-dir-forward' : (tabTransitionDir === 'backward' ? ' krono-dir-backward' : '');
+        tabTransitionDir = 'none';
+        return 'krono-tab-stage' + dirClass;
+      }
       return '';
     }
-    function switchTab(tabId) { ui.activeTab = tabId; render(); const m = document.getElementById('krono-main-scroll'); if (m) m.scrollTop = 0; }
+    function switchTab(tabId) {
+      if (ui.activeTab !== tabId) {
+        const oldIdx = NAV_TAB_ORDER.indexOf(ui.activeTab);
+        const newIdx = NAV_TAB_ORDER.indexOf(tabId);
+        tabTransitionDir = (oldIdx !== -1 && newIdx !== -1 && newIdx !== oldIdx)
+          ? (newIdx > oldIdx ? 'forward' : 'backward')
+          : 'none';
+        window.__KRONO_SCROLL_TOP_NEXT__ = true;
+      }
+      ui.activeTab = tabId;
+      render();
+      const m = document.getElementById('krono-main-scroll');
+      if (m) m.scrollTop = 0;
+    }
+    function getActiveModalKey() {
+      if (ui.confirmModal) return 'confirm';
+      if (ui.inputModal) return 'input';
+      if (ui.showVoiceWidgetOverlay) return 'voice';
+      if (ui.showBulkImportModal) return 'bulkImport';
+      if (ui.showPartialPayModal) return 'partialPay:' + (ui.partialPayDebtId || '');
+      if (ui.showGoalContribModal) return 'goalContrib:' + (ui.contribGoalId || '');
+      if (ui.showNewGoalModal) return 'goal:' + (ui.editingGoalId || 'new');
+      if (ui.showNewRecurringModal) return 'recurring:' + (ui.editingRecurringId || 'new');
+      if (ui.showPayCardClosingModal) return 'payCardClosing:' + (ui.payCardClosingName || '');
+      if (ui.showNewBudgetModal) return 'newBudget';
+      if (ui.showNewDebtModal) return 'newDebt';
+      if (ui.showEditDebtModal && ui.editingDebtId) return 'editDebt:' + ui.editingDebtId;
+      if (ui.showEditCardModal && ui.editingCardId) return 'editCard:' + ui.editingCardId;
+      if (ui.showNewCardModal) return 'newCard';
+      if (ui.showTransferModal) return 'transfer';
+      if (ui.showNewAccountModal) return 'newAccount';
+      if (ui.showNewTxModal) return 'newTx';
+      if (ui.editingTxId) return 'editTx:' + ui.editingTxId;
+      if (ui.showOtaModal) return 'ota';
+      return '';
+    }
+    function closeTopModalImmediate() {
+      if (ui.confirmModal) { closeConfirmModal(); return true; }
+      if (ui.inputModal) { closeInputModal(); return true; }
+      if (ui.showVoiceWidgetOverlay) { stopVoiceCapture(); ui.showVoiceWidgetOverlay = false; render(); return true; }
+      if (ui.showBulkImportModal) { closeBulkImportModal(); return true; }
+      if (ui.showPartialPayModal) { ui.showPartialPayModal = false; ui.partialPayDebtId = null; render(); return true; }
+      if (ui.showGoalContribModal) { ui.showGoalContribModal = false; ui.contribGoalId = null; render(); return true; }
+      if (ui.showNewGoalModal) { ui.showNewGoalModal = false; ui.editingGoalId = null; render(); return true; }
+      if (ui.showNewRecurringModal) { ui.showNewRecurringModal = false; ui.editingRecurringId = null; render(); return true; }
+      if (ui.showPayCardClosingModal) { ui.showPayCardClosingModal = false; ui.payCardClosingName = null; render(); return true; }
+      if (ui.showNewBudgetModal) { ui.showNewBudgetModal = false; render(); return true; }
+      if (ui.showNewDebtModal) { ui.showNewDebtModal = false; render(); return true; }
+      if (ui.showEditDebtModal) { ui.showEditDebtModal = false; ui.editingDebtId = null; render(); return true; }
+      if (ui.showEditCardModal) { closeEditCardModal(); return true; }
+      if (ui.showNewCardModal) { closeNewCardModal(); return true; }
+      if (ui.showTransferModal) { ui.showTransferModal = false; render(); return true; }
+      if (ui.showNewAccountModal) { ui.showNewAccountModal = false; render(); return true; }
+      if (ui.showNewTxModal) { ui.showNewTxModal = false; render(); return true; }
+      if (ui.editingTxId) { ui.editingTxId = null; render(); return true; }
+      if (ui.showOtaModal) { ui.showOtaModal = false; render(); return true; }
+      return false;
+    }
+    function closeTopModal(animated = true) {
+      if (!getActiveModalKey()) return false;
+      if (!animated) { isClosingModalAnim = false; return closeTopModalImmediate(); }
+      if (isClosingModalAnim) return true;
+      const backdrops = document.querySelectorAll('.krono-modal-backdrop');
+      const topBackdrop = backdrops.length ? backdrops[backdrops.length - 1] : null;
+      if (!topBackdrop) return closeTopModalImmediate();
+      isClosingModalAnim = true;
+      topBackdrop.classList.remove('krono-modal-enter');
+      topBackdrop.classList.add('krono-modal-leaving');
+      setTimeout(() => {
+        isClosingModalAnim = false;
+        closeTopModalImmediate();
+      }, 165);
+      return true;
+    }
     function getCurrentInstalledVersion() { return (localStorage.getItem('KRONO_OTA_VERSION_TAG') || APP_BASE_VERSION).replace(/^v/i, ''); }
 
     function loadState() {
@@ -1321,8 +1392,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
     function downloadCleanIndexHtmlForApk() {
       const currentHtml = localStorage.getItem('KRONO_OTA_CUSTOM_HTML') || ('<!DOCTYPE html>' + document.documentElement.outerHTML);
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([currentHtml], { type: 'text/html;charset=utf-8' }));
-      a.download = 'index.html'; a.click(); spawnFloatingBurst('📄 index.html descargado', true);
+      const url = URL.createObjectURL(new Blob([currentHtml], { type: 'text/html;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'index.html'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      spawnFloatingBurst('📄 index.html descargado', true);
     }
     function isNewerVersion(remoteVer, currentVer) {
       if (!remoteVer) return false;
@@ -1561,12 +1634,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
         if (!meta || !meta.content) { isSyncingState = false; return false; }
         const remote = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\s/g, '')))));
         const rTime = Number(remote.updatedAt) || 0, lTime = Number(state.updatedAt) || 0;
-        if (rTime !== lTime && Array.isArray(remote.accounts)) {
+        const rReset = Number(remote.resetAt) || 0, lReset = Number(state.resetAt) || 0;
+        if ((rTime !== lTime || rReset > lReset) && Array.isArray(remote.accounts)) {
           const lastSynced = Number(localStorage.getItem('KRONO_LAST_SYNCED_AT') || 0);
           const localDirty = lTime > 0 && lastSynced > 0 && lTime > lastSynced;
           const remoteDirty = rTime > 0 && (lastSynced === 0 || rTime > lastSynced);
 
-          if (rTime > lTime && !localDirty) {
+          if (rReset > lReset || (rTime > lTime && !localDirty)) {
             state.accounts = remote.accounts;
             state.budgets = Array.isArray(remote.budgets) ? remote.budgets : state.budgets;
             if (Array.isArray(remote.debts)) state.debts = remote.debts;
@@ -1719,10 +1793,19 @@ input[type=number]::-webkit-outer-spin-button:hover {
       ui.otaStatusMsg = '⚠️ Formato OTA no reconocido.'; render(); return false;
     }
     function rollbackFactoryOta() {
-      openConfirmModal({ title: '⏪ Restaurar Versión Base', message: '¿Querés restaurar la versión base de Krono Finanzas? Tus cuentas y datos no se borrarán.', confirmText: 'Restaurar Base', danger: false, onConfirm: () => { localStorage.removeItem('KRONO_OTA_CUSTOM_HTML'); localStorage.removeItem('KRONO_OTA_VERSION_TAG'); localStorage.removeItem('KRONO_OTA_LIVE_CSS'); localStorage.removeItem('KRONO_OTA_LIVE_JS'); setTimeout(() => window.location.reload(), 450); } }); return;
-      localStorage.removeItem('KRONO_OTA_CUSTOM_HTML'); localStorage.removeItem('KRONO_OTA_VERSION_TAG');
-      localStorage.removeItem('KRONO_OTA_LIVE_CSS'); localStorage.removeItem('KRONO_OTA_LIVE_JS');
-      setTimeout(() => window.location.reload(), 450);
+      openConfirmModal({
+        title: '⏪ Restaurar Versión Base',
+        message: '¿Querés restaurar la versión base de Krono Finanzas? Tus cuentas y datos no se borrarán.',
+        confirmText: 'Restaurar Base',
+        danger: false,
+        onConfirm: () => {
+          localStorage.removeItem('KRONO_OTA_CUSTOM_HTML');
+          localStorage.removeItem('KRONO_OTA_VERSION_TAG');
+          localStorage.removeItem('KRONO_OTA_LIVE_CSS');
+          localStorage.removeItem('KRONO_OTA_LIVE_JS');
+          setTimeout(() => window.location.reload(), 450);
+        }
+      });
     }
     async function fetchPayloadForReleaseTag(repo, releaseObj) {
       const tag = releaseObj.tag_name || (state.githubBranch || 'main');
@@ -1845,11 +1928,16 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
     function shiftSelectedMonth(delta) {
       ui.selectedMonth = shiftMonthKey(ui.selectedMonth || getCurrentMonthKey(), delta);
+      ui.monthTransitionDir = delta >= 0 ? 'next' : 'prev';
       ui.aiMonthlyError = '';
       render();
     }
     function setSelectedMonth(mk) {
-      ui.selectedMonth = mk || getCurrentMonthKey();
+      const nextMk = mk || getCurrentMonthKey();
+      if (nextMk !== ui.selectedMonth) {
+        ui.monthTransitionDir = nextMk > (ui.selectedMonth || '') ? 'next' : 'prev';
+      }
+      ui.selectedMonth = nextMk;
       ui.aiMonthlyError = '';
       render();
     }
@@ -1881,7 +1969,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         <button type="button" onclick="shiftSelectedMonth(-1)" title="Mes anterior" class="krono-month-arrow w-7 h-7 rounded-xl inline-flex items-center justify-center text-cyan-200 font-extrabold">‹</button>
         <button type="button" onclick="setSelectedMonth(getCurrentMonthKey())" title="${isCurrent ? 'Mes actual' : 'Volver al mes actual'}" class="px-2.5 py-1 rounded-xl font-extrabold text-white text-xs whitespace-nowrap inline-flex items-center gap-1.5 hover:bg-white/5">
           <span>📅</span>
-          <span>${formatMonthKeyLabel(activeMk)}</span>
+          <span class="${ui.monthTransitionDir === 'next' ? 'krono-month-pulse-next' : (ui.monthTransitionDir === 'prev' ? 'krono-month-pulse-prev' : '')}">${formatMonthKeyLabel(activeMk)}</span>
           ${!isCurrent ? '<span class="text-[9px] px-1.5 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/35 text-cyan-200 mono">Hoy</span>' : ''}
         </button>
         <button type="button" onclick="shiftSelectedMonth(1)" title="Mes siguiente" class="krono-month-arrow w-7 h-7 rounded-xl inline-flex items-center justify-center text-cyan-200 font-extrabold">›</button>
@@ -2276,11 +2364,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
 
     function exportTransactionsCSV() {
-      if (!state.transactions.length) return alert('No hay movimientos.');
-      const rows = ['ID,Fecha,Titulo,Tipo,Categoria,Cuenta,Moneda,Monto'].concat(state.transactions.map(t => `${t.id},"${t.date}","${(t.title||'').replace(/"/g,'""')}",${t.type},"${t.category}","${t.accountName}",${t.currency},${t.amount}`));
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `Krono_Movimientos_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+      if (!state.transactions.length) { spawnFloatingBurst('ℹ️ No hay movimientos para exportar', false); return; }
+      const rows = ['ID,Fecha,Titulo,Tipo,Categoria,Cuenta,Moneda,Monto'].concat(state.transactions.map(t => `${t.id},"${t.date}","${(t.title||'').replace(/"/g,'""')}",${t.type},"${(t.category||'').replace(/"/g,'""')}","${(t.accountName||'').replace(/"/g,'""')}",${t.currency},${t.amount}`));
+      const url = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a'); a.href = url; a.download = `Krono_Movimientos_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      spawnFloatingBurst('📥 CSV exportado', true);
     }
-    function clearAllTransactions() { openConfirmModal({ title: '🗑️ Vaciar Historial', message: '¿Seguro que querés vaciar todo el historial de movimientos?', confirmText: 'Vaciar Todo', danger: true, onConfirm: () => { state.transactions = []; saveState(true, true); spawnFloatingBurst('🗑️ Historial vaciado', false); } }); }
+    function clearAllTransactions() { openConfirmModal({ title: '🗑️ Vaciar Historial', message: '¿Seguro que querés vaciar todo el historial de movimientos?', confirmText: 'Vaciar Todo', danger: true, onConfirm: () => { (state.transactions || []).slice(0, 200).forEach(t => { if (t && t.id) recordDeletedId(t.id); }); state.transactions = []; saveState(true, true); spawnFloatingBurst('🗑️ Historial vaciado', false); } }); }
     function createAccount(e) {
       if (e) e.preventDefault();
       const name = document.getElementById('acc-name').value.trim(); if (!name) return;
@@ -2358,7 +2449,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       });
     }
     function resetSingleAccount(id) { const a = state.accounts.find(x => x.id === id); if (a) { openConfirmModal({ title: '💰 Resetear Cuenta', message: `¿Querés poner el saldo de "${a.name}" en $ 0?`, confirmText: 'Poner en $ 0', danger: true, onConfirm: () => { a.balance = 0; saveState(true, true); spawnFloatingBurst('✅ Cuenta en $ 0', true); } }); } }
-    function deleteAccount(id) { if (state.accounts.length <= 1) return alert('Mínimo 1 cuenta.'); openConfirmModal({ title: '🏦 Eliminar Cuenta', message: '¿Querés eliminar esta cuenta de tu panel?', confirmText: 'Eliminar Cuenta', danger: true, onConfirm: () => { recordDeletedId(id); state.accounts = state.accounts.filter(x => x.id !== id); if (ui.voiceTargetAccountId === id) ui.voiceTargetAccountId = 'auto'; saveState(true, true); spawnFloatingBurst('🗑️ Cuenta eliminada', false); } }); }
+    function deleteAccount(id) { if (state.accounts.length <= 1) { spawnFloatingBurst('⚠️ Debés mantener al menos 1 cuenta', false); return; } openConfirmModal({ title: '🏦 Eliminar Cuenta', message: '¿Querés eliminar esta cuenta de tu panel?', confirmText: 'Eliminar Cuenta', danger: true, onConfirm: () => { recordDeletedId(id); state.accounts = state.accounts.filter(x => x.id !== id); if (ui.voiceTargetAccountId === id) ui.voiceTargetAccountId = 'auto'; saveState(true, true); spawnFloatingBurst('🗑️ Cuenta eliminada', false); } }); }
     function resetAllAccountsToZero() { openConfirmModal({ title: '⚠️ Resetear Todas las Cuentas', message: '¿Querés poner el saldo de TODAS las cuentas en $ 0?', confirmText: 'Resetear a $ 0', danger: true, onConfirm: () => { state.accounts.forEach(a => a.balance = 0); saveState(true, true); spawnFloatingBurst('✅ Cuentas en $ 0', true); } }); }
 
     function getDebtRemainingAmount(d) {
@@ -2431,25 +2522,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
         return Number(Math.max(baseLim, tempTarget).toFixed(2));
       }
       return Number(baseLim.toFixed(2));
-    }
-
-    function addTemporaryCardLimitIncrease(cardId, amount, expiresAt = '', note = '') {
-      const list = Array.isArray(state.creditCards) ? state.creditCards : [];
-      const c = list.find(x => x.id === cardId);
-      if (!c) return;
-      const amt = Math.abs(parseFloat(String(amount).replace(',', '.')) || 0);
-      if (amt <= 0) return;
-      if (!Array.isArray(c.tempLimitIncreases)) c.tempLimitIncreases = [];
-      c.tempLimitIncreases.unshift({
-        id: 'tlim_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        amount: amt,
-        currency: c.currency || 'UYU',
-        expiresAt: String(expiresAt || '').trim(),
-        note: String(note || '').trim(),
-        createdAt: Date.now()
-      });
-      spawnFloatingBurst(`📈 Aumento transitorio +${formatMoney(amt, c.currency || 'UYU')}`, true);
-      saveState(true, true);
     }
 
     function removeTemporaryCardLimitIncrease(cardId, incId) {
@@ -3527,8 +3599,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         const yExp = topPad + (chartH - expH);
         return `<g onclick="setSelectedMonth('${b.mk}')" style="cursor:pointer;">
           ${b.isActive ? `<rect x="${xBase - 3}" y="${topPad - 4}" width="40" height="${chartH + 26}" rx="10" fill="rgba(34,211,238,0.09)" stroke="rgba(103,232,249,0.28)" stroke-width="1" />` : ''}
-          <rect x="${xBase + 3}" y="${yInc}" width="12" height="${incH}" rx="4" fill="#34d399" opacity="${b.isActive ? '0.96' : '0.68'}" class="krono-svg-bar"><title>${b.fullLabel} • Ingresos: +${formatMoney(b.inc, 'UYU')}</title></rect>
-          <rect x="${xBase + 18}" y="${yExp}" width="12" height="${expH}" rx="4" fill="#fb7185" opacity="${b.isActive ? '0.96' : '0.68'}" class="krono-svg-bar"><title>${b.fullLabel} • Gastos: -${formatMoney(b.exp, 'UYU')}</title></rect>
+          <rect x="${xBase + 3}" y="${yInc}" width="12" height="${incH}" rx="4" fill="#34d399" opacity="${b.isActive ? '0.96' : '0.68'}" class="krono-svg-bar krono-svg-bar-rect"><title>${b.fullLabel} • Ingresos: +${formatMoney(b.inc, 'UYU')}</title></rect>
+          <rect x="${xBase + 18}" y="${yExp}" width="12" height="${expH}" rx="4" fill="#fb7185" opacity="${b.isActive ? '0.96' : '0.68'}" class="krono-svg-bar krono-svg-bar-rect"><title>${b.fullLabel} • Gastos: -${formatMoney(b.exp, 'UYU')}</title></rect>
           <text x="${xBase + 17}" y="${topPad + chartH + 15}" text-anchor="middle" fill="${b.isActive ? '#a5f3fc' : '#94a3b8'}" font-size="10" font-weight="${b.isActive ? '700' : '600'}">${b.shortLabel}</text>
         </g>`;
       }).join('');
@@ -4565,10 +4637,19 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
     }
     function deleteDebtItem(id) {
-      openConfirmModal({ title: '🗑️ Eliminar Registro', message: '¿Querés eliminar este registro pendiente? Esta acción no se puede deshacer.', confirmText: 'Eliminar', danger: true, onConfirm: () => { recordDeletedId(id); state.debts = (Array.isArray(state.debts) ? state.debts : []).filter(x => x.id !== id); if (ui.editingDebtId === id) { ui.showEditDebtModal = false; ui.editingDebtId = null; } saveState(true, true); spawnFloatingBurst('🗑️ Registro eliminado', false); } }); return;
-      state.debts = (Array.isArray(state.debts) ? state.debts : []).filter(x => x.id !== id);
-      if (ui.editingDebtId === id) { ui.showEditDebtModal = false; ui.editingDebtId = null; }
-      saveState(true, true);
+      openConfirmModal({
+        title: '🗑️ Eliminar Registro',
+        message: '¿Querés eliminar este registro pendiente? Esta acción no se puede deshacer.',
+        confirmText: 'Eliminar',
+        danger: true,
+        onConfirm: () => {
+          recordDeletedId(id);
+          state.debts = (Array.isArray(state.debts) ? state.debts : []).filter(x => x.id !== id);
+          if (ui.editingDebtId === id) { ui.showEditDebtModal = false; ui.editingDebtId = null; }
+          saveState(true, true);
+          spawnFloatingBurst('🗑️ Registro eliminado', false);
+        }
+      });
     }
 
     function openEditDebtModal(id) {
@@ -5213,7 +5294,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         placeholder: '0',
         onConfirm: (v) => {
           const parsed = Math.abs(parseFloat(String(v).replace(',', '.')));
-          if (!isNaN(parsed) && parsed > 0) { b.limit = parsed; saveState(true, true); spawnFloatingBurst(`✅ Tope actualizado`, true); }
+          if (!isNaN(parsed) && parsed >= 0) { b.limit = parsed; saveState(true, true); spawnFloatingBurst(`✅ Tope actualizado`, true); }
         }
       });
     }
@@ -5287,78 +5368,37 @@ input[type=number]::-webkit-outer-spin-button:hover {
       });
     }
     function restoreDemoData() { openConfirmModal({ title: '🔄 Restaurar Datos Demo', message: '¿Querés restaurar los datos de demostración iniciales?', confirmText: 'Restaurar Demo', danger: false, onConfirm: () => { const keep = { githubRepo: state.githubRepo, githubToken: state.githubToken, cloudWebhookUrl: state.cloudWebhookUrl }; state = { ...JSON.parse(JSON.stringify(DEMO_STATE)), ...keep, updatedAt: Date.now() }; saveState(true, true); spawnFloatingBurst('🔄 Demo restaurada', true); } }); }
-    function exportBackupJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `Krono_Respaldo_${state.syncCode}.json`; a.click(); }
+    function exportBackupJSON() {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `Krono_Respaldo_${state.syncCode}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      spawnFloatingBurst('📤 Respaldo exportado', true);
+    }
     function importBackupJSON() {
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json';
-      inp.onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { try { const d = JSON.parse(ev.target.result); if (d && Array.isArray(d.accounts)) { state = { ...state, ...d, updatedAt: Date.now() }; saveState(true, true); spawnFloatingBurst('Respaldo Importado', true); } } catch (err) { alert('JSON inválido.'); } }; r.readAsText(f); };
+      inp.onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const d = JSON.parse(ev.target.result);
+            if (d && Array.isArray(d.accounts)) {
+              state = { ...state, ...d, updatedAt: Date.now() };
+              saveState(true, true);
+              spawnFloatingBurst('📥 Respaldo importado', true);
+            } else {
+              spawnFloatingBurst('❌ Archivo de respaldo inválido', false);
+            }
+          } catch (err) {
+            spawnFloatingBurst('❌ JSON inválido', false);
+          }
+        };
+        r.readAsText(f);
+      };
       inp.click();
     }
 
     function normalizeStr(str) { return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-    function detectCurrencyInText(normText) {
-      const hasPesos = /\b(?:pesos|peso|uyu)\b/i.test(normText);
-      const hasDollarSymbolOrWord = /(?:\$|\b(?:dolares|dolar|usd|u\$s|us\$|verdes)\b|(?:^|[^a-z0-9])us\$(?=[^a-z0-9]|$))/i.test(normText);
-      if (hasPesos && !hasDollarSymbolOrWord) return 'UYU';
-      if (hasDollarSymbolOrWord) return 'USD';
-      if (hasPesos) return 'UYU';
-      return null;
-    }
-    function detectTransactionType(normText) {
-      const incomePattern = /(?:\b(?:ingresaron|ingreso|ingrese|ingresa|entro|entraron|ahorre|ahorrar|gane|ganar|cobre|cobrar|recibi|recibir|deposite|depositar|transfirieron|transfiri|devolvieron|devolvi|sueldo|salario|aguinaldo|reintegro|devolucion|venta|ventas|extra|sumar|mas)\b|\bme\s+(?:ingresaron|ingreso|entro|entraron|pagaron|depositaron|transfirieron|dieron|devolvieron|pago|dio|deposito|transfirio)\b)/i;
-      const expensePattern = /\b(?:gaste|gastar|pague|pagar|compre|comprar|debite|debitar|retire|retirar|saque|sacar|perdi|perder|abone|abonar|debo)\b/i;
-      const hasIncome = incomePattern.test(normText);
-      const hasExpense = expensePattern.test(normText);
-      if (hasIncome && !hasExpense) return 'income';
-      if (hasIncome && hasExpense) {
-        const incMatch = normText.match(incomePattern);
-        const expMatch = normText.match(expensePattern);
-        if (incMatch && expMatch) return incMatch.index < expMatch.index ? 'income' : 'expense';
-        return 'income';
-      }
-      return 'expense';
-    }
-    function parseNumberToken(rawToken) {
-      let raw = String(rawToken || '').trim();
-      if (!raw) return 0;
-      if (raw.includes('.') && raw.includes(',')) {
-        const lastDot = raw.lastIndexOf('.'), lastComma = raw.lastIndexOf(',');
-        if (lastComma > lastDot) {
-          raw = raw.replace(/\./g, '').replace(',', '.');
-        } else {
-          raw = raw.replace(/,/g, '');
-        }
-        return parseFloat(raw) || 0;
-      }
-      if (raw.includes(',')) {
-        if (/^\d{1,3}(?:,\d{3})+$/.test(raw) || /^\d+,\d{3}$/.test(raw)) {
-          raw = raw.replace(/,/g, '');
-        } else {
-          raw = raw.replace(',', '.');
-        }
-        return parseFloat(raw) || 0;
-      }
-      if (raw.includes('.')) {
-        if (/^\d{1,3}(?:\.\d{3})+$/.test(raw) || /^\d+\.\d{3}$/.test(raw)) {
-          raw = raw.replace(/\./g, '');
-        }
-        return parseFloat(raw) || 0;
-      }
-      return parseFloat(raw) || 0;
-    }
-    function extractSmartAmount(segText) {
-      let s = normalizeStr(segText)
-        .replace(/\bun\s+mil\b/g,'1000').replace(/\bdos\s+mil\b/g,'2000').replace(/\btres\s+mil\b/g,'3000')
-        .replace(/\bcuatro\s+mil\b/g,'4000').replace(/\bcinco\s+mil\b/g,'5000').replace(/\bdiez\s+mil\b/g,'10000')
-        .replace(/\bquince\s+mil\b/g,'15000').replace(/\bveinte\s+mil\b/g,'20000').replace(/\bquinientos\b/g,'500')
-        .replace(/\bseiscientos\b/g,'600').replace(/\bsetecientos\b/g,'700').replace(/\bochocientos\b/g,'800')
-        .replace(/\bnovecientos\b/g,'900').replace(/\bcien\b/g,'100').replace(/\bdoscientos\b/g,'200')
-        .replace(/\btrescientos\b/g,'300').replace(/\bcuatrocientos\b/g,'400');
-      const m = s.match(/(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)/);
-      if (!m) return /\bmil\b/.test(s) ? 1000 : 0;
-      let val = parseNumberToken(m[1]);
-      if (/\bmil\b/.test(s) && val > 0 && val < 100) val *= 1000;
-      return val;
-    }
     function findAccountMentionInText(rawText) {
       const norm = normalizeStr(rawText); if (!norm) return null;
       let bestAcc = null, bestScore = 0;
@@ -5375,33 +5415,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (/\b(ahorro|ahorros|cuenta dolares|cuenta usd|ahorro dolares)\b/i.test(norm)) return state.accounts.find(a => a.id === 'acc_usd' || a.currency === 'USD') || null;
       if (/\b(brou|debito|banco|tarjeta)\b/i.test(norm)) return state.accounts.find(a => a.id === 'acc_uyu' || /brou|debito|banco/i.test(normalizeStr(a.name))) || null;
       return null;
-    }
-    function resolveAccountForSegment(seg, full, currency, hasExplicitSegCurrency) {
-      const sM = findAccountMentionInText(seg); if (sM) return sM;
-      if (hasExplicitSegCurrency) {
-        const matchingCurAcc = state.accounts.find(a => a.currency === currency);
-        if (matchingCurAcc) return matchingCurAcc;
-      }
-      if (ui.voiceTargetAccountId && ui.voiceTargetAccountId !== 'auto') {
-        const m = state.accounts.find(a => a.id === ui.voiceTargetAccountId);
-        if (m && (!hasExplicitSegCurrency || m.currency === currency)) return m;
-      }
-      if (!hasExplicitSegCurrency) {
-        const gM = findAccountMentionInText(full);
-        if (gM) return gM;
-      }
-      if (currency === 'USD') { const u = state.accounts.find(a => a.currency === 'USD'); if (u) return u; }
-      if (currency === 'UYU') { const y = state.accounts.find(a => a.currency === 'UYU'); if (y) return y; }
-      return state.accounts[0];
-    }
-    function stripAccountPhrasesFromTitle(raw) {
-      let c = raw;
-      state.accounts.forEach(acc => {
-        acc.name.split(/[\/\-,()]+/).map(p => p.trim()).filter(p => p.length >= 3).forEach(part => {
-          c = c.replace(new RegExp(`\\b(con|en|de|desde|por|a|en la|de la|con la|en el|del|al)?\\s*(cuenta\\s+)?${part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'gi'), ' ');
-        });
-      });
-      return c.replace(/\b(con|en|de|desde|por|a)?\s*(la\s+|el\s+|mi\s+)?(cuenta\s+)?(efectivo|billetera|cash|contado|en mano|monedero|brou|debito|débito|banco|tarjeta|ahorro dolares|ahorro)\b/gi, ' ').replace(/\s+/g, ' ').replace(/^[.,;:\-\s]+|[.,;:\-\s]+$/g, '').trim();
     }
     function speakText(text) {
       if (!state.ttsEnabled || !('speechSynthesis' in window)) return;
@@ -6022,302 +6035,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
     }
 
-    function runLocalRuleInterpreter(text, lower, fromExternal = false) {
-      if ((lower.includes('actualiza') || lower.includes('release')) && lower.includes('app')) {
-        ui.showOtaModal = true;
-        checkGitHubReleaseOtaUpdate(true);
-        render();
-        return;
-      }
-
-      if (lower.includes('cuanto') || lower.includes('saldo') || lower.includes('patrimonio')) {
-        const sp = findAccountMentionInText(text);
-        const reply = sp ? `El saldo de ${sp.name} es de ${formatMoney(sp.balance, sp.currency)}.` : `Tu patrimonio total es de ${formatMoney(getTotals().totalUYU, 'UYU')}.`;
-        ui.geminiResponse = { mode: 'query', prompt: text, reply, items: [] };
-        speakText(reply);
-        render();
-        return;
-      }
-
-      function isCardOrDebtItem(item) {
-        if (!item || item.status === 'settled') return false;
-        const label = `${getDebtInstrumentLabel(item)} ${item.title || ''} ${item.counterparty || ''}`;
-        return item.paymentMethod === 'credit_card' || Boolean((item.cardName || '').trim()) || /tarjeta|visa|master|oca|amex|cabal|zodimac|brou|itau|itaú|santander|bbva|scotia|prex|midinero|cuota|prestamo|préstamo|deuda/i.test(normalizeStr(label));
-      }
-
-      function findMatchingCardName(normText) {
-        const cards = Array.isArray(state.creditCards) ? state.creditCards : [];
-        for (const c of cards) {
-          const cNorm = normalizeStr(c.name || '');
-          if (cNorm && normText.includes(cNorm)) return c.name;
-          const bNorm = normalizeStr(c.bank || '');
-          if (bNorm && bNorm.length >= 3 && normText.includes(bNorm)) return c.name;
-        }
-        const m = normText.match(/\b(?:(?:itau|itaú|brou|santander|bbva|scotia|hsbc|prex|midinero|zodimac)\s+(?:visa|mastercard|master|oca|amex|cabal|recompensa)|visa|mastercard|master|oca|american\s+express|amex|cabal|brou\s+recompensa|santander|itau|itaú|bbva|scotia|hsbc|prex|midinero|zodimac)\b/i);
-        return m ? m[0].replace(/\b\w/g, ch => ch.toUpperCase()) : '';
-      }
-
-      function resolvePaymentSourceAccount(normText) {
-        if (/\b(efectivo|billetera|cash|contado|en mano|monedero|plata en efectivo)\b/i.test(normText)) {
-          return state.accounts.find(a => a.id === 'acc_cash' || /efectivo|billetera|cash|mano/i.test(normalizeStr(a.name))) || state.accounts[0];
-        }
-        const mentioned = findAccountMentionInText(normText);
-        if (mentioned) return mentioned;
-        return state.accounts.find(a => a.id === 'acc_cash' || /efectivo|billetera|cash/i.test(normalizeStr(a.name))) || state.accounts[0];
-      }
-
-      const isPayingCardOrDebt = /\b(?:pague|pagar|abone|abonar|cancele|cancelar|liquide|liquidar|salde|saldar)\b/i.test(lower)
-        && /\b(?:tarjeta|visa|mastercard|master|oca|amex|cabal|zodimac|cierre|resumen|deuda|cuota|cuotas|prestamo|préstamo|credito|crédito|pendiente)\b/i.test(lower);
-
-      if (isPayingCardOrDebt) {
-        if (!Array.isArray(state.debts)) state.debts = [];
-        const rate = Number(state.exchangeRate) || 41.5;
-        const explicitAmount = extractSmartAmount(lower);
-        const targetCardName = findMatchingCardName(lower);
-        const sourceAcc = resolvePaymentSourceAccount(lower);
-        const targetCurrency = detectCurrencyInText(lower) || (sourceAcc ? sourceAcc.currency : (state.defaultCurrency || 'UYU'));
-
-        // Distinguish whether user asked for THIS MONTH'S installments ("cuotas de este mes" / "cuotas del mes" / "cuota de este mes" / "cuotas") vs FULL BALANCE ("todo" / "saldo total")
-        const wantsCurrentInstallmentsOnly = !/\b(?:todo|toda|todas|saldo\s+total|totalidad|completo|completa|cancele\s+todo|liquide\s+todo)\b/i.test(lower);
-
-        let candidateDebts = state.debts.filter(d => {
-          if (d.status === 'settled' || d.kind === 'credit') return false;
-          if (targetCardName) {
-            const dLabel = normalizeStr(getDebtInstrumentLabel(d) || `${d.title || ''} ${d.counterparty || ''}`);
-            return dLabel.includes(normalizeStr(targetCardName)) || normalizeStr(targetCardName).includes(dLabel);
-          }
-          return isCardOrDebtItem(d);
-        });
-
-        if (!candidateDebts.length && !explicitAmount) {
-          candidateDebts = state.debts.filter(d => d.status !== 'settled' && d.kind !== 'credit');
-        }
-
-        let calcUYU = 0;
-        if (explicitAmount > 0) {
-          calcUYU = (targetCurrency === 'USD' ? explicitAmount * rate : explicitAmount);
-        } else if (wantsCurrentInstallmentsOnly) {
-          candidateDebts.forEach(d => {
-            const rem = getDebtRemainingAmount(d);
-            if (rem <= 0.01) return;
-            const instCount = Math.max(1, parseInt(d.installmentsCount, 10) || 1);
-            const instVal = getDebtInstallmentValue(d);
-            const payNow = instCount > 1 ? Math.min(rem, instVal) : rem;
-            calcUYU += (d.currency === 'USD' ? payNow * rate : payNow);
-          });
-        } else {
-          candidateDebts.forEach(d => {
-            const rem = getDebtRemainingAmount(d);
-            calcUYU += (d.currency === 'USD' ? rem * rate : rem);
-          });
-        }
-
-        const payAmountTargetCur = explicitAmount > 0
-          ? explicitAmount
-          : (targetCurrency === 'USD' ? Number((calcUYU / rate).toFixed(2)) : Math.round(calcUYU));
-
-        if (payAmountTargetCur > 0) {
-          let deductInAccCur = payAmountTargetCur;
-          if (sourceAcc && sourceAcc.currency !== targetCurrency) {
-            deductInAccCur = (targetCurrency === 'USD' && sourceAcc.currency === 'UYU')
-              ? payAmountTargetCur * rate
-              : payAmountTargetCur / rate;
-          }
-
-          let remainingCreditToApplyUYU = (targetCurrency === 'USD' ? payAmountTargetCur * rate : payAmountTargetCur);
-          let settledCount = 0;
-          let updatedInstallmentsCount = 0;
-
-          for (const d of candidateDebts) {
-            if (remainingCreditToApplyUYU <= 0.01) break;
-            const remItem = getDebtRemainingAmount(d);
-            if (remItem <= 0.01) continue;
-            const remItemUYU = (d.currency === 'USD' ? remItem * rate : remItem);
-            const instCount = Math.max(1, parseInt(d.installmentsCount, 10) || 1);
-            const paidInst = Math.max(0, Math.min(instCount, parseInt(d.paidInstallments, 10) || 0));
-            const instVal = getDebtInstallmentValue(d);
-            const instValUYU = (d.currency === 'USD' ? instVal * rate : instVal);
-
-            if (wantsCurrentInstallmentsOnly && !explicitAmount) {
-              // Advance ONLY 1 installment (current month) per debt/card plan, keeping future installments pending
-              const payNow = instCount > 1 ? Math.min(remItem, instVal) : remItem;
-              const nextPaid = Math.min(instCount, paidInst + 1);
-              d.paidInstallments = nextPaid;
-              d.lastPaidAt = Date.now();
-              if (nextPaid >= instCount || getDebtRemainingAmount(d) <= 0.01) {
-                d.status = 'settled';
-                d.settledAt = Date.now();
-                settledCount++;
-              } else {
-                updateDebtDueDateForNextCycle(d);
-                updatedInstallmentsCount++;
-              }
-              remainingCreditToApplyUYU = Math.max(0, remainingCreditToApplyUYU - (d.currency === 'USD' ? payNow * rate : payNow));
-            } else if (remainingCreditToApplyUYU >= remItemUYU - 0.01 || (!explicitAmount && instCount === 1)) {
-              d.paidInstallments = instCount;
-              d.lastPaidAt = Date.now();
-              d.status = 'settled';
-              d.settledAt = Date.now();
-              remainingCreditToApplyUYU = Math.max(0, remainingCreditToApplyUYU - remItemUYU);
-              settledCount++;
-            } else if (instCount > 1 && remainingCreditToApplyUYU >= instValUYU * 0.5) {
-              const coveredInst = Math.max(1, Math.min(instCount - paidInst, Math.floor((remainingCreditToApplyUYU + 0.01) / Math.max(0.01, instValUYU))));
-              const newPaid = Math.min(instCount, paidInst + coveredInst);
-              const appliedVal = Number((instVal * coveredInst).toFixed(2));
-              d.paidInstallments = newPaid;
-              d.lastPaidAt = Date.now();
-              if (newPaid >= instCount) {
-                d.status = 'settled';
-                d.settledAt = Date.now();
-                settledCount++;
-              } else {
-                updateDebtDueDateForNextCycle(d);
-                updatedInstallmentsCount++;
-              }
-              remainingCreditToApplyUYU = Math.max(0, remainingCreditToApplyUYU - (d.currency === 'USD' ? appliedVal * rate : appliedVal));
-            } else if (explicitAmount > 0) {
-              const paidUYU = Math.min(remItemUYU, remainingCreditToApplyUYU);
-              const paidInDebtCur = (d.currency === 'USD' ? paidUYU / rate : paidUYU);
-              const newRemInDebtCur = Math.max(0, remItem - paidInDebtCur);
-              if (newRemInDebtCur <= 0.01) {
-                d.amount = 0;
-                d.paidInstallments = instCount;
-                d.status = 'settled';
-                d.settledAt = Date.now();
-                settledCount++;
-              } else {
-                if (instCount > 1) {
-                  const remInstLeft = Math.max(1, instCount - paidInst);
-                  const newInstVal = Number((newRemInDebtCur / remInstLeft).toFixed(2));
-                  d.amount = Number((newInstVal * instCount).toFixed(2));
-                } else {
-                  d.amount = Number(newRemInDebtCur.toFixed(2));
-                }
-                updatedInstallmentsCount++;
-              }
-              remainingCreditToApplyUYU = 0;
-            }
-          }
-
-          if (sourceAcc) {
-            sourceAcc.balance = Number((sourceAcc.balance - deductInAccCur).toFixed(2));
-          }
-          const now = new Date();
-          const cardLabelDesc = targetCardName ? ` (${targetCardName})` : ' (Tarjeta de crédito)';
-          const modeLabelDesc = (wantsCurrentInstallmentsOnly && !explicitAmount) ? 'Cuotas del mes ' : 'Pago ';
-          const accLabelDesc = sourceAcc ? sourceAcc.name : 'Efectivo';
-          const tx = {
-            id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-            title: (fromExternal ? '🤖 ' : '') + `${modeLabelDesc}tarjeta${cardLabelDesc} con ${accLabelDesc}`,
-            amount: payAmountTargetCur,
-            currency: targetCurrency,
-            type: 'expense',
-            category: 'Tarjeta / Crédito',
-            accountId: sourceAcc ? sourceAcc.id : 'acc_cash',
-            accountName: accLabelDesc,
-            date: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
-            timestamp: Date.now(),
-            isDebtSettlement: true
-          };
-          state.transactions.unshift(tx);
-
-          const dsAfter = getDebtsSummary();
-          const reply = (fromExternal ? '[Google Tasks] ' : '')
-            + `${modeLabelDesc}registrado: ${formatMoney(payAmountTargetCur, targetCurrency)}${cardLabelDesc} desde ${accLabelDesc}. `
-            + `Saldados: ${settledCount}, cuotas actualizadas: ${updatedInstallmentsCount}. `
-            + `Próximo pago de cuotas: ${formatMoney(dsAfter.nextInstallmentsUYU, 'UYU')} y saldo en ${accLabelDesc}: ${sourceAcc ? formatMoney(sourceAcc.balance, sourceAcc.currency) : '$ 0'}.`;
-
-          ui.geminiResponse = { mode: 'action', prompt: text, reply, items: [tx] };
-          spawnFloatingBurst(`-${formatMoney(payAmountTargetCur, targetCurrency)} (${accLabelDesc})`, false);
-          speakText(reply);
-          saveState(true, true);
-          return;
-        }
-      }
-
-      const debtIntentMatch = /(?:^|\b)(?:debo|me\s+deben|me\s+debe|prestamo|préstamo|credito|crédito|deuda|cuota\s+pendiente|pendiente\s+de\s+(?:cobro|pago)|tarjeta\s+de\s+credito|en\s+\d+\s+cuotas?|\d+\s+cuotas?)(?:\b|$)/i.test(lower) && !/\b(?:pague|pagué|cobre|cobré|gaste|gasté)\b/i.test(lower);
-      if (debtIntentMatch) {
-        if (!Array.isArray(state.debts)) state.debts = [];
-        let installmentsCount = 1;
-        const instMatch = lower.match(/(?:en|de|a|son)\s+(\d{1,3})\s+cuotas?/) || lower.match(/(\d{1,3})\s+cuotas?/);
-        if (instMatch && parseInt(instMatch[1], 10) > 1) {
-          installmentsCount = Math.min(120, parseInt(instMatch[1], 10));
-        }
-        const perInstallmentPhrase = /\b(?:por\s+cuota|cada\s+cuota|cuota\s+de|de\s+cuota)\b/i.test(lower);
-        let workText = text;
-        if (installmentsCount > 1) {
-          workText = workText.replace(new RegExp(`(?:\\b(?:en|de|a|son)\\s+)?${installmentsCount}\\s+cuotas?`, 'gi'), ' ');
-        }
-        const rawAmount = extractSmartAmount(workText);
-        if (rawAmount > 0) {
-          const isCredit = /\b(?:me\s+deben|me\s+debe|preste|presté|por\s+cobrar)\b/i.test(lower) && !/\b(?:gaste|gasté|compre|compré|en\s+credito|en\s+crédito|a\s+credito|a\s+crédito|tarjeta)\b/i.test(lower);
-          const cardMatch = workText.match(/\b(?:(?:itau|itaú|brou|santander|bbva|scotia|hsbc|prex|midinero)\s+(?:visa|mastercard|master|oca|amex|cabal|recompensa)|visa|mastercard|master|oca|american\s+express|amex|cabal|brou\s+recompensa|santander|itau|itaú|bbva|scotia|hsbc|prex|midinero)\b/i);
-          const cardName = cardMatch ? cardMatch[0].replace(/\b\w/g, c => c.toUpperCase()) : '';
-          const paymentMethod = cardName || /\btarjeta\b/i.test(lower) ? 'credit_card' : (installmentsCount > 1 ? 'installment_plan' : (/\bprestamo|préstamo\b/i.test(lower) ? 'personal' : 'general'));
-          const currency = detectCurrencyInText(lower) || state.defaultCurrency || 'UYU';
-          const totalAmount = (installmentsCount > 1 && perInstallmentPhrase) ? Number((rawAmount * installmentsCount).toFixed(2)) : rawAmount;
-          let cleanTitle = workText.replace(/(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(mil)?/gi, ' ')
-            .replace(/\b(un mil|dos mil|tres mil|cuatro mil|cinco mil|diez mil|quince mil|veinte mil|quinientos|seiscientos|setecientos|ochocientos|novecientos|cien|doscientos|trescientos|cuatrocientos|mil)\b/gi, ' ')
-            .replace(/\b(?:debo|me\s+deben|me\s+debe|prestamo|préstamo|credito|crédito|deuda|cuota|cuotas|por\s+cuota|cada\s+cuota|tarjeta|pesos|dólares|dolares|dolar|dólar|usd|uyu|en|de|por|a|con|la|el)\b/gi, ' ')
-            .replace(/\$/g, ' ').replace(/\s+/g, ' ').trim();
-          cleanTitle = cleanTitle ? (cleanTitle.charAt(0).toUpperCase() + cleanTitle.slice(1)) : (cardName ? `Compra ${cardName}` : (isCredit ? 'Crédito pendiente' : 'Deuda pendiente'));
-          state.debts.unshift({
-            id: 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-            title: cleanTitle,
-            counterparty: cardName || (fromExternal ? 'Google Tasks' : (isCredit ? 'Por cobrar' : 'Por pagar')),
-            paymentMethod,
-            cardName,
-            installmentsCount,
-            paidInstallments: 0,
-            amount: totalAmount,
-            currency,
-            kind: isCredit ? 'credit' : 'debt',
-            dueDate: '',
-            status: 'pending',
-            notes: '',
-            createdAt: Date.now()
-          });
-          const cuotaInfo = installmentsCount > 1 ? ` en ${installmentsCount} cuotas (${formatMoney(Number((totalAmount / installmentsCount).toFixed(2)), currency)} c/u)` : '';
-          const cardInfo = cardName ? ` en ${cardName}` : '';
-          const reply = (fromExternal ? '[Google Tasks] ' : '') + `Agregué ${isCredit ? 'crédito' : 'deuda'} pendiente: ${cleanTitle} (${formatMoney(totalAmount, currency)}${cuotaInfo}${cardInfo}).`;
-          ui.geminiResponse = { mode: 'action', prompt: text, reply, items: [] };
-          speakText(reply);
-          saveState(true, true);
-          return;
-        }
-      }
-
-      const rawSegs = text.split(/(?:;|\s+y\s+(?=[^,.;]*?(?:\d|mil|quinientos|cien))|,(?=[^,.;]*?(?:\d|mil|quinientos|cien)))/i).map(s => s.trim()).filter(Boolean);
-      const created = [];
-      (rawSegs.length ? rawSegs : [text]).forEach(seg => {
-        const sLower = normalizeStr(seg), amount = extractSmartAmount(seg);
-        if (!amount || amount <= 0) return;
-        const segCurrency = detectCurrencyInText(sLower);
-        const hasExplicitSegCurrency = Boolean(segCurrency);
-        const currency = segCurrency || detectCurrencyInText(lower) || state.defaultCurrency || 'UYU';
-        const txType = detectTransactionType(sLower);
-        const isInc = txType === 'income';
-        const targetAcc = resolveAccountForSegment(seg, text, currency, hasExplicitSegCurrency);
-        let cat = isInc ? 'Ingreso' : 'Comida y Súper';
-        if (!isInc) {
-          if (/\b(luz|agua|internet|antel|ute|ose|gas|alquiler|servicio)\b/i.test(sLower)) cat = 'Servicios y Luz';
-          else if (/\b(nafta|uber|boleto|auto|bus|omnibus|taxi|peaje)\b/i.test(sLower)) cat = 'Transporte y Nafta';
-          else { const mb = state.budgets.find(b => sLower.includes(normalizeStr(b.name.split(' ')[0]))); if (mb) cat = mb.name; }
-        }
-        let title = seg.replace(/^(hey\s+gemini|gemini|krono)[,\s]*/i,'').replace(/(\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s*(mil)?/gi,' ').replace(/\b(un mil|dos mil|tres mil|cuatro mil|cinco mil|diez mil|quince mil|veinte mil|quinientos|seiscientos|setecientos|ochocientos|novecientos|cien|doscientos|trescientos|cuatrocientos|mil)\b/gi,' ').replace(/\b(me\s+(?:entro|entró|ingreso|ingresó|ingresaron|pagaron|depositaron|transfirieron|dieron|devolvieron)|ingresaron|ahorr[eé]|ahorrar|gané|gane|cobr[eé]|cobre|ingres[eé]|ingrese|recib[ií]|recibi|deposit[eé]|deposite|gasté|gaste|pagué|pague|compré|compre|en|de|por|con|desde|pesos|dólares|dolares|dolar|dólar|usd|uyu)\b/gi,' ').replace(/\$/g, ' ');
-        title = stripAccountPhrasesFromTitle(title);
-        title = title ? (title.charAt(0).toUpperCase() + title.slice(1)) : (isInc ? 'Ingreso' : cat);
-        const tx = addTransaction({ title, amount, currency, type: txType, category: cat, accountId: targetAcc ? targetAcc.id : null, fromExternal });
-        if (tx) created.push(tx);
-      });
-      if (created.length > 0) {
-        const reply = (fromExternal ? '[Google Tasks] ' : '') + `Registré ${created.map(i => `${i.title} (${formatMoney(i.amount, i.currency)} en ${i.accountName})`).join(' y ')}.`;
-        ui.geminiResponse = { mode: 'action', prompt: text, reply, items: created }; speakText(reply);
-      } else if (!fromExternal) {
-        ui.geminiResponse = { mode: 'error', prompt: text, reply: 'No detecté un monto. Probá: "Me ingresaron 5,000 pesos".', items: [] };
-      }
-      render();
-    }
     let recognition = null;
     function openInAppVoiceFallback(hint) {
       const isWinDesktop = Boolean(window.kronoDesktop && window.kronoDesktop.isElectron);
@@ -6351,7 +6068,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { if (ui.confirmModal) closeConfirmModal(); else if (ui.inputModal) closeInputModal(); else if (ui.showPartialPayModal) { ui.showPartialPayModal = false; ui.partialPayDebtId = null; render(); } else if (ui.showBulkImportModal) closeBulkImportModal(); else if (ui.showNewCardModal) closeNewCardModal(); else if (ui.showEditCardModal) closeEditCardModal(); }
+      if (e.key === 'Escape' && getActiveModalKey()) {
+        e.preventDefault();
+        closeTopModal(true);
+      }
     });
 
     window.addEventListener('focus', () => { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); });
@@ -6510,7 +6230,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.87: Ahora también desde "Editar Tarjeta de Crédito" podés ver los gastos/cuotas ya cargados en la tarjeta y agregar múltiples gastos o cuotas anteriores (con monto total o por cuota, cuotas ya pagas, ciclo de cierre y vista previa de límite disponible en vivo).'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.88: Auditoría y limpieza integral de código (~20 KB de código muerto y CSS duplicado eliminados), corrección de pérdida de foco/scroll, escapes HTML/comillas, prioridad de Desde Cero ante desfase horario, cierre con Escape/fondo en los 19 modales y nuevo motor de transiciones direccionales, modales sin parpadeo y micro-interacciones fluidas.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -6602,7 +6322,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>`).join('')}
           </div>
         </div>` : ''}
-        ${ui.otaStatusMsg ? `<div class="glass-97 px-4 py-3 rounded-2xl border border-cyan-400/40 text-xs text-cyan-200 flex items-center justify-between gap-2"><span class="break-words flex-1">${ui.otaStatusMsg}</span><button onclick="ui.otaStatusMsg='';render();" class="text-slate-400">✕</button></div>` : ''}
+        ${ui.otaStatusMsg ? `<div class="glass-97 px-4 py-3 rounded-2xl border border-cyan-400/40 text-xs text-cyan-200 flex items-center justify-between gap-2"><span class="break-words flex-1">${escapeAttr(ui.otaStatusMsg)}</span><button onclick="ui.otaStatusMsg='';render();" class="text-slate-400">✕</button></div>` : ''}
         <div onclick="ui.displayCurrency=ui.displayCurrency==='UYU'?'USD':'UYU';render();" class="spring-card glass-97 krono-hero-card rounded-3xl p-5 sm:p-6 cursor-pointer">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">✨ Patrimonio Consolidado (${ui.displayCurrency})</span>
@@ -6652,7 +6372,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
           </div>
         </div>
-        ${ui.geminiResponse ? `<div class="p-3 rounded-2xl bg-slate-950/60 border border-cyan-400/30 text-xs flex items-center justify-between gap-2"><div class="min-w-0 flex-1 break-words"><span class="text-cyan-300 font-bold">Gemini:</span> <span class="text-slate-200">${ui.geminiResponse.reply}</span></div><button onclick="ui.geminiResponse=null;render();" class="text-slate-400">✕</button></div>` : ''}
+        ${ui.geminiResponse ? `<div class="p-3 rounded-2xl bg-slate-950/60 border border-cyan-400/30 text-xs flex items-center justify-between gap-2"><div class="min-w-0 flex-1 break-words"><span class="text-cyan-300 font-bold">Gemini:</span> <span class="text-slate-200">${escapeAttr(ui.geminiResponse.reply)}</span></div><button onclick="ui.geminiResponse=null;render();" class="text-slate-400">✕</button></div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button onclick="ui.showNewTxModal=true;render();" class="spring-btn glass-97 krono-quick-btn krono-quick-add p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 min-w-0">
             <div class="flex items-center gap-3 min-w-0">
@@ -6682,7 +6402,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="glass-97 rounded-3xl p-5 flex flex-col">
             <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">🏦 Cuentas Activas</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300">Ver todas →</button></div>
-            <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${state.accounts.map(a => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${a.name}</div><div class="text-[10px] text-slate-400">${a.currency}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0">${formatMoney(a.balance,a.currency)}</div></div>`).join('')}</div>
+            <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${state.accounts.map(a => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</div><div class="text-[10px] text-slate-400">${a.currency}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0">${formatMoney(a.balance,a.currency)}</div></div>`).join('')}</div>
           </div>
           <div class="glass-97 rounded-3xl p-5 flex flex-col">
             <div class="flex justify-between items-center mb-3 shrink-0">
@@ -6703,7 +6423,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 c.tempTargetLimit > 0 ? ('Ext. hasta ' + formatMoney(c.effectiveLimit, curLabel)) : '',
                 c.remainingInstallmentsTotal > 0 ? (c.remainingInstallmentsTotal + ' cuotas rest.') : (c.pendingItems > 0 ? (c.pendingItems + ' mov. pend.') : 'Al día')
               ].filter(Boolean);
-              const safeCardArg = escapeAttr(c.name).replace(/'/g, "\'");
+              const safeCardArg = escapeAttr(c.name).replace(/'/g, "\\'");
               const hasLimit = c.effectiveLimit > 0;
               const bestCardLower = getBestCardNameToday();
               const closeDaysInfo = getCardDaysToNextClose(meta);
@@ -6777,13 +6497,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
         </div>
         <div class="glass-97 rounded-3xl p-5 flex flex-col">
           <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">⚡ Movimientos • <span class="text-cyan-300">${formatMonthKeyLabel(activeMk)}</span></h3><button onclick="switchTab('movements');" class="text-xs text-cyan-300">Historial completo →</button></div>
-          <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${monthTxs.length ? monthTxs.map(t => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${t.title}</div><div class="text-[10px] text-slate-400 truncate">${t.category} • <span class="text-cyan-300">${t.accountName}</span> • ${t.date}</div></div><div class="text-xs font-extrabold mono shrink-0 ${t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300')}">${t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-')}${formatMoney(t.amount,t.currency)}</div></div>`).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
+          <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${monthTxs.length ? monthTxs.map(t => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 ${t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300')}">${t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-')}${formatMoney(t.amount,t.currency)}</div></div>`).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
         </div>
           `;
         })()}
         <div class="glass-97 rounded-3xl p-5">
           <div class="flex justify-between mb-3"><h3 class="text-sm font-extrabold text-white">🎯 Top Presupuestos • <span class="text-cyan-300">${formatMonthKeyShort(activeMk)}</span></h3><button onclick="switchTab('budgets');" class="text-xs text-cyan-300">Administrar →</button></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.budgets.slice(0,4).map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && t.category===bg.name).reduce((s,t) => s + (t.currency==='USD'?t.amount*rate:t.amount), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border border-white/10"><div class="flex justify-between gap-2 text-xs mb-1.5"><span class="font-bold text-white truncate">${bg.icon||'🎯'} ${bg.name}</span><span class="mono text-slate-300 shrink-0">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} (${pct}%)</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div></div>`; }).join('')}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.budgets.slice(0,4).map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && t.category===bg.name).reduce((s,t) => s + (t.currency==='USD'?t.amount*rate:t.amount), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border border-white/10"><div class="flex justify-between gap-2 text-xs mb-1.5"><span class="font-bold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</span><span class="mono text-slate-300 shrink-0">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} (${pct}%)</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div></div>`; }).join('')}</div>
         </div>
         ${goalsList.length ? `<div class="glass-97 rounded-3xl p-5">
           <div class="flex justify-between items-center mb-3"><h3 class="text-sm font-extrabold text-white">🐷 Metas de Ahorro</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300">Administrar →</button></div>
@@ -6845,10 +6565,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
-            <input type="text" placeholder="Buscar concepto, categoría o cuenta..." value="${escapeAttr(ui.txSearch)}" oninput="ui.txSearch=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="tx-search-input" type="text" placeholder="Buscar concepto, categoría o cuenta..." value="${escapeAttr(ui.txSearch)}" oninput="ui.txSearch=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
             <select onchange="ui.txFilterType=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterType==='all'?'selected':''}>Todos los tipos</option><option value="expense" ${ui.txFilterType==='expense'?'selected':''}>Gastos</option><option value="income" ${ui.txFilterType==='income'?'selected':''}>Ingresos</option><option value="transfer" ${ui.txFilterType==='transfer'?'selected':''}>⇄ Transferencias</option></select>
             <select onchange="ui.txFilterCurrency=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterCurrency==='all'?'selected':''}>Todas monedas</option><option value="UYU" ${ui.txFilterCurrency==='UYU'?'selected':''}>UYU</option><option value="USD" ${ui.txFilterCurrency==='USD'?'selected':''}>USD</option></select>
-            <select onchange="ui.txFilterAccount=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterAccount==='all'?'selected':''}>Todas cuentas</option>${state.accounts.map(a => `<option value="${a.id}" ${ui.txFilterAccount===a.id?'selected':''}>${a.name}</option>`).join('')}</select>
+            <select onchange="ui.txFilterAccount=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterAccount==='all'?'selected':''}>Todas cuentas</option>${state.accounts.map(a => `<option value="${a.id}" ${ui.txFilterAccount===a.id?'selected':''}>${escapeAttr(a.name)}</option>`).join('')}</select>
           </div>
           <div class="grid grid-cols-3 gap-2.5 pt-1 text-xs">
             <div class="p-3 rounded-2xl bg-slate-950/45 border border-white/10">
@@ -6876,7 +6596,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const goals = Array.isArray(state.savingsGoals) ? state.savingsGoals : [];
       return `<div class="space-y-4 ${anim}">
         <div class="glass-97 rounded-3xl p-5 flex flex-wrap justify-between gap-3"><h2 class="text-lg font-extrabold text-white">🏦 Cuentas y Saldos</h2><div class="flex flex-wrap gap-2"><button onclick="ui.showNewAccountModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nueva</button><button onclick="ui.showTransferModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/30 border border-violet-400/40 text-violet-200 font-bold text-xs">⇄ Transferir</button><button onclick="resetAllAccountsToZero()" class="spring-btn px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-200 font-bold text-xs">Resetear $ 0</button></div></div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.accounts.map(a => `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between items-center gap-2 mb-3"><div class="flex items-center gap-3 min-w-0"><span class="text-2xl">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-base font-extrabold text-white truncate">${a.name}</div><div class="text-xs text-cyan-300 mono">${a.currency}</div></div></div><div class="text-xl font-extrabold mono text-white shrink-0">${formatMoney(a.balance,a.currency)}</div></div><div class="flex flex-wrap gap-2 pt-3 border-t border-white/10 text-xs"><button onclick="editAccountBalance('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Ajustar</button><button onclick="renameAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Renombrar</button><button onclick="resetSingleAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200">$ 0</button><button onclick="deleteAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`).join('')}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.accounts.map(a => `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between items-center gap-2 mb-3"><div class="flex items-center gap-3 min-w-0"><span class="text-2xl">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-base font-extrabold text-white truncate">${escapeAttr(a.name)}</div><div class="text-xs text-cyan-300 mono">${a.currency}</div></div></div><div class="text-xl font-extrabold mono text-white shrink-0">${formatMoney(a.balance,a.currency)}</div></div><div class="flex flex-wrap gap-2 pt-3 border-t border-white/10 text-xs"><button onclick="editAccountBalance('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Ajustar</button><button onclick="renameAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Renombrar</button><button onclick="resetSingleAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200">$ 0</button><button onclick="deleteAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`).join('')}</div>
         <div class="glass-97 rounded-3xl p-5 space-y-4" data-no-nav="1">
           <div class="flex flex-wrap justify-between items-center gap-3">
             <div>
@@ -6931,7 +6651,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <button onclick="ui.showNewBudgetModal=true;render();" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nueva</button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.budgets.map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && t.category===bg.name).reduce((s,t) => s + (t.currency==='USD'?t.amount*rate:t.amount), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between mb-2"><div class="text-base font-extrabold text-white truncate">${bg.icon||'🎯'} ${bg.name}</div><span class="text-xs font-bold mono ${pct>=90?'text-rose-300':'text-cyan-300'}">${pct}%</span></div><div class="text-xs text-slate-300 mono mb-3">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} <span class="text-[10px] text-slate-400">(${formatMonthKeyShort(activeMk)})</span></div><div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div><div class="flex gap-2 text-xs"><button onclick="editBudgetLimit('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Editar Tope</button><button onclick="deleteBudgetCategory('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`; }).join('')}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.budgets.map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && t.category===bg.name).reduce((s,t) => s + (t.currency==='USD'?t.amount*rate:t.amount), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between mb-2"><div class="text-base font-extrabold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</div><span class="text-xs font-bold mono ${pct>=90?'text-rose-300':'text-cyan-300'}">${pct}%</span></div><div class="text-xs text-slate-300 mono mb-3">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} <span class="text-[10px] text-slate-400">(${formatMonthKeyShort(activeMk)})</span></div><div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div><div class="flex gap-2 text-xs"><button onclick="editBudgetLimit('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Editar Tope</button><button onclick="deleteBudgetCategory('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`; }).join('')}</div>
       </div>`;
     }
 
@@ -6996,7 +6716,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 return `<div class="flex flex-col items-center gap-1.5 min-w-0">
                   <span class="text-[10px] font-extrabold mono ${b.totalUYU > 0 ? (idx === 0 ? 'text-amber-200' : 'text-cyan-200') : 'text-slate-500'} truncate max-w-full">${b.totalUYU > 0 ? formatMoney(Math.round(b.totalUYU), 'UYU') : '$ 0'}</span>
                   <div class="w-full h-24 rounded-2xl bg-slate-950/55 border border-white/10 p-1.5 flex items-end justify-center">
-                    <div class="w-full rounded-xl transition-all duration-500 ${b.totalUYU > 0 ? (idx === 0 ? 'bg-gradient-to-t from-amber-500/80 to-amber-300' : 'bg-gradient-to-t from-violet-500/80 to-cyan-400') : 'bg-white/5'}" style="height:${hPct}%"></div>
+                    <div class="krono-proj-bar w-full rounded-xl transition-all duration-500 ${b.totalUYU > 0 ? (idx === 0 ? 'bg-gradient-to-t from-amber-500/80 to-amber-300' : 'bg-gradient-to-t from-violet-500/80 to-cyan-400') : 'bg-white/5'}" style="height:${hPct}%"></div>
                   </div>
                   <div class="text-center leading-tight">
                     <div class="text-[11px] font-bold ${idx === 0 ? 'text-white' : 'text-slate-300'}">${b.shortLabel}</div>
@@ -7051,7 +6771,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
                   <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/30 text-violet-200 mono">${c.pendingItems} pend.</span>
                   ${savedCardObj ? `<button type="button" onclick="openEditCreditCardModal('${savedCardObj.id}')" title="Editar tarjeta" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/25 border border-white/10 hover:border-cyan-400/40 text-[11px] text-cyan-200 font-bold">✏️</button>
-                  <button type="button" onclick="deleteCreditCard('${escapeAttr(savedCardObj.id || c.name)}')" title="Borrar tarjeta" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-[11px] text-rose-200 font-bold">🗑️</button>` : ''}
+                  <button type="button" onclick="deleteCreditCard('${escapeAttr(savedCardObj.id || c.name).replace(/'/g, "\\'")}')" title="Borrar tarjeta" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-[11px] text-rose-200 font-bold">🗑️</button>` : ''}
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2 text-xs pt-1">
@@ -7084,7 +6804,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           }).join('')}</div>
         </div>` : ''}
         <div class="glass-97 rounded-3xl p-4 flex flex-wrap items-center gap-2">
-          <input type="text" placeholder="🔍 Buscar deuda, comercio o tarjeta..." value="${escapeAttr(ui.debtSearch || '')}" oninput="ui.debtSearch=this.value;render();" class="flex-1 min-w-[180px] bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          <input id="debt-search-input" type="text" placeholder="🔍 Buscar deuda, comercio o tarjeta..." value="${escapeAttr(ui.debtSearch || '')}" oninput="ui.debtSearch=this.value;render();" class="flex-1 min-w-[180px] bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
           <select onchange="ui.debtFilterKind=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
             <option value="all" ${ui.debtFilterKind==='all'?'selected':''}>Todos (Prestado y Deudas)</option>
             <option value="credit" ${ui.debtFilterKind==='credit'?'selected':''}>📈 Me deben / Prestado</option>
@@ -7161,7 +6881,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
         </div>
         <div class="glass-97 rounded-3xl p-6 border-2 border-emerald-400/40 space-y-3">
-          <div class="flex flex-wrap justify-between gap-2"><div><div class="text-xs font-bold uppercase text-emerald-300">☁️ Sincronización PC ↔ Celular</div><h2 class="text-lg font-extrabold text-white">Código: <span class="mono text-emerald-300">${state.syncCode}</span></h2></div><span class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 mono">${ui.syncStatusText}</span></div>
+          <div class="flex flex-wrap justify-between gap-2"><div><div class="text-xs font-bold uppercase text-emerald-300">☁️ Sincronización PC ↔ Celular</div><h2 class="text-lg font-extrabold text-white">Código: <span class="mono text-emerald-300">${escapeAttr(state.syncCode)}</span></h2></div><span class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 mono">${ui.syncStatusText}</span></div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <input type="text" value="${escapeAttr(state.syncCode)}" onchange="state.syncCode=this.value.trim().toUpperCase();saveState(false,false);pullStateFromGitHubCloud(true);" class="bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
             <div class="flex gap-2"><button onclick="pullStateFromGitHubCloud(true)" class="spring-btn flex-1 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">🔄 Descargar</button><button onclick="pushStateToGitHubCloud(true)" class="spring-btn flex-1 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-extrabold text-xs">☁️ Subir</button></div>
@@ -7231,6 +6951,29 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
     function render() {
       const root = document.getElementById('app-root'); if (!root) return;
+      const prevMain = document.getElementById('krono-main-scroll');
+      const savedMainScroll = (prevMain && !window.__KRONO_SCROLL_TOP_NEXT__) ? prevMain.scrollTop : 0;
+      window.__KRONO_SCROLL_TOP_NEXT__ = false;
+
+      const activeModalKey = getActiveModalKey();
+      const modalJustOpened = Boolean(activeModalKey && activeModalKey !== lastOpenModalKey);
+      const modalAnimClass = modalJustOpened ? ' krono-modal-enter' : '';
+      let savedModalScroll = 0;
+      if (activeModalKey && activeModalKey === lastOpenModalKey) {
+        const prevModalScroll = root.querySelector('.krono-modal-card.overflow-y-auto, .krono-modal-card .overflow-y-auto');
+        if (prevModalScroll) savedModalScroll = prevModalScroll.scrollTop;
+      }
+
+      let focusSnap = null;
+      const ae = document.activeElement;
+      if (ae && root.contains(ae) && ae.id && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) {
+        focusSnap = {
+          id: ae.id,
+          start: (typeof ae.selectionStart === 'number') ? ae.selectionStart : null,
+          end: (typeof ae.selectionEnd === 'number') ? ae.selectionEnd : null
+        };
+      }
+
       const totals = getTotals(), displayTotal = ui.displayCurrency === 'USD' ? formatMoney(totals.totalUSD, 'USD') : formatMoney(totals.totalUYU, 'UYU'), ver = getCurrentInstalledVersion();
       const nav = [{ id:'dashboard', icon:'🏠', label:'Panel' }, { id:'movements', icon:'⚡', label:'Movimientos' }, { id:'accounts', icon:'🏦', label:'Cuentas' }, { id:'budgets', icon:'🎯', label:'Presupuestos' }, { id:'debts', icon:'📌', label:'Pendientes' }, { id:'settings', icon:'⚙️', label:'Ajustes' }];
       root.innerHTML = `
@@ -7272,7 +7015,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                     <span class="text-[10px] mono px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 truncate max-w-[130px]">${ui.syncStatusText}</span>
                   </div>
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[12px] font-extrabold mono text-cyan-200 tracking-wide whitespace-nowrap">${state.syncCode}</span>
+                    <span class="text-[12px] font-extrabold mono text-cyan-200 tracking-wide whitespace-nowrap">${escapeAttr(state.syncCode)}</span>
                     <span class="krono-copy-hint text-[10px] text-slate-400">📋</span>
                   </div>
                 </div>
@@ -7294,14 +7037,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </main>
           <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 p-2"><div class="glass-97 rounded-2xl px-1.5 py-1.5 flex justify-around">${nav.map(i => `<button onclick="switchTab('${i.id}');" class="flex flex-col items-center py-1.5 px-2 rounded-xl text-[10px] font-bold ${ui.activeTab===i.id?'bg-cyan-400 text-slate-950':'text-slate-300'}"><span class="text-base">${i.icon}</span><span class="mt-0.5">${i.label}</span></button>`).join('')}</div></nav>
         </div>
-        ${ui.inputModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="submitInputModal(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">${ui.inputModal.title}</h3><label class="text-xs text-slate-300 block">${ui.inputModal.label}</label><input id="krono-input-modal-field" type="${ui.inputModal.inputType}" ${ui.inputModal.inputType==='number'?'step="any"':''} required value="${escapeAttr(ui.inputModal.value)}" placeholder="${escapeAttr(ui.inputModal.placeholder)}" class="w-full bg-slate-950/80 border border-cyan-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white ${ui.inputModal.inputType==='number'?'mono':''} focus:outline-none focus:border-cyan-400" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeInputModal()" class="px-4 py-2 text-xs text-slate-300 hover:text-white">Cancelar</button><button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
-        ${ui.confirmModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><div class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${ui.confirmModal.danger ? 'border-rose-400/50' : 'border-cyan-400/50'} space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">${ui.confirmModal.title}</h3><p class="text-xs text-slate-300 leading-relaxed">${ui.confirmModal.message}</p><div class="flex justify-end gap-2 pt-3"><button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">${ui.confirmModal.cancelText || 'Cancelar'}</button><button type="button" onclick="executeConfirmModal()" class="spring-btn px-5 py-2 rounded-xl ${ui.confirmModal.danger ? 'bg-rose-500 text-white' : 'bg-cyan-400 text-slate-950'} font-extrabold text-xs">${ui.confirmModal.confirmText || 'Confirmar'}</button></div></div></div>` : ''}
-        ${ui.showOtaModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><div class="glass-97 w-full max-w-xl rounded-3xl p-5 border-2 border-cyan-400/50 animate-pop-elastic"><div class="flex justify-between mb-2"><h3 class="text-base font-extrabold text-white">🚀 Actualizador OTA</h3><span class="text-xs mono text-cyan-300">v${ver}</span></div><input id="ota-release-notes" type="text" placeholder="Notas opcionales..." value="${escapeAttr(ui.releaseNotesInput)}" oninput="ui.releaseNotesInput=this.value;" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mb-2" /><textarea id="ota-paste-box" rows="5" placeholder='Pegá aquí el JSON {"version","html"}...' class="w-full p-3 rounded-2xl bg-slate-950/80 border border-white/15 text-xs text-white mono mb-3"></textarea>${ui.otaStatusMsg ? `<div class="p-2.5 rounded-xl bg-slate-950/80 text-xs text-cyan-200 mb-3">${ui.otaStatusMsg}</div>` : ''}<div class="flex justify-between gap-2"><button onclick="publishGitHubRelease()" class="px-3 py-2 rounded-xl bg-violet-500/30 text-violet-200 font-bold text-xs">🏷️ Publicar Release</button><div class="flex gap-2"><button onclick="ui.showOtaModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cerrar</button><button onclick="handleOtaPasteApply()" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Instalar</button></div></div></div></div>` : ''}
+        ${ui.inputModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="submitInputModal(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${ui.inputModal.title}</h3><label class="text-xs text-slate-300 block">${ui.inputModal.label}</label><input id="krono-input-modal-field" type="${ui.inputModal.inputType}" ${ui.inputModal.inputType==='number'?'step="any"':''} required value="${escapeAttr(ui.inputModal.value)}" placeholder="${escapeAttr(ui.inputModal.placeholder)}" class="w-full bg-slate-950/80 border border-cyan-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white ${ui.inputModal.inputType==='number'?'mono':''} focus:outline-none focus:border-cyan-400" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300 hover:text-white">Cancelar</button><button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
+        ${ui.confirmModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${ui.confirmModal.danger ? 'border-rose-400/50' : 'border-cyan-400/50'} space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${ui.confirmModal.title}</h3><p class="text-xs text-slate-300 leading-relaxed">${ui.confirmModal.message}</p><div class="flex justify-end gap-2 pt-3"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">${ui.confirmModal.cancelText || 'Cancelar'}</button><button type="button" onclick="executeConfirmModal()" class="spring-btn px-5 py-2 rounded-xl ${ui.confirmModal.danger ? 'bg-rose-500 text-white' : 'bg-cyan-400 text-slate-950'} font-extrabold text-xs">${ui.confirmModal.confirmText || 'Confirmar'}</button></div></div></div>` : ''}
+        ${ui.showOtaModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-xl rounded-3xl p-5 border-2 border-cyan-400/50 krono-modal-card${modalAnimClass}"><div class="flex justify-between mb-2"><h3 class="text-base font-extrabold text-white">🚀 Actualizador OTA</h3><span class="text-xs mono text-cyan-300">v${ver}</span></div><input id="ota-release-notes" type="text" placeholder="Notas opcionales..." value="${escapeAttr(ui.releaseNotesInput)}" oninput="ui.releaseNotesInput=this.value;" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mb-2" /><textarea id="ota-paste-box" rows="5" placeholder='Pegá aquí el JSON {"version","html"}...' class="w-full p-3 rounded-2xl bg-slate-950/80 border border-white/15 text-xs text-white mono mb-3"></textarea>${ui.otaStatusMsg ? `<div class="p-2.5 rounded-xl bg-slate-950/80 text-xs text-cyan-200 mb-3">${escapeAttr(ui.otaStatusMsg)}</div>` : ''}<div class="flex justify-between gap-2"><button onclick="publishGitHubRelease()" class="px-3 py-2 rounded-xl bg-violet-500/30 text-violet-200 font-bold text-xs">🏷️ Publicar Release</button><div class="flex gap-2"><button onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button><button onclick="handleOtaPasteApply()" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Instalar</button></div></div></div></div>` : ''}
                 ${(() => {
           if (!ui.editingTxId) return '';
           const etx = (state.transactions || []).find(t => t.id === ui.editingTxId);
           if (!etx) return '';
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleEditTransactionSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 animate-pop-elastic max-h-[90dvh] overflow-y-auto">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleEditTransactionSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
             <h3 class="text-base font-extrabold text-white">✏️ Modificar Movimiento</h3>
             <input id="etx-title" type="text" required value="${escapeAttr(String(etx.title || '').replace(/^🤖\s*/, ''))}" placeholder="Descripción" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
             <div class="grid grid-cols-2 gap-2">
@@ -7324,12 +7067,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             <select id="etx-category" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.budgets.map(b => `<option value="${escapeAttr(b.name)}" ${etx.category===b.name?'selected':''}>${b.icon} ${escapeAttr(b.name)}</option>`).join('')}<option value="General" ${etx.category==='General'?'selected':''}>📌 General</option><option value="Ingreso" ${etx.category==='Ingreso'?'selected':''}>💰 Ingreso</option><option value="Ahorro" ${etx.category==='Ahorro'?'selected':''}>🐷 Ahorro</option><option value="Tarjeta / Crédito" ${etx.category==='Tarjeta / Crédito'?'selected':''}>💳 Tarjeta / Crédito</option><option value="Préstamo" ${etx.category==='Préstamo'?'selected':''}>🤝 Préstamo</option></select>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="ui.editingTxId=null;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar y Ajustar Cuenta</button>
             </div>
           </form></div>`;
         })()}
-        ${ui.showNewTxModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleNewTxSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic max-h-[90dvh] overflow-y-auto">
+        ${ui.showNewTxModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleNewTxSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-base font-extrabold text-white">➕ Nuevo Movimiento</h3>
             <span class="text-[10px] text-violet-300/90 font-semibold">Ctrl+V captura</span>
@@ -7421,20 +7164,20 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <select id="tx-category" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.budgets.map(b => `<option value="${b.name}">${b.icon} ${b.name}</option>`).join('')}<option value="General">📌 General</option><option value="Ingreso">💰 Ingreso</option></select>
           <div class="flex justify-end gap-2 pt-2">
-            <button type="button" onclick="ui.showNewTxModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+            <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button>
           </div>
         </form></div>` : ''}
-        ${ui.showNewAccountModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="createAccount(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">🏦 Nueva Cuenta</h3><input id="acc-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><select id="acc-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">UYU</option><option value="USD">USD</option></select><input id="acc-balance" type="number" step="0.01" placeholder="Saldo" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="acc-icon" type="text" value="🏦" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showNewAccountModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
-        ${ui.showTransferModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleTransferSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">⇄ Transferir</h3><select id="tr-from" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">Desde: ${a.name}</option>`).join('')}</select><select id="tr-to" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map((a,i) => `<option value="${a.id}" ${i===1?'selected':''}>Hacia: ${a.name}</option>`).join('')}</select><input id="tr-amount" type="number" step="0.01" required placeholder="Monto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showTransferModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Transferir</button></div></form></div>` : ''}
+        ${ui.showNewAccountModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="createAccount(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">🏦 Nueva Cuenta</h3><input id="acc-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><select id="acc-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">UYU</option><option value="USD">USD</option></select><input id="acc-balance" type="number" step="0.01" placeholder="Saldo" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="acc-icon" type="text" value="🏦" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
+        ${ui.showTransferModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleTransferSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">⇄ Transferir</h3><select id="tr-from" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">Desde: ${escapeAttr(a.name)}</option>`).join('')}</select><select id="tr-to" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map((a,i) => `<option value="${a.id}" ${i===1?'selected':''}>Hacia: ${escapeAttr(a.name)}</option>`).join('')}</select><input id="tr-amount" type="number" step="0.01" required placeholder="Monto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Transferir</button></div></form></div>` : ''}
                         ${(() => {
           if (!ui.showNewCardModal) return '';
           const d = ui.newCardDraft || { name: '', bank: '', brand: 'Visa', currency: state.defaultCurrency || 'UYU', creditLimit: '', tempAmt: '', tempExp: '', closingDay: '', dueDay: '' };
           const initExps = Array.isArray(ui.newCardInitialExpenses) ? ui.newCardInitialExpenses : [];
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleCreateCreditCardSubmit(event)" class="glass-97 w-full max-w-xl max-h-[90dvh] overflow-y-auto krono-recent-scroll krono-box-scroll rounded-3xl p-5 sm:p-6 border-2 border-violet-400/50 space-y-3 animate-pop-elastic">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateCreditCardSubmit(event)" class="glass-97 w-full max-w-xl max-h-[90dvh] overflow-y-auto krono-recent-scroll krono-box-scroll rounded-3xl p-5 sm:p-6 border-2 border-violet-400/50 space-y-3 krono-modal-card${modalAnimClass}">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-base font-extrabold text-white">💳 Nueva Tarjeta de Crédito</h3>
-              <button type="button" onclick="closeNewCardModal()" class="text-slate-400 text-sm">✕</button>
+              <button type="button" onclick="closeTopModal(true)" class="text-slate-400 text-sm">✕</button>
             </div>
             <input id="cc-name" type="text" required value="${escapeAttr(d.name)}" placeholder="Nombre de la tarjeta (ej: Itaú Visa, BROU Master)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
             <div class="grid grid-cols-2 gap-2">
@@ -7466,7 +7209,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 </div>
                 <button type="button" onclick="addNewCardInitialExpenseRow()" class="spring-btn px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-extrabold text-[11px] shrink-0">+ Agregar gasto</button>
               </div>
-              ${initExps.length ? `<div class="space-y-2.5">${initExps.map((row, idx) => `<div class="p-3 rounded-2xl bg-slate-950/60 border border-white/12 space-y-2">
+              ${initExps.length ? `<div class="space-y-2.5">${initExps.map((row, idx) => `<div class="krono-row-enter p-3 rounded-2xl bg-slate-950/60 border border-white/12 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-300">Gasto previo #${idx + 1}</span>
                   <button type="button" onclick="removeNewCardInitialExpenseRow(${idx})" title="Quitar gasto" class="px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-[10px] font-bold text-rose-200">✕ Quitar</button>
@@ -7505,7 +7248,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <div id="cc-exp-summary-box">${buildNewCardInitialSummaryHtml()}</div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="closeNewCardModal()" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">${initExps.length ? `Guardar Tarjeta (${initExps.length} ${initExps.length === 1 ? 'gasto' : 'gastos'})` : 'Guardar Tarjeta'}</button>
             </div>
           </form></div>`;
@@ -7527,12 +7270,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
           };
           const existingDebts = getExistingPendingDebtsForCard(ec.name);
           const addedExps = Array.isArray(ui.editCardAddedExpenses) ? ui.editCardAddedExpenses : [];
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleEditCreditCardSubmit(event)" class="glass-97 w-full max-w-xl max-h-[90dvh] overflow-y-auto krono-recent-scroll krono-box-scroll rounded-3xl p-5 sm:p-6 border-2 border-violet-400/50 space-y-3 animate-pop-elastic">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleEditCreditCardSubmit(event)" class="glass-97 w-full max-w-xl max-h-[90dvh] overflow-y-auto krono-recent-scroll krono-box-scroll rounded-3xl p-5 sm:p-6 border-2 border-violet-400/50 space-y-3 krono-modal-card${modalAnimClass}">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-base font-extrabold text-white">✏️ Editar Tarjeta de Crédito</h3>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="deleteCreditCard('${ec.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button>
-                <button type="button" onclick="closeEditCardModal()" class="text-slate-400 text-sm">✕</button>
+                <button type="button" onclick="closeTopModal(true)" class="text-slate-400 text-sm">✕</button>
               </div>
             </div>
             <input id="ecc-name" type="text" required value="${escapeAttr(d.name)}" placeholder="Nombre de la tarjeta" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
@@ -7589,7 +7332,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                   }).join('')}
                 </div>
               </div>` : ''}
-              ${addedExps.length ? `<div class="space-y-2.5">${addedExps.map((row, idx) => `<div class="p-3 rounded-2xl bg-slate-950/60 border border-white/12 space-y-2">
+              ${addedExps.length ? `<div class="space-y-2.5">${addedExps.map((row, idx) => `<div class="krono-row-enter p-3 rounded-2xl bg-slate-950/60 border border-white/12 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-[10px] font-extrabold uppercase tracking-wider text-violet-300">Nuevo gasto previo #${idx + 1}</span>
                   <button type="button" onclick="removeEditCardExpenseRow(${idx})" title="Quitar gasto" class="px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-[10px] font-bold text-rose-200">✕ Quitar</button>
@@ -7628,7 +7371,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <div id="ecc-exp-summary-box">${buildEditCardSummaryHtml(ec)}</div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="closeEditCardModal()" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">${addedExps.length ? `Guardar Cambios (+${addedExps.length} ${addedExps.length === 1 ? 'gasto' : 'gastos'})` : 'Guardar Cambios'}</button>
             </div>
           </form></div>`;
@@ -7639,15 +7382,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
           if (!ed) return '';
           const instC = Math.max(1, parseInt(ed.installmentsCount, 10) || 1);
           const paidC = Math.max(0, Math.min(instC, parseInt(ed.paidInstallments, 10) || 0));
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleEditDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 animate-pop-elastic"><div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">✏️ Editar Deuda / Prestado</h3><button type="button" onclick="deleteDebtItem('${ed.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button></div><input id="edb-title" type="text" required value="${escapeAttr(ed.title)}" placeholder="Concepto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="edb-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt" ${ed.kind!=='credit'?'selected':''}>📉 Deuda / Debo (-)</option><option value="credit" ${ed.kind==='credit'?'selected':''}>📈 Me deben / Prestado (+)</option></select><select id="edb-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card" ${ed.paymentMethod==='credit_card'?'selected':''}>💳 Tarjeta de Crédito</option><option value="installment_plan" ${ed.paymentMethod==='installment_plan'?'selected':''}>🗓️ Plan / Cuotas</option><option value="personal" ${ed.paymentMethod==='personal'?'selected':''}>🤝 Préstamo / Persona</option><option value="general" ${ed.paymentMethod==='general'?'selected':''}>📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="edb-card-pick" onchange="const c=document.getElementById('edb-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}" ${String(ed.cardName||'').toLowerCase()===String(cc.name||'').toLowerCase()?'selected':''}>💳 ${escapeAttr(cc.name)}</option>`).join('')}</select></div><input id="edb-card" type="text" value="${escapeAttr(ed.cardName || '')}" placeholder="Tarjeta o banco" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="edb-counterparty" type="text" value="${escapeAttr(ed.counterparty || '')}" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="edb-amount" type="number" step="0.01" required value="${escapeAttr(ed.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="edb-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total" selected>Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="edb-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU" ${ed.currency==='UYU'?'selected':''}>$ UYU</option><option value="USD" ${ed.currency==='USD'?'selected':''}>US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400 block mb-1">Total cuotas</label><input id="edb-installments" type="number" min="1" max="120" value="${instC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div><div><label class="text-[10px] text-slate-400 block mb-1">Cuotas pagadas/cobradas</label><input id="edb-paid-inst" type="number" min="0" max="120" value="${paidC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="edb-due" type="text" value="${escapeAttr(ed.dueDate || '')}" placeholder="Vencimiento / Cierre" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><input id="edb-notes" type="text" value="${escapeAttr(ed.notes || '')}" placeholder="Notas adicionales" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showEditDebtModal=false;ui.editingDebtId=null;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar Cambios</button></div></form></div>`;
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleEditDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">✏️ Editar Deuda / Prestado</h3><button type="button" onclick="deleteDebtItem('${ed.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button></div><input id="edb-title" type="text" required value="${escapeAttr(ed.title)}" placeholder="Concepto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="edb-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt" ${ed.kind!=='credit'?'selected':''}>📉 Deuda / Debo (-)</option><option value="credit" ${ed.kind==='credit'?'selected':''}>📈 Me deben / Prestado (+)</option></select><select id="edb-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card" ${ed.paymentMethod==='credit_card'?'selected':''}>💳 Tarjeta de Crédito</option><option value="installment_plan" ${ed.paymentMethod==='installment_plan'?'selected':''}>🗓️ Plan / Cuotas</option><option value="personal" ${ed.paymentMethod==='personal'?'selected':''}>🤝 Préstamo / Persona</option><option value="general" ${ed.paymentMethod==='general'?'selected':''}>📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="edb-card-pick" onchange="const c=document.getElementById('edb-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}" ${String(ed.cardName||'').toLowerCase()===String(cc.name||'').toLowerCase()?'selected':''}>💳 ${escapeAttr(cc.name)}</option>`).join('')}</select></div><input id="edb-card" type="text" value="${escapeAttr(ed.cardName || '')}" placeholder="Tarjeta o banco" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="edb-counterparty" type="text" value="${escapeAttr(ed.counterparty || '')}" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="edb-amount" type="number" step="0.01" required value="${escapeAttr(ed.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="edb-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total" selected>Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="edb-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU" ${ed.currency==='UYU'?'selected':''}>$ UYU</option><option value="USD" ${ed.currency==='USD'?'selected':''}>US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400 block mb-1">Total cuotas</label><input id="edb-installments" type="number" min="1" max="120" value="${instC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div><div><label class="text-[10px] text-slate-400 block mb-1">Cuotas pagadas/cobradas</label><input id="edb-paid-inst" type="number" min="0" max="120" value="${paidC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="edb-due" type="text" value="${escapeAttr(ed.dueDate || '')}" placeholder="Vencimiento / Cierre" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><input id="edb-notes" type="text" value="${escapeAttr(ed.notes || '')}" placeholder="Notas adicionales" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar Cambios</button></div></form></div>`;
         })()}
-        ${ui.showNewDebtModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showNewDebtModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
-        ${ui.showNewBudgetModal ? `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleCreateBudgetSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 animate-pop-elastic"><h3 class="text-base font-extrabold text-white">🎯 Nueva Categoría</h3><input id="bg-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><input id="bg-limit" type="number" required placeholder="Tope ($ UYU)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="bg-icon" type="text" value="🎯" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="ui.showNewBudgetModal=false;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
+        ${ui.showNewDebtModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
+        ${ui.showNewBudgetModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateBudgetSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">🎯 Nueva Categoría</h3><input id="bg-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><input id="bg-limit" type="number" required placeholder="Tope ($ UYU)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="bg-icon" type="text" value="🎯" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
         ${(() => {
           if (!ui.showPayCardClosingModal || !ui.payCardClosingName) return '';
           const pendingCards = getPendingCardsForClosingPay();
           const info = getCardClosingBreakdown(ui.payCardClosingName);
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handlePayCardClosingSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-emerald-400/45 space-y-3.5 animate-pop-elastic max-h-[90dvh] overflow-y-auto">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handlePayCardClosingSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-emerald-400/45 space-y-3.5 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-base font-extrabold text-white">💳 Pagar ${escapeAttr(info.label)}</h3>
               <span class="text-[11px] mono px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/35 text-violet-200">${escapeAttr(info.cardName)}${info.dateLabel ? ' • ' + info.dateLabel : ''}</span>
@@ -7681,7 +7424,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <span id="pcc-total-preview" class="text-base font-extrabold mono text-emerald-300">${formatMoney(info.closingTotalUYU, 'UYU')}</span>
             </div>
             <div class="flex justify-end gap-2 pt-1">
-              <button type="button" onclick="ui.showPayCardClosingModal=false;ui.payCardClosingName=null;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">✓ Confirmar Pago</button>
             </div>
           </form></div>`;
@@ -7689,7 +7432,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ${(() => {
           if (!ui.showNewRecurringModal) return '';
           const rec = ui.editingRecurringId ? (state.recurringExpenses || []).find(r => r.id === ui.editingRecurringId) : null;
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleSaveRecurringSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-violet-400/45 space-y-3 animate-pop-elastic">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleSaveRecurringSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-violet-400/45 space-y-3 krono-modal-card${modalAnimClass}">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-base font-extrabold text-white">${rec ? '✏️ Editar Gasto Fijo' : '🔁 Nuevo Gasto Fijo / Suscripción'}</h3>
               ${rec ? `<button type="button" onclick="deleteRecurringExpense('${rec.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button>` : ''}
@@ -7731,7 +7474,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="ui.showNewRecurringModal=false;ui.editingRecurringId=null;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">${rec ? 'Guardar Cambios' : 'Agregar Gasto Fijo'}</button>
             </div>
           </form></div>`;
@@ -7739,7 +7482,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ${(() => {
           if (!ui.showNewGoalModal) return '';
           const g = ui.editingGoalId ? (state.savingsGoals || []).find(x => x.id === ui.editingGoalId) : null;
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleSaveGoalSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-violet-400/45 space-y-3 animate-pop-elastic">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleSaveGoalSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-violet-400/45 space-y-3 krono-modal-card${modalAnimClass}">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-base font-extrabold text-white">${g ? '✏️ Editar Meta de Ahorro' : '🐷 Nueva Meta de Ahorro'}</h3>
               ${g ? `<button type="button" onclick="deleteSavingsGoal('${g.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button>` : ''}
@@ -7761,7 +7504,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <input id="goal-deadline" type="date" value="${escapeAttr(g ? g.deadline || '' : '')}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="ui.showNewGoalModal=false;ui.editingGoalId=null;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">${g ? 'Guardar Cambios' : 'Crear Meta'}</button>
             </div>
           </form></div>`;
@@ -7771,7 +7514,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const g = (state.savingsGoals || []).find(x => x.id === ui.contribGoalId);
           if (!g) return '';
           const isW = ui.contribGoalMode === 'withdraw';
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handleGoalContribSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${isW ? 'border-amber-400/45' : 'border-emerald-400/45'} space-y-3 animate-pop-elastic">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleGoalContribSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${isW ? 'border-amber-400/45' : 'border-emerald-400/45'} space-y-3 krono-modal-card${modalAnimClass}">
             <h3 class="text-base font-extrabold text-white">${isW ? '− Retirar de Meta' : '+ Aportar a Meta'}: ${escapeAttr(g.icon || '🐷')} ${escapeAttr(g.name)}</h3>
             <div class="text-xs text-slate-300 mono">Actual: <strong class="text-white">${formatMoney(g.currentAmount || 0, g.currency || 'UYU')}</strong> / ${formatMoney(g.targetAmount, g.currency || 'UYU')}</div>
             <input id="gc-amount" type="number" step="0.01" min="0.01" required placeholder="Monto en ${g.currency || 'UYU'}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
@@ -7780,7 +7523,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <select id="gc-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${a.icon || '🏦'} ${escapeAttr(a.name)} (${formatMoney(a.balance, a.currency)})</option>`).join('')}</select>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-              <button type="button" onclick="ui.showGoalContribModal=false;ui.contribGoalId=null;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="spring-btn px-5 py-2 rounded-xl ${isW ? 'bg-amber-400' : 'bg-emerald-400'} text-slate-950 font-extrabold text-xs">${isW ? 'Retirar' : 'Aportar'}</button>
             </div>
           </form></div>`;
@@ -7792,7 +7535,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const remAmt = getDebtRemainingAmount(d);
           const isCredit = d.kind === 'credit';
           const linkedAcc = pickBestAccountForCurrency(d.currency || 'UYU', false);
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><form onsubmit="handlePartialPaySubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-violet-400/50 space-y-3.5 animate-pop-elastic">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handlePartialPaySubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-violet-400/50 space-y-3.5 krono-modal-card${modalAnimClass}">
             <div class="flex items-center justify-between gap-2">
               <h3 class="text-base font-extrabold text-white">💵 ${isCredit ? 'Cobro Parcial' : 'Abono Parcial'}</h3>
               <span class="text-[11px] mono px-2.5 py-0.5 rounded-full ${isCredit ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35' : 'bg-rose-500/20 text-rose-200 border border-rose-400/35'}">${escapeAttr(d.title)}</span>
@@ -7811,7 +7554,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             <input id="pp-note" type="text" placeholder="Nota breve opcional (ej: transferencia parcial)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
             <div class="flex justify-end gap-2 pt-1">
-              <button type="button" onclick="ui.showPartialPayModal=false;ui.partialPayDebtId=null;render();" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">✓ Registrar ${isCredit ? 'Cobro' : 'Abono'}</button>
             </div>
           </form></div>`;
@@ -7820,13 +7563,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
           if (!ui.showBulkImportModal) return '';
           const items = Array.isArray(ui.bulkImportItems) ? ui.bulkImportItems : [];
           const selCount = items.filter(x => x.selected).length;
-          return `<div class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4"><div class="glass-97 w-full max-w-2xl rounded-3xl p-6 border-2 border-violet-400/50 space-y-3.5 animate-pop-elastic max-h-[90dvh] flex flex-col">
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-2xl rounded-3xl p-6 border-2 border-violet-400/50 space-y-3.5 max-h-[90dvh] flex flex-col krono-modal-card${modalAnimClass}">
             <div class="flex items-center justify-between gap-2 shrink-0">
               <div>
                 <h3 class="text-base font-extrabold text-white">📄 Importación Múltiple desde Captura / Resumen</h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">Pegá una captura del home banking con <strong class="text-cyan-300">Ctrl+V</strong> o subí la imagen para extraer todos los movimientos juntos</p>
               </div>
-              <button type="button" onclick="closeBulkImportModal()" class="text-slate-400">✕</button>
+              <button type="button" onclick="closeTopModal(true)" class="text-slate-400">✕</button>
             </div>
             <div class="krono-scan-bar rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
               <input id="bulk-import-file" type="file" accept="image/*" class="hidden" onchange="handleBulkImportFileSelected(event)" />
@@ -7864,19 +7607,42 @@ input[type=number]::-webkit-outer-spin-button:hover {
               </div>`).join('')}
             </div>` : ''}
             <div class="flex justify-end gap-2 pt-2 border-t border-white/10 shrink-0">
-              <button type="button" onclick="closeBulkImportModal()" class="px-4 py-2 text-xs text-slate-300">Cerrar</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button>
               ${items.length ? `<button type="button" onclick="confirmBulkImportSelected()" ${selCount === 0 ? 'disabled' : ''} class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Importar ${selCount} seleccionados</button>` : ''}
             </div>
           </div></div>`;
         })()}
-        ${ui.showVoiceWidgetOverlay ? `<div class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 text-center"><div class="glass-97 w-full max-w-sm rounded-3xl p-6 border-2 border-cyan-400/50 animate-pop-elastic space-y-3"><div class="text-4xl">${ui.isListening?'🎙️':'✨'}</div><h3 class="text-base font-extrabold text-white">${ui.isListening?'Escuchando...':'Dictado por Voz'}</h3>${ui.voiceHintMsg?`<p class="text-[11px] text-amber-200 bg-amber-500/15 rounded-xl p-2">${ui.voiceHintMsg}</p>`:''}<input id="voice-overlay-manual-input" type="text" value="${escapeAttr(ui.voiceTranscript)}" oninput="ui.voiceTranscript=this.value;" onkeydown="if(event.key==='Enter')submitVoiceOverlayInput();" placeholder="Dictá con el teclado o escribí..." class="w-full bg-slate-950/85 border border-cyan-400/50 rounded-2xl px-3.5 py-3 text-xs text-white" /><div class="grid grid-cols-2 gap-2.5 pt-1"><button onclick="submitVoiceOverlayInput()" class="spring-btn py-2.5 rounded-2xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Procesar</button><button onclick="stopVoiceCapture();ui.showVoiceWidgetOverlay=false;render();" class="py-2.5 rounded-2xl bg-white/10 text-slate-300 font-bold text-xs">Cerrar</button></div></div></div>` : ''}
+        ${ui.showVoiceWidgetOverlay ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 text-center${modalAnimClass}"><div class="glass-97 w-full max-w-sm rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="text-4xl">${ui.isListening?'🎙️':'✨'}</div><h3 class="text-base font-extrabold text-white">${ui.isListening?'Escuchando...':'Dictado por Voz'}</h3>${ui.voiceHintMsg?`<p class="text-[11px] text-amber-200 bg-amber-500/15 rounded-xl p-2">${ui.voiceHintMsg}</p>`:''}<input id="voice-overlay-manual-input" type="text" value="${escapeAttr(ui.voiceTranscript)}" oninput="ui.voiceTranscript=this.value;" onkeydown="if(event.key==='Enter')submitVoiceOverlayInput();" placeholder="Dictá con el teclado o escribí..." class="w-full bg-slate-950/85 border border-cyan-400/50 rounded-2xl px-3.5 py-3 text-xs text-white" /><div class="grid grid-cols-2 gap-2.5 pt-1"><button onclick="submitVoiceOverlayInput()" class="spring-btn py-2.5 rounded-2xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Procesar</button><button onclick="closeTopModal(true)" class="py-2.5 rounded-2xl bg-white/10 text-slate-300 font-bold text-xs">Cerrar</button></div></div></div>` : ''}
       `;
+      lastOpenModalKey = activeModalKey;
+      ui.monthTransitionDir = '';
+
+      const nextMain = document.getElementById('krono-main-scroll');
+      if (nextMain && savedMainScroll > 0) nextMain.scrollTop = savedMainScroll;
+
+      if (savedModalScroll > 0) {
+        const nextModalScroll = root.querySelector('.krono-modal-card.overflow-y-auto, .krono-modal-card .overflow-y-auto');
+        if (nextModalScroll) nextModalScroll.scrollTop = savedModalScroll;
+      }
+
+      if (focusSnap && !modalJustOpened) {
+        const targetEl = document.getElementById(focusSnap.id);
+        if (targetEl) {
+          try {
+            targetEl.focus({ preventScroll: true });
+            if (focusSnap.start !== null && typeof targetEl.setSelectionRange === 'function') {
+              targetEl.setSelectionRange(focusSnap.start, focusSnap.end);
+            }
+          } catch (e) {}
+        }
+      }
+
       syncFloatingVoiceButton();
     }
   </script>
 
   <script id="krono-core-fx-js">
-    // KRONO MASTER INTERACTIVE ENGINE v6.5.76
+    // KRONO MASTER INTERACTIVE ENGINE v6.5.88
     (function() {
       if (window.__KRONO_MASTER_FX_V6576__) return;
       window.__KRONO_MASTER_FX_V6576__ = true;
@@ -7967,20 +7733,28 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       // 3. Custom Frosted Glass Dropdowns for all <select> elements
       let activeSelect = null;
-      function closeGlassDropdown() {
+      function closeGlassDropdown(instant) {
         const existing = document.getElementById('krono-glass-dropdown');
-        if (existing) existing.remove();
         if (activeSelect) {
           activeSelect.classList.remove('krono-dd-open');
           activeSelect = null;
         }
+        if (existing) {
+          if (instant) {
+            existing.remove();
+          } else if (!existing.classList.contains('krono-dd-closing')) {
+            existing.id = '';
+            existing.classList.add('krono-dd-closing');
+            setTimeout(function() { if (existing && existing.parentNode) existing.remove(); }, 135);
+          }
+        }
       }
       function openGlassDropdown(sel) {
         if (activeSelect === sel && document.getElementById('krono-glass-dropdown')) {
-          closeGlassDropdown();
+          closeGlassDropdown(false);
           return;
         }
-        closeGlassDropdown();
+        closeGlassDropdown(true);
         activeSelect = sel;
         sel.classList.add('krono-dd-open');
         const menu = document.createElement('div');
