@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796410858151,
+  "updatedAt": 1796748350173,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -101,6 +101,13 @@
       "icon": "🏦",
       "createdAt": 1796159018866,
       "updatedAt": 1796159018866
+    },
+    {
+      "id": "acc_1796748350173",
+      "name": "Itaú Dolares",
+      "currency": "USD",
+      "balance": 0,
+      "icon": "💵"
     }
   ],
   "budgets": [
