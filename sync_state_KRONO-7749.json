@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796791434004,
+  "updatedAt": 1796791441730,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -94,81 +94,14 @@
     "gtask_UjBDTjRBNnNjN1dpX3AwQQ",
     "gtask_aGg1dUFKMU5aTE0wSFdmVg"
   ],
-  "externalCommandHistory": [
-    {
-      "id": "gtask_aGg1dUFKMU5aTE0wSFdmVg",
-      "command": "Gasté 10155 pesos",
-      "date": "01:39 a. m."
-    },
-    {
-      "id": "gtask_UjBDTjRBNnNjN1dpX3AwQQ",
-      "command": "Gasté 10155 pesos en pagar la tarjeta de crédito y descontarlo del efectivo",
-      "date": "01:38 a. m."
-    },
-    {
-      "id": "gtask_eF9xRGltcVZ5a3JPOTRaSw",
-      "command": "Gasté 10155 pesos en pagar Itaú",
-      "date": "01:37 a. m."
-    },
-    {
-      "id": "gtask_cjVNRVNnU0NYM1ZvdHNVUQ",
-      "command": "Gasté 8465 pesos en pagarle la deuda a mamá",
-      "date": "01:36 a. m."
-    },
-    {
-      "id": "gtask_azV2blBJaUNad1BEcnVFbg",
-      "command": "Gasté 550 pesos en el McDonald's con la Pauli, en efectivo",
-      "date": "01:36 a. m."
-    },
-    {
-      "id": "gtask_MFRxOUdmMTVIV3UzM19QYw",
-      "command": "Gasté 8465 pesos en pagarle la deuda a mamá",
-      "date": "01:34 a. m."
-    },
-    {
-      "id": "gtask_R3ZaMVNyNWhYX1RheW5pSg",
-      "command": "Gasté 1017 pesos en nafta",
-      "date": "01:34 a. m."
-    },
-    {
-      "id": "gtask_WTU1YVZvYWFncG43MnNDaA",
-      "command": "Gasté 550 pesos en Mac con la Pauli",
-      "date": "01:33 a. m."
-    },
-    {
-      "id": "gtask_clZRYVJhNjJPU1lmLXF2Zw",
-      "command": "Gasté 500 pesos en comida casa del profe",
-      "date": "01:33 a. m."
-    },
-    {
-      "id": "gtask_ZTBmZ1VsMS1IRnExdjV1eA",
-      "command": "Gasté 1101 pesos en nafta",
-      "date": "01:33 a. m."
-    }
-  ],
+  "externalCommandHistory": [],
   "accounts": [
     {
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": -967,
-      "icon": "👛"
-    },
-    {
-      "id": "acc_1796159018866_789",
-      "name": "Itaú débito pesos",
-      "currency": "UYU",
-      "balance": 536,
-      "icon": "🏦",
-      "createdAt": 1796159018866,
-      "updatedAt": 1796159018866
-    },
-    {
-      "id": "acc_1796748350173",
-      "name": "Itaú Dolares",
-      "currency": "USD",
       "balance": 0,
-      "icon": "💵"
+      "icon": "👛"
     }
   ],
   "budgets": [
@@ -194,160 +127,10 @@
       "color": "#10b981"
     }
   ],
-  "creditCards": [
-    {
-      "id": "card_1796239390371_880",
-      "name": "Itaú Visa",
-      "bank": "Itaú",
-      "brand": "Visa",
-      "currency": "UYU",
-      "creditLimit": 20000,
-      "tempLimitIncreases": [],
-      "closingDay": "03",
-      "dueDay": "11",
-      "updatedAt": 1796748760826
-    }
-  ],
-  "debts": [
-    {
-      "id": "debt_init_1796748760851_0_104",
-      "title": "Tienda Mía",
-      "counterparty": "Itaú Visa",
-      "paymentMethod": "credit_card",
-      "cardName": "Itaú Visa",
-      "installmentsCount": 3,
-      "paidInstallments": 3,
-      "amount": 8953.74,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "Cierre 03/01 • Vto. 11/01",
-      "status": "settled",
-      "notes": "Gasto / cuotas previas cargadas en la tarjeta",
-      "createdAt": 1793757599999,
-      "lastPaidAt": 1796790781202,
-      "settledAt": 1796790781202
-    }
-  ],
-  "transactions": [
-    {
-      "id": "tx_1796790964642_340",
-      "title": "🤖 McDonald's",
-      "amount": 550,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Comida y Súper",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:36",
-      "timestamp": 1796790964642
-    },
-    {
-      "id": "tx_1796790845728_506",
-      "title": "🤖 Nafta",
-      "amount": 1017,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Transporte y Nafta",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:34",
-      "timestamp": 1796790845728
-    },
-    {
-      "id": "tx_1796790805144_335",
-      "title": "🤖 comida casa del profe",
-      "amount": 500,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Comida y Súper",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:33",
-      "timestamp": 1796790805144
-    },
-    {
-      "id": "tx_1796790791706_469",
-      "title": "🤖 Nafta",
-      "amount": 1101,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Transporte y Nafta",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:33",
-      "timestamp": 1796790791706
-    },
-    {
-      "id": "tx_1796790755063_738",
-      "title": "🤖 Libros de Flor",
-      "amount": 1300,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "General",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:32",
-      "timestamp": 1796790755063
-    },
-    {
-      "id": "tx_1796790627419_427",
-      "title": "🤖 Barbero",
-      "amount": 400,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "General",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:30",
-      "timestamp": 1796790627419
-    },
-    {
-      "id": "tx_1796790626038_877",
-      "title": "🤖 Super en comida",
-      "amount": 265,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Comida y Súper",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:30",
-      "timestamp": 1796790626038
-    },
-    {
-      "id": "tx_1796790540187_714",
-      "title": "🤖 Sueldo",
-      "amount": 25771,
-      "currency": "UYU",
-      "type": "income",
-      "category": "Ingreso",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:29",
-      "timestamp": 1796790540187
-    }
-  ],
-  "recurringExpenses": [
-    {
-      "id": "rec_1796748618068_658",
-      "title": "Youtube Premium",
-      "amount": 20,
-      "currency": "USD",
-      "dayOfMonth": 5,
-      "category": "General",
-      "payMode": "account",
-      "accountId": "acc_1796159018866_789",
-      "cardName": "",
-      "icon": "🟥",
-      "paidMonths": [
-        "2026-12"
-      ],
-      "createdAt": 1796748618068,
-      "updatedAt": 1796790188363,
-      "autoPost": true,
-      "autoStartMonth": "2026-12",
-      "skippedMonths": []
-    }
-  ],
+  "creditCards": [],
+  "debts": [],
+  "transactions": [],
+  "recurringExpenses": [],
   "savingsGoals": [],
   "deletedIds": {
     "acc_uyu": 1796155879414,
@@ -377,7 +160,20 @@
     "debt_sync_tx_ai_1796790806000_20_506": 1796790940632,
     "tx_1796790781202_298": 1796791418993,
     "tx_1796791165005_239": 1796791432738,
-    "tx_1796790985137_849": 1796791434004
+    "tx_1796790985137_849": 1796791434004,
+    "tx_1796790964642_340": 1796791435238,
+    "acc_1796159018866_789": 1796791441729,
+    "acc_1796748350173": 1796791441729,
+    "card_1796239390371_880": 1796791441729,
+    "debt_init_1796748760851_0_104": 1796791441729,
+    "rec_1796748618068_658": 1796791441729,
+    "tx_1796790845728_506": 1796791441730,
+    "tx_1796790805144_335": 1796791441730,
+    "tx_1796790791706_469": 1796791441730,
+    "tx_1796790755063_738": 1796791441730,
+    "tx_1796790627419_427": 1796791441730,
+    "tx_1796790626038_877": 1796791441730,
+    "tx_1796790540187_714": 1796791441730
   },
-  "resetAt": 1796155879414
+  "resetAt": 1796791441729
 }
