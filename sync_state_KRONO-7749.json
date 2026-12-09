@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796843773972,
+  "updatedAt": 1796843783315,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -114,7 +114,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 4716,
+      "balance": 6216,
       "icon": "🏦"
     },
     {
@@ -353,13 +353,13 @@
       "currency": "UYU",
       "type": "income",
       "category": "Préstamo",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
       "date": "09/12 01:52",
       "timestamp": 1796791960000,
       "isLoanPrincipal": true,
       "linkedDebtId": "debt_1796791960714_791",
-      "updatedAt": 1796792787062
+      "updatedAt": 1796843783315
     },
     {
       "id": "tx_1796791782567_395",
