@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796785654664,
+  "updatedAt": 1796790179260,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -201,19 +201,19 @@
     {
       "id": "rec_1796748618068_658",
       "title": "Youtube Premium",
-      "amount": 20.72,
+      "amount": 20,
       "currency": "USD",
       "dayOfMonth": 5,
       "category": "General",
-      "payMode": "credit_card",
-      "accountId": "acc_cash",
-      "cardName": "Itaú Visa",
+      "payMode": "account",
+      "accountId": "acc_1796159018866_789",
+      "cardName": "",
       "icon": "🟥",
       "paidMonths": [
         "2026-12"
       ],
       "createdAt": 1796748618068,
-      "updatedAt": 1796785654663,
+      "updatedAt": 1796790179260,
       "autoPost": true,
       "autoStartMonth": "2026-12",
       "skippedMonths": []
