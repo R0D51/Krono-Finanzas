@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796791432738,
+  "updatedAt": 1796791434004,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -230,18 +230,6 @@
   ],
   "transactions": [
     {
-      "id": "tx_1796790985137_849",
-      "title": "🤖 Pagar deuda a mamá",
-      "amount": 8465,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "General",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:36",
-      "timestamp": 1796790985137
-    },
-    {
       "id": "tx_1796790964642_340",
       "title": "🤖 McDonald's",
       "amount": 550,
@@ -388,7 +376,8 @@
     "tx_ai_1796790806000_20": 1796790940632,
     "debt_sync_tx_ai_1796790806000_20_506": 1796790940632,
     "tx_1796790781202_298": 1796791418993,
-    "tx_1796791165005_239": 1796791432738
+    "tx_1796791165005_239": 1796791432738,
+    "tx_1796790985137_849": 1796791434004
   },
   "resetAt": 1796155879414
 }
