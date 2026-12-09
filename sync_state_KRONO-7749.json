@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790900787,
+  "updatedAt": 1796790903066,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -191,15 +191,6 @@
   ],
   "creditCards": [
     {
-      "id": "card_1796790806000_4",
-      "name": "la Pauli",
-      "bank": "",
-      "brand": "Visa",
-      "currency": "UYU",
-      "closingDay": "",
-      "dueDay": ""
-    },
-    {
       "id": "card_1796239390371_880",
       "name": "Itaú Visa",
       "bank": "Itaú",
@@ -217,8 +208,8 @@
       "id": "debt_sync_tx_ai_1796790806000_20_866",
       "title": "Mac",
       "counterparty": "la Pauli",
-      "paymentMethod": "credit_card",
-      "cardName": "la Pauli",
+      "paymentMethod": "general",
+      "cardName": "",
       "installmentsCount": 1,
       "paidInstallments": 0,
       "amount": 550,
@@ -401,7 +392,8 @@
     "debt_demo_2": 1796155879414,
     "tx_cc_rec_rec_1796748618068_658_2026-12": 1796790204912,
     "debt_rec_rec_1796748618068_658_2026-12": 1796790214882,
-    "debt_1796790806000_645": 1796790900787
+    "debt_1796790806000_645": 1796790900787,
+    "card_1796790806000_4": 1796790903066
   },
   "resetAt": 1796155879414
 }
