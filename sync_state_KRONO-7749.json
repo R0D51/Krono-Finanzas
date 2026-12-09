@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790922396,
+  "updatedAt": 1796790940632,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -205,24 +205,6 @@
   ],
   "debts": [
     {
-      "id": "debt_sync_tx_ai_1796790806000_20_506",
-      "title": "Mac",
-      "counterparty": "la Pauli",
-      "paymentMethod": "general",
-      "cardName": "",
-      "installmentsCount": 1,
-      "paidInstallments": 1,
-      "amount": 550,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "",
-      "status": "settled",
-      "notes": "",
-      "createdAt": 1796790806000,
-      "lastPaidAt": 1796790914792,
-      "settledAt": 1796790914792
-    },
-    {
       "id": "debt_init_1796748760851_0_104",
       "title": "Tienda Mía",
       "counterparty": "Itaú Visa",
@@ -253,18 +235,6 @@
       "accountName": "Efectivo",
       "date": "09/12 01:34",
       "timestamp": 1796790845728
-    },
-    {
-      "id": "tx_ai_1796790806000_20",
-      "title": "🤖 💳 Mac (la Pauli)",
-      "amount": 550,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Tarjeta / Crédito",
-      "accountId": "card_la_pauli",
-      "accountName": "la Pauli",
-      "date": "09/12 01:33",
-      "timestamp": 1796790806000
     },
     {
       "id": "tx_1796790805144_335",
@@ -398,7 +368,9 @@
     "card_1796790806000_4": 1796790903066,
     "debt_sync_tx_ai_1796790806000_20_866": 1796790905809,
     "debt_sync_tx_ai_1796790806000_20_625": 1796790910675,
-    "card_la%20pauli": 1796790922396
+    "card_la%20pauli": 1796790922396,
+    "tx_ai_1796790806000_20": 1796790940632,
+    "debt_sync_tx_ai_1796790806000_20_506": 1796790940632
   },
   "resetAt": 1796155879414
 }
