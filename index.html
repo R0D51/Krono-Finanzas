@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.94
+    // KRONO OTA BOOTLOADER v6.5.95
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1060,7 +1060,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.94';
+    const APP_BASE_VERSION = '6.5.95';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1073,8 +1073,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.94',
-      lastReleaseNotes: 'v6.5.94: Optimización integral para celular (Android/móvil): se eliminó el bloqueo de desplazamiento en tarjetas del Panel, se implementó shell persistente (sin reconstruir la barra inferior ni el contenedor principal al cambiar de pestaña) y se corrigieron las animaciones GPU que causaban pantallas en blanco y recortes visuales al cargar pestañas. Además, mejoras de diseño móvil en cuentas, tarjetas, KPIs y navegación inferior.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.95',
+      lastReleaseNotes: 'v6.5.95: Corrección crítica al editar y eliminar movimientos: se solucionó el error en applyTxEffectToAccounts() que impedía revertir el saldo de la cuenta original al modificar cuenta, monto o tipo de un movimiento (o al borrarlo). Además, incorpora un escáner automático del historial de sincronización en GitHub que detecta y aplica automáticamente las reversiones de saldo faltantes de tus ediciones previas sin duplicar ni distorsionar estadísticas.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1101,6 +1101,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       recurringExpenses: [],
       savingsGoals: [],
       deletedIds: {},
+      repairedEditKeys: [],
       resetAt: 0
     };
 
@@ -1123,6 +1124,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       txFilterMonthMode: 'month', debtSearch: '', alertsDismissed: false,
       showPartialPayModal: false, partialPayDebtId: null,
       showRetroLoanModal: false, retroLoanSelectedIds: [],
+      showEditRepairModal: false, editRepairLoading: false, editRepairItems: [], editRepairSummary: null, editRepairError: '',
       showBulkImportModal: false, bulkImportItems: [], bulkImportLoading: false, bulkImportStatus: '', bulkImportTone: 'info',
       aiMonthlyAnalysis: null, aiMonthlyLoading: false, aiMonthlyError: '',
       monthTransitionDir: '',
@@ -1207,6 +1209,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.inputModal) return 'input';
       if (ui.showVoiceWidgetOverlay) return 'voice';
       if (ui.showBulkImportModal) return 'bulkImport';
+      if (ui.showEditRepairModal) return 'editRepair';
       if (ui.showRetroLoanModal) return 'retroLoan';
       if (ui.showPartialPayModal) return 'partialPay:' + (ui.partialPayDebtId || '');
       if (ui.showGoalContribModal) return 'goalContrib:' + (ui.contribGoalId || '');
@@ -1231,6 +1234,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.inputModal) { closeInputModal(); return true; }
       if (ui.showVoiceWidgetOverlay) { stopVoiceCapture(); ui.showVoiceWidgetOverlay = false; render(); return true; }
       if (ui.showBulkImportModal) { closeBulkImportModal(); return true; }
+      if (ui.showEditRepairModal) { ui.showEditRepairModal = false; render(); return true; }
       if (ui.showRetroLoanModal) { ui.showRetroLoanModal = false; ui.retroLoanSelectedIds = []; render(); return true; }
       if (ui.showPartialPayModal) { ui.showPartialPayModal = false; ui.partialPayDebtId = null; render(); return true; }
       if (ui.showGoalContribModal) { ui.showGoalContribModal = false; ui.contribGoalId = null; render(); return true; }
@@ -1290,6 +1294,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             recurringExpenses: Array.isArray(parsed.recurringExpenses) ? parsed.recurringExpenses : [],
             savingsGoals: Array.isArray(parsed.savingsGoals) ? parsed.savingsGoals : [],
             deletedIds: (parsed.deletedIds && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {},
+            repairedEditKeys: Array.isArray(parsed.repairedEditKeys) ? parsed.repairedEditKeys : [],
             resetAt: Number(parsed.resetAt) || 0
           };
         }
@@ -1513,7 +1518,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           syncCode: state.syncCode, updatedAt: state.updatedAt, cloudWebhookUrl: state.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL,
           exchangeRate: state.exchangeRate, defaultCurrency: state.defaultCurrency,
           processedCommandIds: state.processedCommandIds || [], externalCommandHistory: state.externalCommandHistory || [],
-          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, resetAt: Number(state.resetAt) || 0
+          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, repairedEditKeys: state.repairedEditKeys || [], resetAt: Number(state.resetAt) || 0
         };
         await pushSingleFileToGitHub(repo, branch, path, JSON.stringify(payload, null, 2), `🔄 Sync ${state.syncCode}`, token);
         localStorage.setItem('KRONO_LAST_SYNCED_AT', String(state.updatedAt || Date.now()));
@@ -1703,6 +1708,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         exchangeRate: (remoteIsPrimary && remoteSt.exchangeRate) ? remoteSt.exchangeRate : localSt.exchangeRate,
         cloudWebhookUrl: (remoteIsPrimary && remoteSt.cloudWebhookUrl) ? remoteSt.cloudWebhookUrl : localSt.cloudWebhookUrl,
         processedCommandIds: Array.from(new Set([...(localSt.processedCommandIds || []), ...(remoteSt.processedCommandIds || [])])).slice(-200),
+        repairedEditKeys: Array.from(new Set([...(localSt.repairedEditKeys || []), ...(remoteSt.repairedEditKeys || [])])).slice(-300),
         externalCommandHistory: (remoteIsPrimary && Array.isArray(remoteSt.externalCommandHistory)) ? remoteSt.externalCommandHistory : (localSt.externalCommandHistory || []),
         updatedAt: needsPushBack ? Date.now() : Math.max(rTime, lTime)
       };
@@ -1743,6 +1749,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             if (remote.exchangeRate) state.exchangeRate = remote.exchangeRate;
             if (remote.cloudWebhookUrl) state.cloudWebhookUrl = remote.cloudWebhookUrl;
             if (Array.isArray(remote.processedCommandIds)) state.processedCommandIds = Array.from(new Set([...(state.processedCommandIds||[]), ...remote.processedCommandIds])).slice(-200);
+            if (Array.isArray(remote.repairedEditKeys)) state.repairedEditKeys = Array.from(new Set([...(state.repairedEditKeys||[]), ...remote.repairedEditKeys])).slice(-300);
             if (Array.isArray(remote.externalCommandHistory)) state.externalCommandHistory = remote.externalCommandHistory;
             state.updatedAt = rTime;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -3025,47 +3032,54 @@ input[type=number]::-webkit-outer-spin-button:hover {
         return;
       }
     }
-    function resolveMatchingAccountForTx(tx) {
-      if (!tx || !Array.isArray(state.accounts) || !state.accounts.length) return null;
+    function resolveMatchingAccountForTx(tx, accountsList = state.accounts) {
+      const accs = Array.isArray(accountsList) ? accountsList : [];
+      if (!tx || !accs.length) return null;
+      if (/^card_|^debt_ledger|^loan_ledger/i.test(String(tx.accountId || ''))) return null;
       if (tx.accountId) {
-        const byId = state.accounts.find(a => String(a.id) === String(tx.accountId));
+        const byId = accs.find(a => String(a.id) === String(tx.accountId));
         if (byId) return byId;
       }
       const rawAccName = String(tx.accountName || '').trim();
       const normAccName = normalizeStr(rawAccName);
       if (normAccName) {
-        const byExact = state.accounts.find(a => normalizeStr(a.name) === normAccName);
+        const byExact = accs.find(a => normalizeStr(a.name) === normAccName);
         if (byExact) return byExact;
-        const byIncludes = state.accounts.find(a => {
+        const byIncludes = accs.find(a => {
           const aN = normalizeStr(a.name);
           return (aN && normAccName.includes(aN)) || (aN && aN.includes(normAccName));
         });
         if (byIncludes) return byIncludes;
-        const byMention = findAccountMentionInText(rawAccName);
-        if (byMention) return byMention;
+        if (accs === state.accounts) {
+          const byMention = findAccountMentionInText(rawAccName);
+          if (byMention) return byMention;
+        }
       }
-      const cleanTitle = String(tx.title || '').trim();
-      if (cleanTitle) {
-        const byTitle = findAccountMentionInText(cleanTitle);
-        if (byTitle) return byTitle;
+      if (accs === state.accounts) {
+        const cleanTitle = String(tx.title || '').trim();
+        if (cleanTitle) {
+          const byTitle = findAccountMentionInText(cleanTitle);
+          if (byTitle) return byTitle;
+        }
       }
-      return state.accounts.find(a => a.currency === (tx.currency || 'UYU')) || state.accounts[0];
+      return accs.find(a => a.currency === (tx.currency || 'UYU')) || accs[0];
     }
 
     function applyTxEffectToAccounts(tx, multiplier = 1) {
-      if (!tx) return null;
+      if (!tx || !multiplier) return null;
       const rate = Number(state.exchangeRate) || 41.5;
       if (tx.type === 'transfer') {
         const fAcc = state.accounts.find(a => a.id === tx.fromAccountId);
         const tAcc = state.accounts.find(a => a.id === tx.toAccountId);
-        const fAmt = Math.abs(Number(tx.fromAmount ?? tx.amount) || 0) * multiplier;
-        const tAmt = Math.abs(Number(tx.toAmount ?? tx.amount) || 0) * multiplier;
-        if (fAcc && fAmt) fAcc.balance = Number((fAcc.balance - fAmt).toFixed(2));
-        if (tAcc && tAmt) tAcc.balance = Number((tAcc.balance + tAmt).toFixed(2));
+        const rawF = Math.abs(Number(tx.fromAmount ?? tx.amount) || 0);
+        const rawT = Math.abs(Number(tx.toAmount ?? tx.amount) || 0);
+        if (fAcc && rawF > 0) fAcc.balance = Number((fAcc.balance - (rawF * multiplier)).toFixed(2));
+        if (tAcc && rawT > 0) tAcc.balance = Number((tAcc.balance + (rawT * multiplier)).toFixed(2));
         return fAcc || tAcc || null;
       }
-      const amt = Math.abs(Number(tx.amount) || 0) * multiplier;
-      if (amt <= 0) return null;
+      const rawAmt = Math.abs(Number(tx.amount) || 0);
+      if (rawAmt <= 0) return null;
+      const amt = rawAmt * multiplier;
       const cur = tx.currency || 'UYU';
 
       // Check if it was a savings move between two accounts ("Origen → Destino")
@@ -3124,7 +3138,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         newDateDisplay = formatTxDateDisplay(dtObj);
       }
 
-      // Revert old effect from accounts first
+      const oldAccRef = resolveMatchingAccountForTx(oldTx);
+      // Revert old effect from original account(s)
       applyTxEffectToAccounts(oldTx, -1);
 
       const updatedTx = {
@@ -3141,16 +3156,332 @@ input[type=number]::-webkit-outer-spin-button:hover {
         updatedAt: Date.now()
       };
 
-      // Apply new effect to accounts
+      // Apply new effect to target account
       applyTxEffectToAccounts(updatedTx, 1);
       state.transactions[idx] = updatedTx;
-      const oldAccRef = resolveMatchingAccountForTx(oldTx);
       const minAffectedTs = Math.min(Number(oldTx.timestamp) || Date.now(), Number(updatedTx.timestamp) || Date.now());
       if (oldAccRef && oldAccRef.yieldEnabled) recalculateYieldsForAccountFrom(oldAccRef, minAffectedTs, Date.now());
       if (targetAcc && targetAcc.yieldEnabled && (!oldAccRef || targetAcc.id !== oldAccRef.id)) recalculateYieldsForAccountFrom(targetAcc, minAffectedTs, Date.now());
       ui.editingTxId = null;
-      spawnFloatingBurst(`✏️ ${updatedTx.title} (${formatMoney(updatedTx.amount, updatedTx.currency)})`, updatedTx.type === 'income');
+      const accMoved = Boolean(oldAccRef && targetAcc && oldAccRef.id !== targetAcc.id);
+      const burstMsg = accMoved
+        ? `✏️ ${updatedTx.title}: ${oldAccRef.name.split(' ')[0]} → ${targetAcc.name.split(' ')[0]} (${formatMoney(updatedTx.amount, updatedTx.currency)})`
+        : `✏️ ${updatedTx.title} (${formatMoney(updatedTx.amount, updatedTx.currency)})`;
+      spawnFloatingBurst(burstMsg, updatedTx.type === 'income');
       saveState(true, true);
+    }
+
+    // === ESCÁNER Y CORRECCIÓN RETROACTIVA DE EDICIONES PREVIAS (BUG v6.5.94) ===
+    function computeSignedTxEffectOnAccount(tx, acc, rate = 41.5, accountsList = null) {
+      if (!tx || !acc) return 0;
+      const accId = String(acc.id);
+      const rawAmt = Math.abs(Number(tx.amount) || 0);
+      if (rawAmt <= 0) return 0;
+      const cur = tx.currency || 'UYU';
+      const conv = (val, srcCur) => {
+        if (acc.currency === srcCur) return val;
+        if (srcCur === 'USD' && acc.currency === 'UYU') return val * rate;
+        if (srcCur === 'UYU' && acc.currency === 'USD') return val / rate;
+        return val;
+      };
+      if (tx.type === 'transfer') {
+        if (String(tx.fromAccountId) === accId) return -Math.abs(Number(tx.fromAmount ?? rawAmt) || 0);
+        if (String(tx.toAccountId) === accId) return +Math.abs(Number(tx.toAmount ?? rawAmt) || 0);
+        return 0;
+      }
+      if (/^card_|^debt_ledger|^loan_ledger/i.test(String(tx.accountId || ''))) return 0;
+      if (tx.category === 'Ahorro' && typeof tx.accountName === 'string' && tx.accountName.includes(' → ')) {
+        const parts = tx.accountName.split(' → ');
+        const originName = normalizeStr(parts[0] || '');
+        const accs = Array.isArray(accountsList) ? accountsList : (state.accounts || []);
+        const originAcc = accs.find(a => normalizeStr(a.name) === originName);
+        const destId = String(tx.accountId || '');
+        if (originAcc && String(originAcc.id) !== destId) {
+          if (accId === destId) return +conv(rawAmt, cur);
+          if (accId === String(originAcc.id)) return -conv(rawAmt, cur);
+          return 0;
+        }
+      }
+      const matched = resolveMatchingAccountForTx(tx, accountsList || state.accounts);
+      if (!matched || String(matched.id) !== accId) return 0;
+      const sign = tx.type === 'yield' ? ((tx.yieldSign === -1) ? -1 : 1) : (tx.type === 'income' ? 1 : -1);
+      return Number((sign * conv(rawAmt, cur)).toFixed(2));
+    }
+
+    function detectMissedEditReversalsInSnapshots(snapshots, minResetAt = 0, existingRepairedKeys = []) {
+      const repairedSet = new Set(Array.isArray(existingRepairedKeys) ? existingRepairedKeys : []);
+      const findings = [];
+      if (!Array.isArray(snapshots) || snapshots.length < 2) return findings;
+
+      // Helper to check if a commit had an unexplained manual balance override on a specific account
+      const commitHadManualBalanceChange = (prevSt, nextSt, accId) => {
+        const pAcc = (prevSt.accounts || []).find(a => String(a.id) === String(accId));
+        const nAcc = (nextSt.accounts || []).find(a => String(a.id) === String(accId));
+        if (!pAcc || !nAcc) return false;
+        const actualDelta = Number(((Number(nAcc.balance) || 0) - (Number(pAcc.balance) || 0)).toFixed(2));
+        if (Math.abs(actualDelta) < 0.05) return false;
+        const rate = Number(nextSt.exchangeRate || prevSt.exchangeRate) || 41.5;
+        const prevIds = new Set((prevSt.transactions || []).map(t => String(t.id)));
+        const nextIds = new Set((nextSt.transactions || []).map(t => String(t.id)));
+        const prevMap = new Map((prevSt.transactions || []).map(t => [String(t.id), t]));
+        let explainedFixed = 0;
+        let explainedBuggy = 0;
+        (nextSt.transactions || []).forEach(tx => {
+          if (!tx || !tx.id) return;
+          if (!prevIds.has(String(tx.id))) {
+            const d = computeSignedTxEffectOnAccount(tx, nAcc, rate, nextSt.accounts);
+            explainedFixed += d;
+            explainedBuggy += d;
+          } else {
+            const pt = prevMap.get(String(tx.id));
+            if (pt && (Number(tx.updatedAt) || 0) > (Number(pt.updatedAt) || 0)) {
+              const dNew = computeSignedTxEffectOnAccount(tx, nAcc, rate, nextSt.accounts);
+              const dOld = computeSignedTxEffectOnAccount(pt, pAcc, rate, prevSt.accounts);
+              explainedFixed += (dNew - dOld);
+              explainedBuggy += dNew;
+            }
+          }
+        });
+        (prevSt.transactions || []).forEach(tx => {
+          if (!tx || !tx.id || nextIds.has(String(tx.id))) return;
+          const dOld = computeSignedTxEffectOnAccount(tx, pAcc, rate, prevSt.accounts);
+          explainedFixed -= dOld;
+          if (tx.type === 'transfer') explainedBuggy -= dOld;
+        });
+        return Math.abs(actualDelta - explainedFixed) > 0.25 && Math.abs(actualDelta - explainedBuggy) > 0.25;
+      };
+
+      for (let i = 1; i < snapshots.length; i++) {
+        const prevSt = snapshots[i - 1].state;
+        const nextSt = snapshots[i].state;
+        if (!prevSt || !nextSt || !Array.isArray(prevSt.accounts) || !Array.isArray(nextSt.accounts)) continue;
+        const stTs = Number(nextSt.updatedAt) || 0;
+        if (minResetAt > 0 && stTs > 0 && stTs <= minResetAt) continue;
+
+        const rate = Number(nextSt.exchangeRate || prevSt.exchangeRate) || 41.5;
+        const prevTxMap = new Map((prevSt.transactions || []).map(t => [String(t.id), t]));
+        const nextTxMap = new Map((nextSt.transactions || []).map(t => [String(t.id), t]));
+
+        for (const nextTx of (nextSt.transactions || [])) {
+          if (!nextTx || !nextTx.id) continue;
+          const prevTx = prevTxMap.get(String(nextTx.id));
+          if (!prevTx) continue;
+          if (prevTx.type === 'transfer' || nextTx.type === 'transfer') continue;
+          if (prevTx.type === 'yield' || nextTx.type === 'yield') continue;
+          if (/^card_|^debt_ledger|^loan_ledger/i.test(String(prevTx.accountId || ''))) continue;
+
+          const updatedChanged = (Number(nextTx.updatedAt) || 0) > (Number(prevTx.updatedAt) || 0);
+          const finChanged = (
+            String(prevTx.accountId || '') !== String(nextTx.accountId || '') ||
+            Math.abs((Number(prevTx.amount) || 0) - (Number(nextTx.amount) || 0)) >= 0.01 ||
+            String(prevTx.currency || 'UYU') !== String(nextTx.currency || 'UYU') ||
+            String(prevTx.type || 'expense') !== String(nextTx.type || 'expense')
+          );
+          if (!updatedChanged || !finChanged) continue;
+
+          const prevOldAcc = resolveMatchingAccountForTx(prevTx, prevSt.accounts);
+          if (!prevOldAcc) continue;
+          const nextOldAcc = nextSt.accounts.find(a => String(a.id) === String(prevOldAcc.id));
+          if (!nextOldAcc) continue;
+
+          const effOld = computeSignedTxEffectOnAccount(prevTx, prevOldAcc, rate, prevSt.accounts);
+          if (Math.abs(effOld) < 0.01) continue;
+          const effNewOnOldAcc = computeSignedTxEffectOnAccount(nextTx, nextOldAcc, rate, nextSt.accounts);
+
+          // Sum other transactions added or transfer-removed on prevOldAcc in the same commit
+          let otherDelta = 0;
+          for (const ot of (nextSt.transactions || [])) {
+            if (!ot || !ot.id || String(ot.id) === String(nextTx.id)) continue;
+            if (!prevTxMap.has(String(ot.id))) {
+              otherDelta += computeSignedTxEffectOnAccount(ot, nextOldAcc, rate, nextSt.accounts);
+            }
+          }
+          for (const rt of (prevSt.transactions || [])) {
+            if (!rt || !rt.id || nextTxMap.has(String(rt.id))) continue;
+            if (rt.type === 'transfer') {
+              otherDelta -= computeSignedTxEffectOnAccount(rt, prevOldAcc, rate, prevSt.accounts);
+            }
+          }
+
+          const actualDelta = Number(((Number(nextOldAcc.balance) || 0) - (Number(prevOldAcc.balance) || 0)).toFixed(2));
+          const buggyDelta = Number((effNewOnOldAcc + otherDelta).toFixed(2));
+          const correctDelta = Number((effNewOnOldAcc - effOld + otherDelta).toFixed(2));
+
+          if (Math.abs(actualDelta - buggyDelta) <= 0.15 && Math.abs(actualDelta - correctDelta) > 0.15) {
+            const repairKey = `${nextTx.id}_${nextTx.updatedAt || snapshots[i].sha || i}`;
+            let hadLaterManualOverride = false;
+            for (let j = i + 1; j < snapshots.length; j++) {
+              if (commitHadManualBalanceChange(snapshots[j - 1].state, snapshots[j].state, prevOldAcc.id)) {
+                hadLaterManualOverride = true;
+                break;
+              }
+            }
+            const nextNewAcc = resolveMatchingAccountForTx(nextTx, nextSt.accounts);
+            findings.push({
+              repairKey,
+              alreadyRepaired: repairedSet.has(repairKey),
+              txId: nextTx.id,
+              title: nextTx.title || prevTx.title || 'Movimiento',
+              date: nextTx.date || prevTx.date || '',
+              txTimestamp: Number(prevTx.timestamp || nextTx.timestamp) || Date.now(),
+              editedAt: Number(nextTx.updatedAt) || stTs || Date.now(),
+              oldAccountId: prevOldAcc.id,
+              oldAccountName: prevOldAcc.name,
+              oldAccountCurrency: prevOldAcc.currency || 'UYU',
+              newAccountId: nextNewAcc ? nextNewAcc.id : nextTx.accountId,
+              newAccountName: nextNewAcc ? nextNewAcc.name : (nextTx.accountName || ''),
+              prevSummary: `${prevTx.type === 'income' ? '+' : '-'}${formatMoney(prevTx.amount, prevTx.currency || 'UYU')} en ${prevOldAcc.name}`,
+              nextSummary: `${nextTx.type === 'income' ? '+' : '-'}${formatMoney(nextTx.amount, nextTx.currency || 'UYU')} en ${nextNewAcc ? nextNewAcc.name : (nextTx.accountName || '')}`,
+              missingDelta: Number((-effOld).toFixed(2)),
+              hadLaterManualOverride,
+              selected: !repairedSet.has(repairKey) && !hadLaterManualOverride
+            });
+          }
+        }
+      }
+      return findings;
+    }
+
+    async function scanMissedEditsFromGitHubHistory() {
+      const repo = cleanRepoSlug();
+      if (!repo) return [];
+      const branch = (state.githubBranch || 'main').trim() || 'main';
+      const path = getSyncStateFilePath();
+      const headers = getGitHubHeaders();
+      const res = await fetch(`https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(path)}&sha=${encodeURIComponent(branch)}&per_page=35&t=${Date.now()}`, { headers, cache: 'no-store' });
+      if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+      const commits = await res.json();
+      if (!Array.isArray(commits) || commits.length < 2) return [];
+
+      const ordered = commits.slice(0, 30).reverse();
+      const snapshots = [];
+      for (let start = 0; start < ordered.length; start += 6) {
+        const batch = ordered.slice(start, start + 6);
+        const results = await Promise.all(batch.map(async c => {
+          try {
+            const cr = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(c.sha)}`, { headers, cache: 'force-cache' });
+            if (!cr.ok) return null;
+            const meta = await cr.json();
+            if (!meta || !meta.content) return null;
+            const parsed = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\s/g, '')))));
+            return { sha: c.sha, state: parsed };
+          } catch (e) { return null; }
+        }));
+        results.forEach(r => { if (r && r.state) snapshots.push(r); });
+      }
+      return detectMissedEditReversalsInSnapshots(snapshots, Number(state.resetAt) || 0, state.repairedEditKeys || []);
+    }
+
+    function applyMissedEditRepairItems(itemsToApply, silent = false) {
+      const list = Array.isArray(itemsToApply) ? itemsToApply : [];
+      if (!list.length) return [];
+      if (!Array.isArray(state.repairedEditKeys)) state.repairedEditKeys = [];
+      const applied = [];
+      const yieldTouched = new Map();
+
+      list.forEach(item => {
+        if (!item || !item.repairKey || state.repairedEditKeys.includes(item.repairKey)) return;
+        const acc = (state.accounts || []).find(a => String(a.id) === String(item.oldAccountId))
+          || (state.accounts || []).find(a => normalizeStr(a.name) === normalizeStr(item.oldAccountName));
+        if (!acc) return;
+        const delta = Number(item.missingDelta) || 0;
+        if (Math.abs(delta) < 0.01) return;
+        acc.balance = Number(((Number(acc.balance) || 0) + delta).toFixed(2));
+        acc.updatedAt = Date.now();
+        state.repairedEditKeys.push(item.repairKey);
+        if (acc.yieldEnabled) {
+          const prevMin = yieldTouched.get(acc.id);
+          const tTs = Number(item.txTimestamp) || Date.now();
+          yieldTouched.set(acc.id, prevMin ? Math.min(prevMin, tTs) : tTs);
+        }
+        applied.push({ ...item, appliedAccountName: acc.name, appliedCurrency: acc.currency || item.oldAccountCurrency });
+      });
+
+      if (applied.length > 0) {
+        if (state.repairedEditKeys.length > 300) state.repairedEditKeys = state.repairedEditKeys.slice(-300);
+        yieldTouched.forEach((minTs, accId) => {
+          const acc = (state.accounts || []).find(a => a.id === accId);
+          if (acc && acc.yieldEnabled) recalculateYieldsForAccountFrom(acc, minTs, Date.now());
+        });
+        saveState(true, true);
+        if (!silent) {
+          spawnFloatingBurst(`🛠️ ${applied.length} ${applied.length === 1 ? 'edición previa corregida' : 'ediciones previas corregidas'}`, true);
+        }
+      }
+      return applied;
+    }
+
+    async function repairMissedTransactionEditsFromGitHub(autoApply = false) {
+      if (ui.editRepairLoading) return;
+      ui.editRepairLoading = true;
+      ui.editRepairError = '';
+      if (!autoApply) render();
+      try {
+        const findings = await scanMissedEditsFromGitHubHistory();
+        ui.editRepairItems = findings;
+        const pendingAuto = findings.filter(f => !f.alreadyRepaired && !f.hadLaterManualOverride);
+        const pendingManual = findings.filter(f => !f.alreadyRepaired && f.hadLaterManualOverride);
+        if (autoApply && pendingAuto.length > 0) {
+          const applied = applyMissedEditRepairItems(pendingAuto, false);
+          if (applied.length > 0) {
+            applied.forEach(a => {
+              const ref = ui.editRepairItems.find(x => x.repairKey === a.repairKey);
+              if (ref) { ref.alreadyRepaired = true; ref.selected = false; }
+            });
+            ui.editRepairSummary = {
+              applied,
+              pendingManualCount: pendingManual.length
+            };
+          }
+        } else if (autoApply && pendingManual.length > 0) {
+          ui.editRepairSummary = {
+            applied: [],
+            pendingManualCount: pendingManual.length
+          };
+        }
+        ui.editRepairLoading = false;
+        render();
+      } catch (err) {
+        ui.editRepairLoading = false;
+        ui.editRepairError = `No se pudo leer el historial de GitHub: ${err && err.message ? err.message : 'error de conexión'}`;
+        if (!autoApply) render();
+      }
+    }
+
+    function openEditRepairModal() {
+      ui.showEditRepairModal = true;
+      render();
+      repairMissedTransactionEditsFromGitHub(false);
+    }
+
+    function toggleEditRepairItem(repairKey, checked) {
+      const it = (ui.editRepairItems || []).find(x => x.repairKey === repairKey);
+      if (it && !it.alreadyRepaired) {
+        it.selected = Boolean(checked);
+        render();
+      }
+    }
+
+    function applySelectedEditRepairs() {
+      const chosen = (ui.editRepairItems || []).filter(x => x.selected && !x.alreadyRepaired);
+      if (!chosen.length) {
+        ui.showEditRepairModal = false;
+        render();
+        return;
+      }
+      const applied = applyMissedEditRepairItems(chosen, false);
+      if (applied.length > 0) {
+        applied.forEach(a => {
+          const ref = ui.editRepairItems.find(x => x.repairKey === a.repairKey);
+          if (ref) { ref.alreadyRepaired = true; ref.selected = false; }
+        });
+        ui.editRepairSummary = {
+          applied,
+          pendingManualCount: (ui.editRepairItems || []).filter(x => !x.alreadyRepaired).length
+        };
+      }
+      ui.showEditRepairModal = false;
+      render();
     }
 
     function deleteTransaction(txId) {
@@ -7476,13 +7807,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
           await pullStateFromGitHubCloud(false);
           await pullFromCloudBridge(false);
           autoCreditLegacyReceivedLoans(false);
+          await repairMissedTransactionEditsFromGitHub(true);
           processAllYieldAccounts(Date.now(), false);
           processAutoRecurringExpenses(false);
         }, 450);
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.94: Optimización integral para celular (Android/móvil): se eliminó el bloqueo de desplazamiento en tarjetas del Panel, se implementó shell persistente (sin reconstruir la barra inferior ni el contenedor principal al cambiar de pestaña) y se corrigieron las animaciones GPU que causaban pantallas en blanco y recortes visuales al cargar pestañas. Además, mejoras de diseño móvil en cuentas, tarjetas, KPIs y navegación inferior.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.95: Corrección crítica al editar y eliminar movimientos: se solucionó el error en applyTxEffectToAccounts() que impedía revertir el saldo de la cuenta original al modificar cuenta, monto o tipo de un movimiento (o al borrarlo). Además, incorpora un escáner automático del historial de sincronización en GitHub que detecta y aplica automáticamente las reversiones de saldo faltantes de tus ediciones previas sin duplicar ni distorsionar estadísticas.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -7546,6 +7878,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
         </div>
         ${renderSmartAlertsStrip()}
+        ${ui.editRepairSummary && (ui.editRepairSummary.applied.length || ui.editRepairSummary.pendingManualCount > 0) ? `<div class="glass-97 rounded-2xl p-4 border border-emerald-400/45 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-extrabold text-emerald-200">🛠️ ${ui.editRepairSummary.applied.length ? `Corrección automática de ediciones previas (${ui.editRepairSummary.applied.length})` : `Ediciones previas pendientes de revisión (${ui.editRepairSummary.pendingManualCount})`}</div>
+            <button type="button" onclick="ui.editRepairSummary=null;render();" class="text-slate-400 text-xs">✕</button>
+          </div>
+          ${ui.editRepairSummary.applied.length ? `<div class="space-y-1 text-[11px] text-slate-200">${ui.editRepairSummary.applied.map(a => `<div class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/50 border border-white/10"><span class="truncate"><strong>${escapeAttr(a.title)}</strong> (${escapeAttr(a.prevSummary)} → ${escapeAttr(a.newAccountName)})</span><span class="mono font-extrabold ${a.missingDelta >= 0 ? 'text-emerald-300' : 'text-amber-300'} shrink-0">${escapeAttr(a.appliedAccountName)}: ${a.missingDelta >= 0 ? '+' : '-'}${formatMoney(Math.abs(a.missingDelta), a.appliedCurrency)}</span></div>`).join('')}</div>` : ''}
+          ${ui.editRepairSummary.pendingManualCount > 0 ? `<div class="flex items-center justify-between gap-2 pt-1 text-[11px] text-amber-200"><span>Hay ${ui.editRepairSummary.pendingManualCount} edición(es) con ajuste de saldo posterior para revisar manualmente.</span><button type="button" onclick="openEditRepairModal()" class="spring-btn px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-100 font-bold text-[10px] shrink-0">Revisar</button></div>` : ''}
+        </div>` : ''}
         ${ui.aiMonthlyError ? `<div class="glass-97 px-4 py-3 rounded-2xl border border-rose-400/40 text-xs text-rose-200 flex items-center justify-between gap-2"><span class="break-words flex-1">${escapeAttr(ui.aiMonthlyError)}</span><button onclick="ui.aiMonthlyError='';render();" class="text-slate-400">✕</button></div>` : ''}
         ${ui.aiMonthlyAnalysis && ui.aiMonthlyAnalysis.monthKey === activeMk ? `<div class="glass-97 rounded-3xl p-5 border border-violet-400/45 space-y-3">
           <div class="flex items-start justify-between gap-2">
@@ -7789,6 +8129,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <div class="flex flex-wrap gap-2">
               <button onclick="openNewTxModal(false)" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
               <button type="button" onclick="openBulkImportModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/45 text-violet-200 font-bold text-xs">📄 Importar Resumen</button>
+              <button type="button" onclick="openEditRepairModal()" title="Revisar historial de ediciones previas en GitHub y corregir reversiones de saldo faltantes" class="spring-btn px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-bold text-xs">🛠️ Ediciones</button>
               <button type="button" onclick="exportMonthlyPdfReport('${activeMk}')" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-white font-bold text-xs">🖨️ PDF</button>
               <button onclick="exportTransactionsCSV()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-white font-bold text-xs">📥 .CSV</button>
               <button onclick="clearAllTransactions()" class="spring-btn px-3 py-2 rounded-xl bg-rose-500/20 text-rose-200 font-bold text-xs">🗑️ Vaciar</button>
@@ -8405,7 +8746,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 <option value="expense" ${etx.type!=='income'?'selected':''}>Gasto (-)</option>
                 <option value="income" ${etx.type==='income'?'selected':''}>Ingreso (+)</option>
               </select>
-              <select id="etx-account" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}" ${etx.accountId===a.id?'selected':''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join('')}</select>
+              <select id="etx-account" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${(() => { const mAcc = resolveMatchingAccountForTx(etx); const selId = mAcc ? mAcc.id : etx.accountId; return state.accounts.map(a => `<option value="${a.id}" ${selId===a.id?'selected':''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join(''); })()}</select>
             </div>
             <div>
               <label class="text-[10px] text-slate-400 block mb-1">Fecha del movimiento</label>
@@ -9055,6 +9396,47 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <div class="flex justify-end gap-2 pt-2 border-t border-white/10 shrink-0">
               <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button>
               ${items.length ? `<button type="button" onclick="confirmBulkImportSelected()" ${selCount === 0 ? 'disabled' : ''} class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Importar ${selCount} seleccionados</button>` : ''}
+            </div>
+          </div></div>`;
+        })()}
+        ${(() => {
+          if (!ui.showEditRepairModal) return '';
+          const items = Array.isArray(ui.editRepairItems) ? ui.editRepairItems : [];
+          const pendingSelCount = items.filter(x => x.selected && !x.alreadyRepaired).length;
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-lg rounded-3xl p-6 border-2 border-emerald-400/50 space-y-3.5 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-white">🛠️ Historial de Ediciones Previas</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Analiza las ediciones guardadas en GitHub para aplicar las reversiones de saldo faltantes sin crear gastos falsos.</p>
+              </div>
+              <button type="button" onclick="closeTopModal(true)" class="text-slate-400">✕</button>
+            </div>
+            ${ui.editRepairLoading ? `<div class="p-6 text-center text-xs text-cyan-200 font-semibold">🔍 Analizando historial de sincronización en GitHub...</div>` : ''}
+            ${ui.editRepairError ? `<div class="p-3 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-xs text-rose-200">${escapeAttr(ui.editRepairError)}</div>` : ''}
+            ${!ui.editRepairLoading && !ui.editRepairError ? (
+              items.length ? `<div class="space-y-2 max-h-72 overflow-y-auto krono-box-scroll pr-1">${items.map(it => `<label class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-950/55 border ${it.alreadyRepaired ? 'border-emerald-400/25 opacity-75' : (it.selected ? 'border-cyan-400/45' : 'border-white/10')} ${it.alreadyRepaired ? '' : 'cursor-pointer'}">
+                <input type="checkbox" ${it.alreadyRepaired ? 'checked disabled' : (it.selected ? 'checked' : '')} onchange="toggleEditRepairItem('${escapeAttr(it.repairKey).replace(/'/g, "\\'")}', this.checked)" class="mt-0.5 accent-emerald-400 shrink-0" />
+                <div class="min-w-0 flex-1 text-xs space-y-0.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-white truncate">${escapeAttr(it.title)}</span>
+                    <span class="mono font-extrabold shrink-0 ${it.missingDelta >= 0 ? 'text-emerald-300' : 'text-amber-300'}">${it.missingDelta >= 0 ? '+' : '-'}${formatMoney(Math.abs(it.missingDelta), it.oldAccountCurrency)}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-300">${escapeAttr(it.prevSummary)} → ${escapeAttr(it.nextSummary)}</div>
+                  <div class="text-[10px] text-slate-400 flex flex-wrap items-center gap-1.5">
+                    <span>Impacto en <strong class="text-cyan-200">${escapeAttr(it.oldAccountName)}</strong></span>
+                    ${it.alreadyRepaired ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">✓ Ya corregido</span>' : ''}
+                    ${(!it.alreadyRepaired && it.hadLaterManualOverride) ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold">⚠️ Hubo ajuste manual posterior</span>' : ''}
+                  </div>
+                </div>
+              </label>`).join('')}</div>`
+              : `<div class="p-5 rounded-2xl bg-slate-950/45 border border-white/10 text-center text-xs text-emerald-200 font-semibold">✅ No se detectaron ediciones con reversiones pendientes en el historial de GitHub.</div>`
+            ) : ''}
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/10">
+              <button type="button" onclick="repairMissedTransactionEditsFromGitHub(false)" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">🔄 Re-escanear</button>
+              <div class="flex gap-2">
+                <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button>
+                ${pendingSelCount > 0 ? `<button type="button" onclick="applySelectedEditRepairs()" class="spring-btn px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Aplicar (${pendingSelCount})</button>` : ''}
+              </div>
             </div>
           </div></div>`;
         })()}
