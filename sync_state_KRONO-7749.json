@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790204912,
+  "updatedAt": 1796790214882,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -149,23 +149,6 @@
   ],
   "debts": [
     {
-      "id": "debt_rec_rec_1796748618068_658_2026-12",
-      "title": "🟥 Youtube Premium (Dic)",
-      "counterparty": "Itaú Visa",
-      "paymentMethod": "credit_card",
-      "cardName": "Itaú Visa",
-      "installmentsCount": 1,
-      "paidInstallments": 0,
-      "amount": 20.72,
-      "currency": "USD",
-      "kind": "debt",
-      "dueDate": "Cierre 03/01 • Vto. 11/01",
-      "status": "pending",
-      "notes": "Cargo automático mensual",
-      "createdAt": 1796472000000,
-      "updatedAt": 1796785654663
-    },
-    {
       "id": "debt_init_1796748760851_0_104",
       "title": "Tienda Mía",
       "counterparty": "Itaú Visa",
@@ -223,7 +206,8 @@
     "debt_1795461189346_365": 1796155879414,
     "debt_demo_1": 1796155879414,
     "debt_demo_2": 1796155879414,
-    "tx_cc_rec_rec_1796748618068_658_2026-12": 1796790204912
+    "tx_cc_rec_rec_1796748618068_658_2026-12": 1796790204912,
+    "debt_rec_rec_1796748618068_658_2026-12": 1796790214882
   },
   "resetAt": 1796155879414
 }
