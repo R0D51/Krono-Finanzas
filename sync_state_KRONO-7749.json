@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796792119951,
+  "updatedAt": 1796792173684,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -149,6 +149,22 @@
   ],
   "debts": [
     {
+      "id": "debt_1796792173684_879",
+      "title": "Mateo",
+      "counterparty": "Casa Gurices",
+      "paymentMethod": "personal",
+      "cardName": "",
+      "installmentsCount": 1,
+      "paidInstallments": 0,
+      "amount": 1500,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "20",
+      "status": "pending",
+      "notes": "",
+      "createdAt": 1796792173000
+    },
+    {
       "id": "debt_1796792119950_887",
       "title": "Lucas",
       "counterparty": "Casa Gurices",
@@ -182,6 +198,18 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_loan_1796792173684_936",
+      "title": "🤝 Préstamo: Mateo (Casa Gurices)",
+      "amount": 1500,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Comida y Súper",
+      "accountId": "loan_ledger",
+      "accountName": "Préstamo (Casa Gurices)",
+      "date": "09/12 01:56",
+      "timestamp": 1796792173000
+    },
     {
       "id": "tx_loan_1796792119950_490",
       "title": "🤝 Préstamo: Lucas (Casa Gurices)",
