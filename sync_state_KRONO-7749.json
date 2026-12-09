@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796844784787,
+  "updatedAt": 1796844787462,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -107,7 +107,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 15785,
+      "balance": 16335,
       "icon": "👛",
       "updatedAt": 1796844684982
     },
@@ -115,7 +115,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": -3226,
+      "balance": -3776,
       "icon": "🏦"
     },
     {
@@ -396,10 +396,11 @@
       "currency": "UYU",
       "type": "expense",
       "category": "Comida y Súper",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
       "date": "09/12 01:49",
-      "timestamp": 1796791751000
+      "timestamp": 1796791751000,
+      "updatedAt": 1796844787461
     },
     {
       "id": "tx_1796791744651_471",
