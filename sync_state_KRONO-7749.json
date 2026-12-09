@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796843783315,
+  "updatedAt": 1796844684982,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -107,8 +107,9 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 12559,
-      "icon": "👛"
+      "balance": 6343,
+      "icon": "👛",
+      "updatedAt": 1796844684982
     },
     {
       "id": "acc_1796791468742",
@@ -551,5 +552,11 @@
     "debt_demo_1": 1796155879414,
     "debt_demo_2": 1796155879414
   },
+  "repairedEditKeys": [
+    "tx_loan_1796792225686_708_1796843759385",
+    "tx_loan_1796792173684_936_1796843768080",
+    "tx_loan_1796792119950_490_1796843773971",
+    "tx_loan_1796791960714_803_1796843783315"
+  ],
   "resetAt": 1796791441729
 }
