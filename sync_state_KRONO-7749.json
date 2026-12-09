@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796792872338,
+  "updatedAt": 1796792961343,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -144,10 +144,27 @@
       "creditLimit": 20000,
       "tempLimitIncreases": [],
       "closingDay": "3",
-      "dueDay": "14"
+      "dueDay": "14",
+      "updatedAt": 1796792961342
     }
   ],
   "debts": [
+    {
+      "id": "debt_init_1796792961343_0_588",
+      "title": "Tienda Mía",
+      "counterparty": "Itaú Visa",
+      "paymentMethod": "credit_card",
+      "cardName": "Itaú Visa",
+      "installmentsCount": 3,
+      "paidInstallments": 2,
+      "amount": 8953.74,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "Cierre 03/01 • Vto. 14/01",
+      "status": "pending",
+      "notes": "Gasto / cuotas previas cargadas en la tarjeta",
+      "createdAt": 1793757599999
+    },
     {
       "id": "debt_1796792225686_242",
       "title": "Nano",
