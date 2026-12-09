@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790855268,
+  "updatedAt": 1796790900787,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -214,7 +214,7 @@
   ],
   "debts": [
     {
-      "id": "debt_1796790806000_645",
+      "id": "debt_sync_tx_ai_1796790806000_20_866",
       "title": "Mac",
       "counterparty": "la Pauli",
       "paymentMethod": "credit_card",
@@ -400,7 +400,8 @@
     "debt_demo_1": 1796155879414,
     "debt_demo_2": 1796155879414,
     "tx_cc_rec_rec_1796748618068_658_2026-12": 1796790204912,
-    "debt_rec_rec_1796748618068_658_2026-12": 1796790214882
+    "debt_rec_rec_1796748618068_658_2026-12": 1796790214882,
+    "debt_1796790806000_645": 1796790900787
   },
   "resetAt": 1796155879414
 }
