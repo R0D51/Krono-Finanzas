@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.91
+    // KRONO OTA BOOTLOADER v6.5.92
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1006,7 +1006,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.91';
+    const APP_BASE_VERSION = '6.5.92';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1019,8 +1019,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.91',
-      lastReleaseNotes: 'v6.5.91: Acreditación retroactiva automática de préstamos anteriores en Efectivo: al abrir la app, todos los préstamos recibidos cargados antes de la v6.5.90 se acreditan automáticamente en tu cuenta Efectivo (sin duplicar movimientos ni volver a sumarlos entre PC y celular). Además, en Pendientes tenés indicador "En Efectivo", botón rápido individual y asistente para cargar cualquier otra deuda en efectivo.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.92',
+      lastReleaseNotes: 'v6.5.92: Gastos Fijos integrados dentro de Movimientos: se retiró el bloque independiente del inicio para dejar el panel más limpio y ahora podés crear cualquier gasto fijo mensual o suscripción directamente como opción dentro de "+ Nuevo Movimiento" (compatible con cuenta o tarjeta de crédito y carga automática), administrando los gastos fijos activos desde la pestaña ⚡ Movimientos.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1062,6 +1062,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       txFilterCurrency: 'all', isListening: false, voiceTranscript: '', voiceHintMsg: '',
       selectedMonth: (function(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })(),
       showNewRecurringModal: false, editingRecurringId: null,
+      newTxPresetRecurring: false, showMovementsRecurring: true,
       showPayCardClosingModal: false, payCardClosingName: null,
       showNewGoalModal: false, editingGoalId: null,
       showGoalContribModal: false, contribGoalId: null, contribGoalMode: 'deposit',
@@ -1188,7 +1189,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.showNewCardModal) { closeNewCardModal(); return true; }
       if (ui.showTransferModal) { ui.showTransferModal = false; render(); return true; }
       if (ui.showNewAccountModal) { ui.showNewAccountModal = false; render(); return true; }
-      if (ui.showNewTxModal) { ui.showNewTxModal = false; render(); return true; }
+      if (ui.showNewTxModal) { ui.showNewTxModal = false; ui.newTxPresetRecurring = false; render(); return true; }
       if (ui.editingTxId) { ui.editingTxId = null; render(); return true; }
       if (ui.showOtaModal) { ui.showOtaModal = false; render(); return true; }
       return false;
@@ -2137,6 +2138,54 @@ input[type=number]::-webkit-outer-spin-button:hover {
         lblEl.textContent = isIncome ? 'Cuenta donde ingresa el préstamo' : 'Cuenta de donde sale el dinero prestado';
       }
     }
+    function openNewTxModal(asRecurring = false) {
+      ui.newTxPresetRecurring = Boolean(asRecurring);
+      ui.showNewTxModal = true;
+      render();
+      setTimeout(() => updateNewTxModeUI(), 20);
+    }
+    function updateNewTxModeUI() {
+      const modeEl = document.getElementById('tx-pay-mode');
+      const typeEl = document.getElementById('tx-type');
+      const recChk = document.getElementById('tx-is-recurring');
+      const recWrap = document.getElementById('tx-recurring-wrap');
+      const recBox = document.getElementById('tx-box-recurring');
+      const cashBox = document.getElementById('tx-box-cash');
+      const cardBox = document.getElementById('tx-box-card');
+      const loanBox = document.getElementById('tx-box-loan');
+      const finBox = document.getElementById('tx-box-financed');
+      const amtModeEl = document.getElementById('tx-amount-mode');
+      const submitBtn = document.getElementById('tx-submit-btn');
+
+      const m = modeEl ? modeEl.value : 'cash';
+      const isExpense = !typeEl || typeEl.value !== 'income';
+      const canRecur = (m === 'cash' || m === 'credit_card') && isExpense;
+
+      if (recChk && !canRecur) recChk.checked = false;
+      const isRec = Boolean(recChk && recChk.checked && canRecur);
+
+      if (recWrap) recWrap.classList.toggle('hidden', !canRecur);
+      if (recBox) recBox.classList.toggle('hidden', !isRec);
+      if (cashBox) cashBox.classList.toggle('hidden', m !== 'cash');
+      if (cardBox) cardBox.classList.toggle('hidden', m !== 'credit_card');
+      if (loanBox) loanBox.classList.toggle('hidden', m !== 'loan');
+      if (finBox) finBox.classList.toggle('hidden', m === 'cash' || isRec);
+      if (amtModeEl) {
+        if (isRec) amtModeEl.value = 'total';
+        amtModeEl.disabled = isRec;
+        amtModeEl.classList.toggle('opacity-50', isRec);
+      }
+      if (submitBtn) {
+        submitBtn.textContent = isRec ? 'Guardar Gasto Fijo' : 'Guardar';
+      }
+      if (m === 'credit_card' && !isRec) {
+        const cName = (document.getElementById('tx-card-name')?.value || document.getElementById('tx-card-pick')?.value || '');
+        autoFillNewTxCardDates(cName);
+      } else {
+        autoFillNewTxCardDates('');
+      }
+      if (m === 'loan') updateNewTxLoanUI();
+    }
     function updateNewDebtLoanUI() {
       const methodEl = document.getElementById('db-method');
       const kindEl = document.getElementById('db-kind');
@@ -2366,10 +2415,75 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const txDateObj = rawDateStr ? parseDateInputToDate(rawDateStr, new Date()) : new Date();
       const txTs = txDateObj.getTime();
 
+      const isRecurring = Boolean(document.getElementById('tx-is-recurring')?.checked) && type === 'expense' && (payMode === 'cash' || payMode === 'credit_card');
+      if (isRecurring) {
+        if (!Array.isArray(state.recurringExpenses)) state.recurringExpenses = [];
+        const dayInputVal = parseInt(document.getElementById('tx-rec-day') ? document.getElementById('tx-rec-day').value : String(txDateObj.getDate()), 10);
+        const dayOfMonth = Math.max(1, Math.min(31, isNaN(dayInputVal) ? txDateObj.getDate() : dayInputVal));
+        const icon = (document.getElementById('tx-rec-icon') ? document.getElementById('tx-rec-icon').value : '').trim() || '🔁';
+        const autoPostEl = document.getElementById('tx-rec-auto');
+        const autoPost = autoPostEl ? Boolean(autoPostEl.checked) : true;
+        const startMk = getDateMonthKey(txDateObj) || getCurrentMonthKey();
+
+        let recPayMode = 'account';
+        let recAccountId = document.getElementById('tx-account') ? document.getElementById('tx-account').value : (state.accounts[0] ? state.accounts[0].id : 'acc_uyu');
+        let recCardName = '';
+
+        if (payMode === 'credit_card') {
+          recPayMode = 'credit_card';
+          const pickedCard = document.getElementById('tx-card-pick') ? (document.getElementById('tx-card-pick').value || '').trim() : '';
+          const typedCard = document.getElementById('tx-card-name') ? (document.getElementById('tx-card-name').value || '').trim() : '';
+          recCardName = typedCard || pickedCard || (state.creditCards && state.creditCards[0] ? state.creditCards[0].name : 'Tarjeta de Crédito');
+          if (typedCard && Array.isArray(state.creditCards)) {
+            const exists = state.creditCards.some(c => String(c.name || '').trim().toLowerCase() === typedCard.toLowerCase());
+            if (!exists) {
+              state.creditCards.unshift({
+                id: 'card_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name: typedCard,
+                bank: '',
+                brand: 'Visa',
+                currency,
+                closingDay: '',
+                dueDay: ''
+              });
+            }
+          }
+        }
+
+        state.recurringExpenses.push({
+          id: 'rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          title,
+          amount: rawAmount,
+          currency,
+          dayOfMonth,
+          category,
+          payMode: recPayMode,
+          accountId: recAccountId,
+          cardName: recPayMode === 'credit_card' ? recCardName : '',
+          icon,
+          autoPost,
+          autoStartMonth: startMk,
+          paidMonths: [],
+          skippedMonths: [],
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        });
+
+        ui.showNewTxModal = false;
+        ui.newTxPresetRecurring = false;
+        const autoCount = processAutoRecurringExpenses(false);
+        if (autoCount === 0) {
+          spawnFloatingBurst(`🔁 ${title} guardado como gasto fijo${autoPost ? ' (auto día ' + dayOfMonth + ')' : ''}`, true);
+          saveState(true, true);
+        }
+        return;
+      }
+
       if (payMode === 'cash') {
         const accId = document.getElementById('tx-account') ? document.getElementById('tx-account').value : (state.accounts[0] ? state.accounts[0].id : null);
         addTransaction({ title, amount: rawAmount, currency, type, category, accountId: accId, customTimestamp: txTs });
         ui.showNewTxModal = false;
+        ui.newTxPresetRecurring = false;
         render();
         return;
       }
@@ -3685,11 +3799,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return postedNames.length;
     }
 
-    function openNewRecurringModal() {
-      ui.editingRecurringId = null;
-      ui.showNewRecurringModal = true;
-      render();
-    }
     function openEditRecurringModal(id) {
       ui.editingRecurringId = id;
       ui.showNewRecurringModal = true;
@@ -6744,7 +6853,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.91: Acreditación retroactiva automática de préstamos anteriores en Efectivo: al abrir la app, todos los préstamos recibidos cargados antes de la v6.5.90 se acreditan automáticamente en tu cuenta Efectivo (sin duplicar movimientos ni volver a sumarlos entre PC y celular). Además, en Pendientes tenés indicador "En Efectivo", botón rápido individual y asistente para cargar cualquier otra deuda en efectivo.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.92: Gastos Fijos integrados dentro de Movimientos: se retiró el bloque independiente del inicio para dejar el panel más limpio y ahora podés crear cualquier gasto fijo mensual o suscripción directamente como opción dentro de "+ Nuevo Movimiento" (compatible con cuenta o tarjeta de crédito y carga automática), administrando los gastos fijos activos desde la pestaña ⚡ Movimientos.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -6791,13 +6900,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const dispFree = formatMoney(dispCur === 'USD' ? realBal.freeUSD : realBal.freeUYU, dispCur);
       const dispCommitted = formatMoney(dispCur === 'USD' ? realBal.committedUSD : realBal.committedUYU, dispCur);
       const monthTxs = getTransactionsForMonth(activeMk);
-      const recList = Array.isArray(state.recurringExpenses) ? state.recurringExpenses.slice().sort((a, b) => {
-        const aPaid = Array.isArray(a.paidMonths) && a.paidMonths.includes(activeMk) ? 1 : 0;
-        const bPaid = Array.isArray(b.paidMonths) && b.paidMonths.includes(activeMk) ? 1 : 0;
-        if (aPaid !== bPaid) return aPaid - bPaid;
-        return (Number(a.dayOfMonth) || 1) - (Number(b.dayOfMonth) || 1);
-      }) : [];
-      const unpaidRecCount = recList.filter(r => !(Array.isArray(r.paidMonths) && r.paidMonths.includes(activeMk))).length;
       const goalsList = Array.isArray(state.savingsGoals) ? state.savingsGoals : [];
 
       return `<div class="space-y-4 sm:space-y-5 ${anim}">
@@ -6889,12 +6991,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
         </div>
         ${ui.geminiResponse ? `<div class="p-3 rounded-2xl bg-slate-950/60 border border-cyan-400/30 text-xs flex items-center justify-between gap-2"><div class="min-w-0 flex-1 break-words"><span class="text-cyan-300 font-bold">Gemini:</span> <span class="text-slate-200">${escapeAttr(ui.geminiResponse.reply)}</span></div><button onclick="ui.geminiResponse=null;render();" class="text-slate-400">✕</button></div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button onclick="ui.showNewTxModal=true;render();" class="spring-btn glass-97 krono-quick-btn krono-quick-add p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 min-w-0">
+          <button onclick="openNewTxModal(false)" class="spring-btn glass-97 krono-quick-btn krono-quick-add p-3.5 rounded-2xl text-left flex items-center justify-between gap-3 min-w-0">
             <div class="flex items-center gap-3 min-w-0">
               <span class="krono-quick-badge w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-400/35 flex items-center justify-center text-lg shrink-0">➕</span>
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-white truncate">Movimiento</div>
-                <div class="text-[10px] text-slate-400 truncate mt-0.5">Contado, tarjeta, préstamo o ticket 📷</div>
+                <div class="text-[10px] text-slate-400 truncate mt-0.5">Contado, tarjeta, gasto fijo, préstamo o 📷</div>
               </div>
             </div>
             <span class="krono-quick-chevron text-slate-400 text-sm font-bold shrink-0">›</span>
@@ -6981,36 +7083,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
         </div>
         ${renderDashboardVisualCharts(activeMk)}
         <div class="glass-97 rounded-3xl p-5 flex flex-col">
-          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 shrink-0">
-            <div class="flex items-center gap-2">
-              <h3 class="text-sm font-extrabold text-white">🔁 Gastos Fijos y Suscripciones</h3>
-              ${recList.length ? `<span class="text-[10px] mono px-2 py-0.5 rounded-full ${unpaidRecCount > 0 ? 'bg-amber-500/15 border border-amber-400/35 text-amber-200' : 'bg-emerald-500/15 border border-emerald-400/35 text-emerald-200'}">${unpaidRecCount > 0 ? unpaidRecCount + ' pend.' : 'Todo pago'}</span>` : ''}
-            </div>
-            <button type="button" onclick="openNewRecurringModal()" class="text-xs font-bold text-violet-300 hover:text-violet-200">+ Nuevo fijo</button>
-          </div>
-          ${recList.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${recList.map(rec => {
-            const isPaid = Array.isArray(rec.paidMonths) && rec.paidMonths.includes(activeMk);
-            const acc = (state.accounts || []).find(a => a.id === rec.accountId);
-            return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${isPaid ? 'border-emerald-400/25 opacity-75' : 'border-white/10'} flex items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-xl shrink-0">${escapeAttr(rec.icon || '🔁')}</span>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-white truncate">${escapeAttr(rec.title)}</div>
-                  <div class="text-[10px] text-slate-400 truncate">${rec.autoPost !== false ? '<span class="text-cyan-300 font-bold">🤖 Auto</span> · ' : ''}Día ${rec.dayOfMonth || 10} • ${escapeAttr(rec.category || 'Servicios')} • ${rec.payMode === 'credit_card' ? ('<span class="text-violet-300">💳 ' + escapeAttr(rec.cardName || 'Tarjeta') + '</span>') : (acc ? escapeAttr(acc.name.split(' ')[0]) : 'Cuenta')}</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-xs font-extrabold mono ${isPaid ? 'text-emerald-300' : 'text-amber-200'}">${formatMoney(rec.amount, rec.currency || 'UYU')}</span>
-                ${isPaid
-                  ? `<button type="button" onclick="undoRecurringPaidForMonth('${rec.id}', '${activeMk}')" title="Pagado en ${formatMonthKeyLabel(activeMk)} (clic para desmarcar)" class="px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-bold text-emerald-200">✓ Pago</button>`
-                  : `<button type="button" onclick="payRecurringExpenseForMonth('${rec.id}', '${activeMk}')" class="spring-btn px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 text-[10px] font-extrabold">✓ Pagar</button>`
-                }
-                <button type="button" onclick="openEditRecurringModal('${rec.id}')" title="Editar gasto fijo" class="px-1.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/20 text-[10px] text-slate-200">✏️</button>
-              </div>
-            </div>`;
-          }).join('')}</div>` : '<div class="text-xs text-slate-400 py-3 text-center">Agregá UTE, Antel, alquiler, YouTube Premium o suscripciones con "+ Nuevo fijo" para que se carguen automáticamente cada mes el día elegido.</div>'}
-        </div>
-        <div class="glass-97 rounded-3xl p-5 flex flex-col">
           <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">⚡ Movimientos • <span class="text-cyan-300">${formatMonthKeyLabel(activeMk)}</span></h3><button onclick="switchTab('movements');" class="text-xs text-cyan-300">Historial completo →</button></div>
           <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${monthTxs.length ? monthTxs.map(t => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 ${t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300')}">${t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-')}${formatMoney(t.amount,t.currency)}</div></div>`).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
         </div>
@@ -7062,6 +7134,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
         else subExpUYU += v;
       });
       const subBalanceUYU = subIncUYU - subExpUYU;
+      const recList = Array.isArray(state.recurringExpenses) ? state.recurringExpenses.slice().sort((a, b) => {
+        const aPaid = Array.isArray(a.paidMonths) && a.paidMonths.includes(activeMk) ? 1 : 0;
+        const bPaid = Array.isArray(b.paidMonths) && b.paidMonths.includes(activeMk) ? 1 : 0;
+        if (aPaid !== bPaid) return aPaid - bPaid;
+        return (Number(a.dayOfMonth) || 1) - (Number(b.dayOfMonth) || 1);
+      }) : [];
+      const unpaidRecCount = recList.filter(r => !(Array.isArray(r.paidMonths) && r.paidMonths.includes(activeMk))).length;
 
       return `<div class="space-y-4 ${anim}">
         <div class="glass-97 rounded-3xl p-5 space-y-4">
@@ -7070,9 +7149,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <h2 class="text-lg font-extrabold text-white">⚡ Movimientos</h2>
               ${useMonth ? renderMonthSelectorPill() : ''}
               <button type="button" onclick="ui.txFilterMonthMode=ui.txFilterMonthMode==='all'?'month':'all';render();" class="spring-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border ${!useMonth ? 'bg-cyan-500/20 border-cyan-400/45 text-cyan-200' : 'bg-white/5 border-white/15 text-slate-300'}">${!useMonth ? '📅 Filtrar por mes' : 'Todos los meses'}</button>
+              ${recList.length ? `<button type="button" onclick="ui.showMovementsRecurring=!ui.showMovementsRecurring;render();" class="spring-btn px-3 py-1.5 rounded-xl text-[11px] font-bold border ${ui.showMovementsRecurring ? 'bg-violet-500/20 border-violet-400/45 text-violet-200' : 'bg-white/5 border-white/15 text-slate-300'}">🔁 Fijos (${recList.length})</button>` : ''}
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="ui.showNewTxModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
+              <button onclick="openNewTxModal(false)" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
               <button type="button" onclick="openBulkImportModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/45 text-violet-200 font-bold text-xs">📄 Importar Resumen</button>
               <button type="button" onclick="exportMonthlyPdfReport('${activeMk}')" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-white font-bold text-xs">🖨️ PDF</button>
               <button onclick="exportTransactionsCSV()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-white font-bold text-xs">📥 .CSV</button>
@@ -7100,6 +7180,36 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
           </div>
         </div>
+        ${recList.length && ui.showMovementsRecurring ? `<div class="glass-97 rounded-3xl p-5 flex flex-col">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3 shrink-0">
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-extrabold text-white">🔁 Gastos Fijos y Suscripciones</h3>
+              <span class="text-[10px] mono px-2 py-0.5 rounded-full ${unpaidRecCount > 0 ? 'bg-amber-500/15 border border-amber-400/35 text-amber-200' : 'bg-emerald-500/15 border border-emerald-400/35 text-emerald-200'}">${unpaidRecCount > 0 ? unpaidRecCount + ' pend.' : 'Todo pago'}</span>
+            </div>
+            <button type="button" onclick="openNewTxModal(true)" class="text-xs font-bold text-violet-300 hover:text-violet-200">+ Nuevo fijo</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${recList.map(rec => {
+            const isPaid = Array.isArray(rec.paidMonths) && rec.paidMonths.includes(activeMk);
+            const acc = (state.accounts || []).find(a => a.id === rec.accountId);
+            return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${isPaid ? 'border-emerald-400/25 opacity-75' : 'border-white/10'} flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-xl shrink-0">${escapeAttr(rec.icon || '🔁')}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${escapeAttr(rec.title)}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${rec.autoPost !== false ? '<span class="text-cyan-300 font-bold">🤖 Auto</span> · ' : ''}Día ${rec.dayOfMonth || 10} • ${escapeAttr(rec.category || 'Servicios')} • ${rec.payMode === 'credit_card' ? ('<span class="text-violet-300">💳 ' + escapeAttr(rec.cardName || 'Tarjeta') + '</span>') : (acc ? escapeAttr(acc.name.split(' ')[0]) : 'Cuenta')}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-xs font-extrabold mono ${isPaid ? 'text-emerald-300' : 'text-amber-200'}">${formatMoney(rec.amount, rec.currency || 'UYU')}</span>
+                ${isPaid
+                  ? `<button type="button" onclick="undoRecurringPaidForMonth('${rec.id}', '${activeMk}')" title="Pagado en ${formatMonthKeyLabel(activeMk)} (clic para desmarcar)" class="px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-bold text-emerald-200">✓ Pago</button>`
+                  : `<button type="button" onclick="payRecurringExpenseForMonth('${rec.id}', '${activeMk}')" class="spring-btn px-2.5 py-1 rounded-lg bg-cyan-400 text-slate-950 text-[10px] font-extrabold">✓ Pagar</button>`
+                }
+                <button type="button" onclick="openEditRecurringModal('${rec.id}')" title="Editar gasto fijo" class="px-1.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/20 text-[10px] text-slate-200">✏️</button>
+              </div>
+            </div>`;
+          }).join('')}</div>
+        </div>` : ''}
         <div class="glass-97 rounded-3xl p-5 space-y-2.5">${filtered.length ? filtered.map(t => {
           const isTr = t.type === 'transfer';
           return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border ${isTr ? 'border-cyan-400/20' : 'border-white/10'} flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-sm font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[11px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-extrabold mono ${t.type==='income'?'text-emerald-300':(isTr?'text-cyan-300':'text-rose-300')}">${t.type==='income'?'+':(isTr?'⇄ ':'-')}${formatMoney(t.amount,t.currency)}</span>${!isTr ? `<button type="button" onclick="openEditTransactionModal('${t.id}')" title="Modificar movimiento" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-[11px] text-cyan-200 font-bold">✏️</button>` : ''}<button type="button" onclick="deleteTransaction('${t.id}')" title="${isTr ? 'Deshacer transferencia' : 'Eliminar movimiento de la cuenta'}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-[11px] text-rose-200 font-bold">${isTr ? '↩️' : '🗑️'}</button></div></div>`;
@@ -7610,32 +7720,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <div id="tx-scan-status" class="hidden rounded-xl border px-3 py-2 text-[11px] font-semibold"></div>
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_138px] gap-2">
-            <input id="tx-title" type="text" required placeholder="Descripción (ej: Notebook, Súper, Préstamo)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
-            <input id="tx-date" type="date" value="${toDateInputValue(Date.now())}" onchange="const m=document.getElementById('tx-pay-mode');if(m && m.value==='credit_card'){autoFillNewTxCardDates(document.getElementById('tx-card-name')?.value||document.getElementById('tx-card-pick')?.value||'');}" title="Fecha del movimiento" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white mono" />
+            <input id="tx-title" type="text" required placeholder="Descripción (ej: Súper, YouTube Premium, Préstamo)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+            <input id="tx-date" type="date" value="${toDateInputValue(Date.now())}" onchange="const rDay=document.getElementById('tx-rec-day');if(rDay && !rDay.dataset.touched && this.value){const p=this.value.split('-');if(p[2]) rDay.value=String(parseInt(p[2],10)||10);}updateNewTxModeUI();" title="Fecha del movimiento" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white mono" />
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <select id="tx-type" onchange="updateNewTxLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+            <select id="tx-type" onchange="updateNewTxModeUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
               <option value="expense">Gasto (-)</option>
               <option value="income">Ingreso (+)</option>
             </select>
-            <select id="tx-pay-mode" onchange="
-              const m = this.value;
-              const cashBox = document.getElementById('tx-box-cash');
-              const cardBox = document.getElementById('tx-box-card');
-              const loanBox = document.getElementById('tx-box-loan');
-              const finBox = document.getElementById('tx-box-financed');
-              if (cashBox) cashBox.classList.toggle('hidden', m !== 'cash');
-              if (cardBox) cardBox.classList.toggle('hidden', m !== 'credit_card');
-              if (loanBox) loanBox.classList.toggle('hidden', m !== 'loan');
-              if (finBox) finBox.classList.toggle('hidden', m === 'cash');
-              if (m === 'credit_card') {
-                const cName = (document.getElementById('tx-card-name')?.value || document.getElementById('tx-card-pick')?.value || '');
-                autoFillNewTxCardDates(cName);
-              } else {
-                autoFillNewTxCardDates('');
-              }
-              if (m === 'loan') updateNewTxLoanUI();
-            " class="bg-slate-950/80 border border-cyan-400/35 rounded-xl px-3 py-2.5 text-xs text-cyan-200 font-bold">
+            <select id="tx-pay-mode" onchange="updateNewTxModeUI()" class="bg-slate-950/80 border border-cyan-400/35 rounded-xl px-3 py-2.5 text-xs text-cyan-200 font-bold">
               <option value="cash">💵 Contado (Cuenta)</option>
               <option value="credit_card">💳 Tarjeta de Crédito</option>
               <option value="loan">🤝 Préstamo</option>
@@ -7691,9 +7784,34 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <input id="tx-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
           <select id="tx-category" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.budgets.map(b => `<option value="${b.name}">${b.icon} ${b.name}</option>`).join('')}<option value="General">📌 General</option><option value="Ingreso">💰 Ingreso</option></select>
+          <div id="tx-recurring-wrap" class="rounded-2xl bg-violet-500/10 border border-violet-400/30 p-3 space-y-2.5">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="tx-is-recurring" type="checkbox" ${ui.newTxPresetRecurring ? 'checked' : ''} onchange="updateNewTxModeUI()" class="mt-0.5 accent-violet-400 shrink-0" />
+              <span class="text-[11px] leading-snug text-slate-200">
+                <strong class="text-violet-200 block">🔁 Gasto fijo mensual / suscripción</strong>
+                <span class="text-[10px] text-slate-400">Se repite todos los meses en la cuenta o tarjeta elegida (ej. YouTube Premium, UTE, alquiler).</span>
+              </span>
+            </label>
+            <div id="tx-box-recurring" class="${ui.newTxPresetRecurring ? '' : 'hidden'} space-y-2 pt-2 border-t border-violet-400/20">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] text-violet-200 block mb-1">Día de cobro mensual</label>
+                  <input id="tx-rec-day" type="number" min="1" max="31" value="${new Date().getDate()}" oninput="this.dataset.touched='1';" class="w-full bg-slate-950/80 border border-violet-400/35 rounded-xl px-3 py-2 text-xs text-white mono" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Ícono</label>
+                  <input id="tx-rec-icon" type="text" value="🔁" placeholder="🔁" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white text-center" />
+                </div>
+              </div>
+              <label class="flex items-center gap-2 cursor-pointer text-[11px] text-cyan-200 font-semibold">
+                <input id="tx-rec-auto" type="checkbox" checked class="accent-cyan-400 shrink-0" />
+                <span>🤖 Cargar automáticamente cada mes al llegar este día</span>
+              </label>
+            </div>
+          </div>
           <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
-            <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button>
+            <button id="tx-submit-btn" type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">${ui.newTxPresetRecurring ? 'Guardar Gasto Fijo' : 'Guardar'}</button>
           </div>
         </form></div>` : ''}
         ${ui.showNewAccountModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="createAccount(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">🏦 Nueva Cuenta</h3><input id="acc-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><select id="acc-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">UYU</option><option value="USD">USD</option></select><input id="acc-balance" type="number" step="0.01" placeholder="Saldo" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="acc-icon" type="text" value="🏦" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
