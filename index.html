@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.92
+    // KRONO OTA BOOTLOADER v6.5.93
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1006,7 +1006,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.92';
+    const APP_BASE_VERSION = '6.5.93';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1019,8 +1019,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.92',
-      lastReleaseNotes: 'v6.5.92: Gastos Fijos integrados dentro de Movimientos: se retiró el bloque independiente del inicio para dejar el panel más limpio y ahora podés crear cualquier gasto fijo mensual o suscripción directamente como opción dentro de "+ Nuevo Movimiento" (compatible con cuenta o tarjeta de crédito y carga automática), administrando los gastos fijos activos desde la pestaña ⚡ Movimientos.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.93',
+      lastReleaseNotes: 'v6.5.93: Cuentas Remuneradas (estilo Mercado Pago Uruguay): intereses diarios compuestos con TNA configurable (5,75% ref.), horario de corte (16:00 UYT), calendario de días hábiles y feriados de Uruguay, recálculo automático ante movimientos con fecha pasada, conciliación rápida de saldo real ("Ajuste de rendimiento"), categoría diferenciada "Rendimientos" sin distorsionar gastos/ingresos, y cálculo previo obligatorio con respeto de horario real en el puente de Google Tasks.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1056,7 +1056,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
     let pendingInputModalCallback = null;
     let ui = {
       activeTab: 'dashboard', displayCurrency: state.defaultCurrency || 'UYU', voiceTargetAccountId: 'auto',
-      showNewTxModal: false, showNewAccountModal: false, showTransferModal: false, showNewBudgetModal: false, showNewDebtModal: false, showNewCardModal: false, newCardDraft: null, newCardInitialExpenses: [], showEditDebtModal: false, editingDebtId: null, showEditCardModal: false, editingCardId: null, editCardDraft: null, editCardAddedExpenses: [], debtFilterKind: 'all', debtFilterStatus: 'pending', debtFilterCard: 'all',
+      showNewTxModal: false, showNewAccountModal: false, editingAccountId: null, showReconcileYieldModal: false, reconcileYieldAccId: null, showTransferModal: false, showNewBudgetModal: false, showNewDebtModal: false, showNewCardModal: false, newCardDraft: null, newCardInitialExpenses: [], showEditDebtModal: false, editingDebtId: null, showEditCardModal: false, editingCardId: null, editCardDraft: null, editCardAddedExpenses: [], debtFilterKind: 'all', debtFilterStatus: 'pending', debtFilterCard: 'all',
       showVoiceWidgetOverlay: false, showOtaModal: false, inputModal: null, confirmModal: null, otaStatusMsg: '', otaChecking: false,
       githubPushing: false, releaseNotesInput: '', txSearch: '', txFilterType: 'all', txFilterAccount: 'all',
       txFilterCurrency: 'all', isListening: false, voiceTranscript: '', voiceHintMsg: '',
@@ -1165,7 +1165,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.showEditCardModal && ui.editingCardId) return 'editCard:' + ui.editingCardId;
       if (ui.showNewCardModal) return 'newCard';
       if (ui.showTransferModal) return 'transfer';
-      if (ui.showNewAccountModal) return 'newAccount';
+      if (ui.showReconcileYieldModal) return 'reconcileYield:' + (ui.reconcileYieldAccId || '');
+      if (ui.showNewAccountModal) return 'account:' + (ui.editingAccountId || 'new');
       if (ui.showNewTxModal) return 'newTx';
       if (ui.editingTxId) return 'editTx:' + ui.editingTxId;
       if (ui.showOtaModal) return 'ota';
@@ -1188,7 +1189,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.showEditCardModal) { closeEditCardModal(); return true; }
       if (ui.showNewCardModal) { closeNewCardModal(); return true; }
       if (ui.showTransferModal) { ui.showTransferModal = false; render(); return true; }
-      if (ui.showNewAccountModal) { ui.showNewAccountModal = false; render(); return true; }
+      if (ui.showReconcileYieldModal) { ui.showReconcileYieldModal = false; ui.reconcileYieldAccId = null; render(); return true; }
+      if (ui.showNewAccountModal) { ui.showNewAccountModal = false; ui.editingAccountId = null; render(); return true; }
       if (ui.showNewTxModal) { ui.showNewTxModal = false; ui.newTxPresetRecurring = false; render(); return true; }
       if (ui.editingTxId) { ui.editingTxId = null; render(); return true; }
       if (ui.showOtaModal) { ui.showOtaModal = false; render(); return true; }
@@ -1353,6 +1355,21 @@ input[type=number]::-webkit-outer-spin-button:hover {
         d.classList.remove('bg-emerald-400'); d.classList.add('bg-cyan-400');
         setTimeout(() => { d.classList.remove('bg-cyan-400'); d.classList.add('bg-emerald-400'); }, 700);
       });
+    }
+    function copyAppsScriptBridgeV6593() {
+      try {
+        const code = decodeURIComponent(escape(atob('Ly8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQovLyBQVUVOVEUgS1JPTk8gRklOQU5aQVMgdjYuNS45MyAoZ29vZ2xlX2FwcHNfc2NyaXB0X2JyaWRnZS5ncykKLy8gMS4gQ29zZWNoYSBHb29nbGUgVGFza3MgY29uc2VydmFuZG8gZWwgaG9yYXJpbyByZWFsIChldmVudFRpbWVzdGFtcCkKLy8gMi4gQWNyZWRpdGEgaW50ZXJlc2VzIGRpYXJpb3MgZGUgY3VlbnRhcyByZW11bmVyYWRhcyAoTWVyY2FkbyBQYWdvIFVydWd1YXkpCi8vICAgIGVuIHNlZ3VuZG8gcGxhbm8gYXVucXVlIG5vIGFicmFzIGxhIGFwcCBuaSBjYXJndWVzIHRhcmVhcyAoVHJpZ2dlciBkaWFyaW8pCi8vIDMuIFNpbmNyb25pemEgZXN0YWRvIHkgZGlzdHJpYnV5ZSBPVEEgZW50cmUgUEMgeSBBbmRyb2lkCi8vID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KCnZhciBLUk9OT19VWVRfT0ZGU0VUX01TID0gLTMgKiAzNjAwICogMTAwMDsKCmZ1bmN0aW9uIGtyb25vVG9VeXRQYXJ0cyh0c01zKSB7CiAgdmFyIGQgPSBuZXcgRGF0ZShOdW1iZXIodHNNcykgKyBLUk9OT19VWVRfT0ZGU0VUX01TKTsKICByZXR1cm4gewogICAgeWVhcjogZC5nZXRVVENGdWxsWWVhcigpLCBtb250aDA6IGQuZ2V0VVRDTW9udGgoKSwgZGF5OiBkLmdldFVUQ0RhdGUoKSwKICAgIGRvdzogZC5nZXRVVENEYXkoKSwgaG91cjogZC5nZXRVVENIb3VycygpLCBtaW51dGU6IGQuZ2V0VVRDTWludXRlcygpCiAgfTsKfQpmdW5jdGlvbiBrcm9ub0Zvcm1hdFV5dERhdGVLZXkodHNNcykgewogIHZhciBwID0ga3Jvbm9Ub1V5dFBhcnRzKHRzTXMpOwogIHJldHVybiBwLnllYXIgKyAnLScgKyAoJzAnICsgKHAubW9udGgwICsgMSkpLnNsaWNlKC0yKSArICctJyArICgnMCcgKyBwLmRheSkuc2xpY2UoLTIpOwp9CmZ1bmN0aW9uIGtyb25vVXl0V2FsbFRvVXRjTXMoeSwgbTAsIGQsIGhoLCBtbSwgc3MpIHsKICByZXR1cm4gRGF0ZS5VVEMoeSwgbTAsIGQsIGhoIHx8IDAsIG1tIHx8IDAsIHNzIHx8IDApIC0gS1JPTk9fVVlUX09GRlNFVF9NUzsKfQpmdW5jdGlvbiBrcm9ub1BhcnNlRGF0ZUtleShkaykgewogIHZhciBtID0gU3RyaW5nKGRrIHx8ICcnKS5tYXRjaCgvXihcZHs0fSktKFxkezJ9KS0oXGR7Mn0pJC8pOwogIGlmICghbSkgcmV0dXJuIG51bGw7CiAgcmV0dXJuIHsgeTogcGFyc2VJbnQobVsxXSwgMTApLCBtMDogcGFyc2VJbnQobVsyXSwgMTApIC0gMSwgZDogcGFyc2VJbnQobVszXSwgMTApIH07Cn0KZnVuY3Rpb24ga3Jvbm9BZGREYXlzKGRrLCBkZWx0YSkgewogIHZhciBwID0ga3Jvbm9QYXJzZURhdGVLZXkoZGspOwogIGlmICghcCkgcmV0dXJuIGRrOwogIHZhciBkdCA9IG5ldyBEYXRlKERhdGUuVVRDKHAueSwgcC5tMCwgcC5kICsgZGVsdGEpKTsKICByZXR1cm4gZHQuZ2V0VVRDRnVsbFllYXIoKSArICctJyArICgnMCcgKyAoZHQuZ2V0VVRDTW9udGgoKSArIDEpKS5zbGljZSgtMikgKyAnLScgKyAoJzAnICsgZHQuZ2V0VVRDRGF0ZSgpKS5zbGljZSgtMik7Cn0KZnVuY3Rpb24ga3Jvbm9EaWZmRGF5cyhka0EsIGRrQikgewogIHZhciBhID0ga3Jvbm9QYXJzZURhdGVLZXkoZGtBKSwgYiA9IGtyb25vUGFyc2VEYXRlS2V5KGRrQik7CiAgaWYgKCFhIHx8ICFiKSByZXR1cm4gMDsKICByZXR1cm4gTWF0aC5yb3VuZCgoRGF0ZS5VVEMoYi55LCBiLm0wLCBiLmQpIC0gRGF0ZS5VVEMoYS55LCBhLm0wLCBhLmQpKSAvIDg2NDAwMDAwKTsKfQpmdW5jdGlvbiBrcm9ub1VydWd1YXlFYXN0ZXIoeWVhcikgewogIHZhciBhID0geWVhciAlIDE5LCBiID0gTWF0aC5mbG9vcih5ZWFyIC8gMTAwKSwgYyA9IHllYXIgJSAxMDA7CiAgdmFyIGQgPSBNYXRoLmZsb29yKGIgLyA0KSwgZSA9IGIgJSA0LCBmID0gTWF0aC5mbG9vcigoYiArIDgpIC8gMjUpOwogIHZhciBnID0gTWF0aC5mbG9vcigoYiAtIGYgKyAxKSAvIDMpLCBoID0gKDE5ICogYSArIGIgLSBkIC0gZyArIDE1KSAlIDMwOwogIHZhciBpID0gTWF0aC5mbG9vcihjIC8gNCksIGsgPSBjICUgNCwgbCA9ICgzMiArIDIgKiBlICsgMiAqIGkgLSBoIC0gaykgJSA3OwogIHZhciBtID0gTWF0aC5mbG9vcigoYSArIDExICogaCArIDIyICogbCkgLyA0NTEpOwogIHZhciBtbyA9IE1hdGguZmxvb3IoKGggKyBsIC0gNyAqIG0gKyAxMTQpIC8gMzEpOwogIHZhciBkYXkgPSAoKGggKyBsIC0gNyAqIG0gKyAxMTQpICUgMzEpICsgMTsKICByZXR1cm4geWVhciArICctJyArICgnMCcgKyBtbykuc2xpY2UoLTIpICsgJy0nICsgKCcwJyArIGRheSkuc2xpY2UoLTIpOwp9CmZ1bmN0aW9uIGtyb25vSXNVcnVndWF5QnVzaW5lc3NEYXkoZGspIHsKICB2YXIgcCA9IGtyb25vUGFyc2VEYXRlS2V5KGRrKTsKICBpZiAoIXApIHJldHVybiBmYWxzZTsKICB2YXIgZG93ID0gbmV3IERhdGUoRGF0ZS5VVEMocC55LCBwLm0wLCBwLmQpKS5nZXRVVENEYXkoKTsKICBpZiAoZG93ID09PSAwIHx8IGRvdyA9PT0gNikgcmV0dXJuIGZhbHNlOwogIHZhciBlYXN0ZXIgPSBrcm9ub1VydWd1YXlFYXN0ZXIocC55KTsKICB2YXIgaG9saWRheXMgPSBbCiAgICBwLnkgKyAnLTAxLTAxJywgcC55ICsgJy0wMS0wNicsIHAueSArICctMDQtMTknLCBwLnkgKyAnLTA1LTAxJywKICAgIHAueSArICctMDUtMTgnLCBwLnkgKyAnLTA2LTE5JywgcC55ICsgJy0wNy0xOCcsIHAueSArICctMDgtMjUnLAogICAgcC55ICsgJy0xMC0xMicsIHAueSArICctMTEtMDInLCBwLnkgKyAnLTEyLTI1JywKICAgIGtyb25vQWRkRGF5cyhlYXN0ZXIsIC00OCksIGtyb25vQWRkRGF5cyhlYXN0ZXIsIC00NyksCiAgICBrcm9ub0FkZERheXMoZWFzdGVyLCAtMyksIGtyb25vQWRkRGF5cyhlYXN0ZXIsIC0yKQogIF07CiAgcmV0dXJuIGhvbGlkYXlzLmluZGV4T2YoZGspID09PSAtMTsKfQpmdW5jdGlvbiBrcm9ub05leHRDcmVkaXREYXRlKGZyb21EaywgYml6T25seSkgewogIHZhciBjdXIgPSBrcm9ub0FkZERheXMoZnJvbURrLCAxKTsKICBmb3IgKHZhciBpID0gMDsgaSA8IDMwOyBpKyspIHsKICAgIGlmICghYml6T25seSB8fCBrcm9ub0lzVXJ1Z3VheUJ1c2luZXNzRGF5KGN1cikpIHJldHVybiBjdXI7CiAgICBjdXIgPSBrcm9ub0FkZERheXMoY3VyLCAxKTsKICB9CiAgcmV0dXJuIGN1cjsKfQpmdW5jdGlvbiBrcm9ub0FwcGx5WWllbGRzVG9TdGF0ZShzdCwgbm93TXMpIHsKICBpZiAoIXN0IHx8ICFBcnJheS5pc0FycmF5KHN0LmFjY291bnRzKSkgcmV0dXJuIGZhbHNlOwogIGlmICghQXJyYXkuaXNBcnJheShzdC50cmFuc2FjdGlvbnMpKSBzdC50cmFuc2FjdGlvbnMgPSBbXTsKICB2YXIgdXBUb01zID0gbm93TXMgfHwgbmV3IERhdGUoKS5nZXRUaW1lKCk7CiAgdmFyIHVwVG9EayA9IGtyb25vRm9ybWF0VXl0RGF0ZUtleSh1cFRvTXMpOwogIHZhciByYXRlRlggPSBOdW1iZXIoc3QuZXhjaGFuZ2VSYXRlKSB8fCA0MS41OwogIHZhciBkZWxNYXAgPSAoc3QuZGVsZXRlZElkcyAmJiB0eXBlb2Ygc3QuZGVsZXRlZElkcyA9PT0gJ29iamVjdCcpID8gc3QuZGVsZXRlZElkcyA6IHt9OwogIHZhciBjaGFuZ2VkID0gZmFsc2U7CgogIGZvciAodmFyIGFJZHggPSAwOyBhSWR4IDwgc3QuYWNjb3VudHMubGVuZ3RoOyBhSWR4KyspIHsKICAgIHZhciBhY2MgPSBzdC5hY2NvdW50c1thSWR4XTsKICAgIGlmICghYWNjIHx8ICFhY2MueWllbGRFbmFibGVkKSBjb250aW51ZTsKICAgIHZhciBhbm51YWxSYXRlID0gTWF0aC5tYXgoMCwgTnVtYmVyKGFjYy55aWVsZEFubnVhbFJhdGUpIHx8IDApOwogICAgaWYgKGFubnVhbFJhdGUgPD0gMCkgY29udGludWU7CiAgICB2YXIgYml6T25seSA9IGFjYy55aWVsZEJ1c2luZXNzRGF5c09ubHkgIT09IGZhbHNlOwogICAgdmFyIGN1dG9mZlN0ciA9IGFjYy55aWVsZEN1dG9mZlRpbWUgfHwgJzE2OjAwJzsKICAgIHZhciBjbSA9IFN0cmluZyhjdXRvZmZTdHIpLm1hdGNoKC9eKFxkezEsMn0pOihcZHsyfSkkLyk7CiAgICB2YXIgY0ggPSBjbSA/IHBhcnNlSW50KGNtWzFdLCAxMCkgOiAxNjsKICAgIHZhciBjTSA9IGNtID8gcGFyc2VJbnQoY21bMl0sIDEwKSA6IDA7CiAgICB2YXIgc3RhcnRUcyA9IE51bWJlcihhY2MueWllbGRTdGFydFRzKSB8fCB1cFRvTXM7CiAgICB2YXIgc3RhcnREayA9IGFjYy55aWVsZFN0YXJ0RGF0ZSB8fCBrcm9ub0Zvcm1hdFV5dERhdGVLZXkoc3RhcnRUcyk7CiAgICB2YXIgY3V0b2ZmRGsgPSAoYWNjLnlpZWxkTGFzdFByb2Nlc3NlZERhdGUgJiYgYWNjLnlpZWxkTGFzdFByb2Nlc3NlZERhdGUgPj0gc3RhcnREaykgPyBhY2MueWllbGRMYXN0UHJvY2Vzc2VkRGF0ZSA6IHN0YXJ0RGs7CiAgICB2YXIgZGFpbHlSYXRlID0gKGFubnVhbFJhdGUgLyAxMDApIC8gMzY1OwogICAgdmFyIHN0ZXBzID0gMDsKCiAgICB3aGlsZSAoY3V0b2ZmRGsgPD0gdXBUb0RrICYmIHN0ZXBzIDwgNDAwKSB7CiAgICAgIHN0ZXBzKys7CiAgICAgIGlmIChiaXpPbmx5ICYmICFrcm9ub0lzVXJ1Z3VheUJ1c2luZXNzRGF5KGN1dG9mZkRrKSkgewogICAgICAgIGN1dG9mZkRrID0ga3Jvbm9BZGREYXlzKGN1dG9mZkRrLCAxKTsKICAgICAgICBjb250aW51ZTsKICAgICAgfQogICAgICB2YXIgY3AgPSBrcm9ub1BhcnNlRGF0ZUtleShjdXRvZmZEayk7CiAgICAgIHZhciBjdXRvZmZUcyA9IGtyb25vVXl0V2FsbFRvVXRjTXMoY3AueSwgY3AubTAsIGNwLmQsIGNILCBjTSwgMCk7CiAgICAgIGlmIChjdXRvZmZUcyA8IHN0YXJ0VHMpIHsKICAgICAgICBjdXRvZmZEayA9IGtyb25vQWRkRGF5cyhjdXRvZmZEaywgMSk7CiAgICAgICAgY29udGludWU7CiAgICAgIH0KICAgICAgdmFyIGNyZWRpdERrID0ga3Jvbm9OZXh0Q3JlZGl0RGF0ZShjdXRvZmZEaywgYml6T25seSk7CiAgICAgIHZhciBjcnAgPSBrcm9ub1BhcnNlRGF0ZUtleShjcmVkaXREayk7CiAgICAgIHZhciBjcmVkaXRUcyA9IGtyb25vVXl0V2FsbFRvVXRjTXMoY3JwLnksIGNycC5tMCwgY3JwLmQsIDAsIDEsIDApOwogICAgICBpZiAoY3JlZGl0VHMgPiB1cFRvTXMpIGJyZWFrOwoKICAgICAgdmFyIHlpZWxkSWQgPSAndHhfeWllbGRfJyArIGFjYy5pZCArICdfJyArIGNyZWRpdERrOwogICAgICB2YXIgZXhpc3RzID0gc3QudHJhbnNhY3Rpb25zLnNvbWUoZnVuY3Rpb24odCkgeyByZXR1cm4gdCAmJiB0LmlkID09PSB5aWVsZElkOyB9KTsKICAgICAgdmFyIGRlbGV0ZWQgPSBCb29sZWFuKGRlbE1hcFt5aWVsZElkXSAmJiBkZWxNYXBbeWllbGRJZF0gPj0gY3JlZGl0VHMpOwoKICAgICAgaWYgKCFleGlzdHMgJiYgIWRlbGV0ZWQpIHsKICAgICAgICB2YXIgYmFsQXRDdXRvZmYgPSBOdW1iZXIoYWNjLmJhbGFuY2UpIHx8IDA7CiAgICAgICAgZm9yICh2YXIgaiA9IDA7IGogPCBzdC50cmFuc2FjdGlvbnMubGVuZ3RoOyBqKyspIHsKICAgICAgICAgIHZhciB0eCA9IHN0LnRyYW5zYWN0aW9uc1tqXTsKICAgICAgICAgIGlmICghdHggfHwgKE51bWJlcih0eC50aW1lc3RhbXApIHx8IDApIDw9IGN1dG9mZlRzKSBjb250aW51ZTsKICAgICAgICAgIHZhciBhbXQgPSBNYXRoLmFicyhOdW1iZXIodHguYW1vdW50KSB8fCAwKTsKICAgICAgICAgIGlmIChhbXQgPD0gMCkgY29udGludWU7CiAgICAgICAgICB2YXIgZGVsdGEgPSAwOwogICAgICAgICAgaWYgKHR4LnR5cGUgPT09ICd0cmFuc2ZlcicpIHsKICAgICAgICAgICAgaWYgKFN0cmluZyh0eC5mcm9tQWNjb3VudElkKSA9PT0gU3RyaW5nKGFjYy5pZCkpIGRlbHRhID0gLU1hdGguYWJzKE51bWJlcih0eC5mcm9tQW1vdW50IHx8IGFtdCkpOwogICAgICAgICAgICBlbHNlIGlmIChTdHJpbmcodHgudG9BY2NvdW50SWQpID09PSBTdHJpbmcoYWNjLmlkKSkgZGVsdGEgPSBNYXRoLmFicyhOdW1iZXIodHgudG9BbW91bnQgfHwgYW10KSk7CiAgICAgICAgICB9IGVsc2UgaWYgKFN0cmluZyh0eC5hY2NvdW50SWQpID09PSBTdHJpbmcoYWNjLmlkKSkgewogICAgICAgICAgICB2YXIgY3VyID0gdHguY3VycmVuY3kgfHwgJ1VZVSc7CiAgICAgICAgICAgIHZhciBjb252ID0gKGFjYy5jdXJyZW5jeSA9PT0gY3VyKSA/IGFtdCA6IChjdXIgPT09ICdVU0QnICYmIGFjYy5jdXJyZW5jeSA9PT0gJ1VZVScgPyBhbXQgKiByYXRlRlggOiBhbXQgLyByYXRlRlgpOwogICAgICAgICAgICBpZiAodHgudHlwZSA9PT0gJ3lpZWxkJykgZGVsdGEgPSAodHgueWllbGRTaWduID09PSAtMSA/IC0xIDogMSkgKiBjb252OwogICAgICAgICAgICBlbHNlIGlmICh0eC50eXBlID09PSAnaW5jb21lJykgZGVsdGEgPSBjb252OwogICAgICAgICAgICBlbHNlIGlmICh0eC50eXBlID09PSAnZXhwZW5zZScpIGRlbHRhID0gLWNvbnY7CiAgICAgICAgICB9CiAgICAgICAgICBiYWxBdEN1dG9mZiAtPSBkZWx0YTsKICAgICAgICB9CiAgICAgICAgdmFyIGRheXNDb3VudCA9IE1hdGgubWF4KDEsIGtyb25vRGlmZkRheXMoY3V0b2ZmRGssIGNyZWRpdERrKSk7CiAgICAgICAgdmFyIGludGVyZXN0ID0gYmFsQXRDdXRvZmYgPiAwID8gTnVtYmVyKChiYWxBdEN1dG9mZiAqIChNYXRoLnBvdygxICsgZGFpbHlSYXRlLCBkYXlzQ291bnQpIC0gMSkpLnRvRml4ZWQoMikpIDogMDsKICAgICAgICBpZiAoaW50ZXJlc3QgPj0gMC4wMSkgewogICAgICAgICAgYWNjLmJhbGFuY2UgPSBOdW1iZXIoKE51bWJlcihhY2MuYmFsYW5jZSB8fCAwKSArIGludGVyZXN0KS50b0ZpeGVkKDIpKTsKICAgICAgICAgIHZhciBkdFBhcnRzID0ga3Jvbm9Ub1V5dFBhcnRzKGNyZWRpdFRzKTsKICAgICAgICAgIHZhciBkYXRlTGJsID0gKCcwJyArIGR0UGFydHMuZGF5KS5zbGljZSgtMikgKyAnLycgKyAoJzAnICsgKGR0UGFydHMubW9udGgwICsgMSkpLnNsaWNlKC0yKSArICcgMDA6MDEnOwogICAgICAgICAgc3QudHJhbnNhY3Rpb25zLnVuc2hpZnQoewogICAgICAgICAgICBpZDogeWllbGRJZCwKICAgICAgICAgICAgdGl0bGU6IGRheXNDb3VudCA+IDEKICAgICAgICAgICAgICA/ICgn8J+TiCBSZW5kaW1pZW50byAnICsgYWNjLm5hbWUgKyAnICgnICsgZGF5c0NvdW50ICsgJyBkw61hcyDigKIgJyArIGFubnVhbFJhdGUgKyAnJSBUTkEpJykKICAgICAgICAgICAgICA6ICgn8J+TiCBSZW5kaW1pZW50byBkaWFyaW8gJyArIGFjYy5uYW1lICsgJyAoJyArIGFubnVhbFJhdGUgKyAnJSBUTkEpJyksCiAgICAgICAgICAgIGFtb3VudDogaW50ZXJlc3QsCiAgICAgICAgICAgIGN1cnJlbmN5OiBhY2MuY3VycmVuY3kgfHwgJ1VZVScsCiAgICAgICAgICAgIHR5cGU6ICd5aWVsZCcsCiAgICAgICAgICAgIHlpZWxkU2lnbjogMSwKICAgICAgICAgICAgaXNBdXRvWWllbGQ6IHRydWUsCiAgICAgICAgICAgIGNhdGVnb3J5OiAnUmVuZGltaWVudG9zJywKICAgICAgICAgICAgYWNjb3VudElkOiBhY2MuaWQsCiAgICAgICAgICAgIGFjY291bnROYW1lOiBhY2MubmFtZSwKICAgICAgICAgICAgZGF0ZTogZGF0ZUxibCwKICAgICAgICAgICAgdGltZXN0YW1wOiBjcmVkaXRUcywKICAgICAgICAgICAgeWllbGRDdXRvZmZEYXRlOiBjdXRvZmZEaywKICAgICAgICAgICAgeWllbGRDcmVkaXREYXRlOiBjcmVkaXREaywKICAgICAgICAgICAgeWllbGRDdXRvZmZUczogY3V0b2ZmVHMsCiAgICAgICAgICAgIHlpZWxkRGF5czogZGF5c0NvdW50LAogICAgICAgICAgICB5aWVsZFJhdGU6IGFubnVhbFJhdGUsCiAgICAgICAgICAgIHlpZWxkQmFzZUJhbGFuY2U6IE51bWJlcihiYWxBdEN1dG9mZi50b0ZpeGVkKDIpKSwKICAgICAgICAgICAgdXBkYXRlZEF0OiB1cFRvTXMKICAgICAgICAgIH0pOwogICAgICAgICAgY2hhbmdlZCA9IHRydWU7CiAgICAgICAgfQogICAgICB9CiAgICAgIGFjYy55aWVsZExhc3RQcm9jZXNzZWREYXRlID0gY3JlZGl0RGs7CiAgICAgIGFjYy51cGRhdGVkQXQgPSB1cFRvTXM7CiAgICAgIGN1dG9mZkRrID0gY3JlZGl0RGs7CiAgICB9CiAgfQogIGlmIChjaGFuZ2VkKSB7CiAgICBzdC51cGRhdGVkQXQgPSB1cFRvTXM7CiAgfQogIHJldHVybiBjaGFuZ2VkOwp9CgovLyBDb25maWd1csOhIHVuIEFjdGl2YWRvciAoVHJpZ2dlcikgZGlhcmlvIGVuIEFwcHMgU2NyaXB0IHBhcmEgZXN0YSBmdW5jacOzbiAoZWouIDA5OjAwIGhvcmEgVXJ1Z3VheSkKZnVuY3Rpb24gcnVuRGFpbHlZaWVsZEJhY2tncm91bmRKb2IoKSB7CiAgdmFyIHByb3BzID0gUHJvcGVydGllc1NlcnZpY2UuZ2V0U2NyaXB0UHJvcGVydGllcygpOwogIHZhciBhbGwgPSBwcm9wcy5nZXRQcm9wZXJ0aWVzKCk7CiAgdmFyIG5vd01zID0gbmV3IERhdGUoKS5nZXRUaW1lKCk7CiAgZm9yICh2YXIga2V5IGluIGFsbCkgewogICAgaWYgKGtleS5pbmRleE9mKCdTVEFURV8nKSAhPT0gMCkgY29udGludWU7CiAgICB0cnkgewogICAgICB2YXIgc3QgPSBKU09OLnBhcnNlKGFsbFtrZXldKTsKICAgICAgaWYgKGtyb25vQXBwbHlZaWVsZHNUb1N0YXRlKHN0LCBub3dNcykpIHsKICAgICAgICBwcm9wcy5zZXRQcm9wZXJ0eShrZXksIEpTT04uc3RyaW5naWZ5KHN0KSk7CiAgICAgIH0KICAgIH0gY2F0Y2ggKGUpIHt9CiAgfQp9CgpmdW5jdGlvbiBoYXJ2ZXN0QWxsR29vZ2xlVGFza3Moc3luY0NvZGUsIHByb3BzKSB7CiAgdmFyIHF1ZXVlS2V5ID0gJ1BFTkRJTkdfQ01EU18nICsgc3luY0NvZGU7CiAgdmFyIHF1ZXVlID0gW107CiAgdHJ5IHsKICAgIHZhciByYXdRID0gcHJvcHMuZ2V0UHJvcGVydHkocXVldWVLZXkpOwogICAgaWYgKHJhd1EpIHF1ZXVlID0gSlNPTi5wYXJzZShyYXdRKTsKICB9IGNhdGNoIChlKSB7IHF1ZXVlID0gW107IH0KCiAgdHJ5IHsKICAgIGlmICh0eXBlb2YgVGFza3MgIT09ICd1bmRlZmluZWQnICYmIFRhc2tzLlRhc2tsaXN0cykgewogICAgICB2YXIgbGlzdHMgPSBUYXNrcy5UYXNrbGlzdHMubGlzdCgpLml0ZW1zOwogICAgICBpZiAobGlzdHMgJiYgbGlzdHMubGVuZ3RoID4gMCkgewogICAgICAgIGZvciAodmFyIGwgPSAwOyBsIDwgbGlzdHMubGVuZ3RoOyBsKyspIHsKICAgICAgICAgIHZhciB0YXNrcyA9IFRhc2tzLlRhc2tzLmxpc3QobGlzdHNbbF0uaWQsIHsgc2hvd0NvbXBsZXRlZDogZmFsc2UgfSkuaXRlbXM7CiAgICAgICAgICBpZiAoIXRhc2tzKSBjb250aW51ZTsKICAgICAgICAgIGZvciAodmFyIHQgPSAwOyB0IDwgdGFza3MubGVuZ3RoOyB0KyspIHsKICAgICAgICAgICAgdmFyIHRpdGxlID0gKHRhc2tzW3RdLnRpdGxlIHx8ICcnKS50cmltKCk7CiAgICAgICAgICAgIHZhciBub3RlcyA9ICh0YXNrc1t0XS5ub3RlcyB8fCAnJykudHJpbSgpOwogICAgICAgICAgICB2YXIgZnVsbFRleHQgPSAodGl0bGUgKyAnICcgKyBub3RlcykudHJpbSgpOwogICAgICAgICAgICBpZiAoIWZ1bGxUZXh0KSBjb250aW51ZTsKCiAgICAgICAgICAgIHZhciBjbGVhbkNvbW1hbmQgPSBmdWxsVGV4dC5yZXBsYWNlKC9eKD86dGFyZWFccyt8ZW5ccytrcm9ub1xzK3xrcm9ub1s6XHMsLV0qKSsvaSwgJycpLnRyaW0oKTsKICAgICAgICAgICAgdmFyIGhhc0ZpbmFuY2VTaWduYWwgPSAvKFxkK3xtaWx8cXVpbmllbnRvc3xjaWVufGdhc3RbZcOpXXxwYWd1W2XDqV18Y29tcHJbZcOpXXxjb2JyW2XDqV18aW5ncmVzW2XDqV18cmVjaWJbacOtXXxwYXNbZcOpXXx0cmFuc2Zlcltpw61dfHNhcXVbZcOpXXxzYWxkb3xjdWFudG8pL2kudGVzdChjbGVhbkNvbW1hbmQpOwoKICAgICAgICAgICAgaWYgKGNsZWFuQ29tbWFuZCAmJiBoYXNGaW5hbmNlU2lnbmFsKSB7CiAgICAgICAgICAgICAgdmFyIHJlYWxUcyA9IHRhc2tzW3RdLnVwZGF0ZWQgPyBuZXcgRGF0ZSh0YXNrc1t0XS51cGRhdGVkKS5nZXRUaW1lKCkgOiBuZXcgRGF0ZSgpLmdldFRpbWUoKTsKICAgICAgICAgICAgICBpZiAoaXNOYU4ocmVhbFRzKSB8fCByZWFsVHMgPCAxMDAwMDAwMDAwKSByZWFsVHMgPSBuZXcgRGF0ZSgpLmdldFRpbWUoKTsKICAgICAgICAgICAgICBxdWV1ZS5wdXNoKHsKICAgICAgICAgICAgICAgIGlkOiAnZ3Rhc2tfJyArIHRhc2tzW3RdLmlkLAogICAgICAgICAgICAgICAgY29tbWFuZDogY2xlYW5Db21tYW5kLAogICAgICAgICAgICAgICAgc291cmNlOiAnYW5kcm9pZF90YXNrcycsCiAgICAgICAgICAgICAgICBldmVudFRpbWVzdGFtcDogcmVhbFRzLAogICAgICAgICAgICAgICAgdGltZXN0YW1wOiByZWFsVHMsCiAgICAgICAgICAgICAgICB1cGRhdGVkOiB0YXNrc1t0XS51cGRhdGVkIHx8IG51bGwsCiAgICAgICAgICAgICAgICBoYXJ2ZXN0ZWRBdDogbmV3IERhdGUoKS5nZXRUaW1lKCkKICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgICBUYXNrcy5UYXNrcy5yZW1vdmUobGlzdHNbbF0uaWQsIHRhc2tzW3RdLmlkKTsKICAgICAgICAgICAgfQogICAgICAgICAgfQogICAgICAgIH0KICAgICAgfQogICAgfQogIH0gY2F0Y2ggKGVycikge30KCiAgcHJvcHMuc2V0UHJvcGVydHkocXVldWVLZXksIEpTT04uc3RyaW5naWZ5KHF1ZXVlKSk7CiAgcmV0dXJuIHF1ZXVlOwp9CgpmdW5jdGlvbiBkb0dldChlKSB7CiAgdmFyIHN5bmNDb2RlID0gKGUgJiYgZS5wYXJhbWV0ZXIgJiYgZS5wYXJhbWV0ZXIuc3luY0NvZGUpID8gZS5wYXJhbWV0ZXIuc3luY0NvZGUgOiAnS1JPTk8tNzc0OSc7CiAgdmFyIHByb3BzID0gUHJvcGVydGllc1NlcnZpY2UuZ2V0U2NyaXB0UHJvcGVydGllcygpOwoKICBpZiAoZSAmJiBlLnBhcmFtZXRlciAmJiBlLnBhcmFtZXRlci5jbWQpIHsKICAgIHZhciBxS2V5ID0gJ1BFTkRJTkdfQ01EU18nICsgc3luY0NvZGU7CiAgICB2YXIgY3VyUSA9IEpTT04ucGFyc2UocHJvcHMuZ2V0UHJvcGVydHkocUtleSkgfHwgJ1tdJyk7CiAgICB2YXIgbm93TXMgPSBuZXcgRGF0ZSgpLmdldFRpbWUoKTsKICAgIGN1clEucHVzaCh7IGlkOiAndXJsXycgKyBub3dNcywgY29tbWFuZDogZS5wYXJhbWV0ZXIuY21kLCBldmVudFRpbWVzdGFtcDogbm93TXMsIHRpbWVzdGFtcDogbm93TXMgfSk7CiAgICBwcm9wcy5zZXRQcm9wZXJ0eShxS2V5LCBKU09OLnN0cmluZ2lmeShjdXJRKSk7CiAgfQoKICB2YXIgcGVuZGluZ0NvbW1hbmRzID0gaGFydmVzdEFsbEdvb2dsZVRhc2tzKHN5bmNDb2RlLCBwcm9wcyk7CiAgdmFyIHJhd1N0YXRlID0gcHJvcHMuZ2V0UHJvcGVydHkoJ1NUQVRFXycgKyBzeW5jQ29kZSk7CiAgdmFyIHBhcnNlZFN0YXRlID0gcmF3U3RhdGUgPyBKU09OLnBhcnNlKHJhd1N0YXRlKSA6IG51bGw7CiAgaWYgKHBhcnNlZFN0YXRlICYmIHBlbmRpbmdDb21tYW5kcy5sZW5ndGggPT09IDApIHsKICAgIGlmIChrcm9ub0FwcGx5WWllbGRzVG9TdGF0ZShwYXJzZWRTdGF0ZSwgbmV3IERhdGUoKS5nZXRUaW1lKCkpKSB7CiAgICAgIHByb3BzLnNldFByb3BlcnR5KCdTVEFURV8nICsgc3luY0NvZGUsIEpTT04uc3RyaW5naWZ5KHBhcnNlZFN0YXRlKSk7CiAgICB9CiAgfQogIHZhciBvdGFQYXlsb2FkID0gcHJvcHMuZ2V0UHJvcGVydHkoJ09UQV9QQVlMT0FEXycgKyBzeW5jQ29kZSk7CiAgdmFyIG90YVZlcnNpb24gPSBwcm9wcy5nZXRQcm9wZXJ0eSgnT1RBX1ZFUlNJT05fJyArIHN5bmNDb2RlKTsKCiAgcmV0dXJuIENvbnRlbnRTZXJ2aWNlLmNyZWF0ZVRleHRPdXRwdXQoSlNPTi5zdHJpbmdpZnkoewogICAgYnJpZGdlVmVyc2lvbjogJzYuNS45MycsCiAgICBzeW5jQ29kZTogc3luY0NvZGUsCiAgICBzdGF0ZTogcGFyc2VkU3RhdGUsCiAgICBvdGFWZXJzaW9uOiBvdGFWZXJzaW9uIHx8IG51bGwsCiAgICBvdGFQYXlsb2FkOiBvdGFQYXlsb2FkIHx8IG51bGwsCiAgICBwZW5kaW5nQ29tbWFuZHM6IHBlbmRpbmdDb21tYW5kcwogIH0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKfQoKZnVuY3Rpb24gZG9Qb3N0KGUpIHsKICB2YXIgYm9keSA9IEpTT04ucGFyc2UoZS5wb3N0RGF0YS5jb250ZW50cyk7CiAgdmFyIHN5bmNDb2RlID0gYm9keS5zeW5jQ29kZSB8fCAnS1JPTk8tNzc0OSc7CiAgdmFyIHByb3BzID0gUHJvcGVydGllc1NlcnZpY2UuZ2V0U2NyaXB0UHJvcGVydGllcygpOwogIHZhciBxS2V5ID0gJ1BFTkRJTkdfQ01EU18nICsgc3luY0NvZGU7CgogIGlmIChib2R5LmFjdGlvbiA9PT0gJ2Fja19jb21tYW5kcycgJiYgQXJyYXkuaXNBcnJheShib2R5LmNvbW1hbmRJZHMpKSB7CiAgICB2YXIgY3VycmVudFEgPSBKU09OLnBhcnNlKHByb3BzLmdldFByb3BlcnR5KHFLZXkpIHx8ICdbXScpOwogICAgdmFyIHJlbWFpbmluZyA9IGN1cnJlbnRRLmZpbHRlcihmdW5jdGlvbihpdGVtKSB7IHJldHVybiBib2R5LmNvbW1hbmRJZHMuaW5kZXhPZihpdGVtLmlkKSA9PT0gLTE7IH0pOwogICAgcHJvcHMuc2V0UHJvcGVydHkocUtleSwgSlNPTi5zdHJpbmdpZnkocmVtYWluaW5nKSk7CiAgICByZXR1cm4gQ29udGVudFNlcnZpY2UuY3JlYXRlVGV4dE91dHB1dChKU09OLnN0cmluZ2lmeSh7IG9rOiB0cnVlIH0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKICB9CgogIGlmIChib2R5LmFjdGlvbiA9PT0gJ3B1Ymxpc2hfb3RhJyAmJiBib2R5Lm90YVBheWxvYWQpIHsKICAgIHByb3BzLnNldFByb3BlcnR5KCdPVEFfUEFZTE9BRF8nICsgc3luY0NvZGUsIGJvZHkub3RhUGF5bG9hZCk7CiAgICBwcm9wcy5zZXRQcm9wZXJ0eSgnT1RBX1ZFUlNJT05fJyArIHN5bmNDb2RlLCBib2R5Lm90YVZlcnNpb24gfHwgJ09UQS1MaXZlJyk7CiAgICByZXR1cm4gQ29udGVudFNlcnZpY2UuY3JlYXRlVGV4dE91dHB1dChKU09OLnN0cmluZ2lmeSh7IG9rOiB0cnVlLCBvdGFQdWJsaXNoZWQ6IHRydWUgfSkpLnNldE1pbWVUeXBlKENvbnRlbnRTZXJ2aWNlLk1pbWVUeXBlLkpTT04pOwogIH0KCiAgaWYgKGJvZHkuc3RhdGUpIHsKICAgIHByb3BzLnNldFByb3BlcnR5KCdTVEFURV8nICsgc3luY0NvZGUsIEpTT04uc3RyaW5naWZ5KGJvZHkuc3RhdGUpKTsKICB9CiAgcmV0dXJuIENvbnRlbnRTZXJ2aWNlLmNyZWF0ZVRleHRPdXRwdXQoSlNPTi5zdHJpbmdpZnkoeyBvazogdHJ1ZSB9KSkuc2V0TWltZVR5cGUoQ29udGVudFNlcnZpY2UuTWltZVR5cGUuSlNPTik7Cn0K')));
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => spawnFloatingBurst('📋 Script Apps Script v6.5.93 copiado', true));
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          spawnFloatingBurst('📋 Script Apps Script v6.5.93 copiado', true);
+        }
+      } catch (e) {
+        spawnFloatingBurst('⚠️ No se pudo copiar el script', false);
+      }
     }
     function copySyncCodeToClipboard() {
       const code = String(state.syncCode || '').trim();
@@ -1605,7 +1622,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             const acc = mergedAccounts.find(a => a.id === tx.accountId) || mergedAccounts[0];
             if (acc) {
               const cur = tx.currency || 'UYU';
-              const signed = (tx.type === 'income' ? 1 : -1) * amt;
+              const signed = (tx.type === 'yield' ? ((tx.yieldSign === -1) ? -1 : 1) : (tx.type === 'income' ? 1 : -1)) * amt;
               if (acc.currency === cur) acc.balance = Number((acc.balance + signed).toFixed(2));
               else if (cur === 'USD' && acc.currency === 'UYU') acc.balance = Number((acc.balance + signed * rate).toFixed(2));
               else if (cur === 'UYU' && acc.currency === 'USD') acc.balance = Number((acc.balance + signed / rate).toFixed(2));
@@ -1706,22 +1723,32 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (!Array.isArray(pendingList) || pendingList.length === 0) return 0;
       if (!Array.isArray(state.processedCommandIds)) state.processedCommandIds = [];
       if (!Array.isArray(state.externalCommandHistory)) state.externalCommandHistory = [];
+      const normalizedItems = pendingList.map(item => {
+        const isObj = (typeof item === 'object' && item !== null);
+        const cmdId = isObj ? (item.id || ('cmd_' + (item.eventTimestamp || item.timestamp || Date.now()))) : ('raw_' + btoa(unescape(encodeURIComponent(String(item)))).slice(0, 16));
+        const rawCmd = isObj ? (item.command || item.text || item.title || '') : String(item || '');
+        const parsedTs = isObj ? (Number(item.eventTimestamp || item.createdTimestamp || item.timestamp) || (item.updated ? Date.parse(item.updated) : 0) || Date.now()) : Date.now();
+        return { cmdId, rawCmd, cmdTs: (parsedTs > 1000000000 ? parsedTs : Date.now()) };
+      }).sort((a, b) => a.cmdTs - b.cmdTs);
+
       const newlyProcessedIds = []; let executedCount = 0;
-      for (const item of pendingList) {
-        const cmdId = (typeof item === 'object' && item !== null) ? (item.id || ('cmd_' + item.timestamp)) : ('raw_' + btoa(unescape(encodeURIComponent(String(item)))).slice(0, 16));
-        const rawCmd = (typeof item === 'object' && item !== null) ? (item.command || item.text || item.title || '') : String(item || '');
-        if (!rawCmd.trim() || state.processedCommandIds.includes(cmdId)) continue;
-        const cleanCmd = rawCmd.replace(/^(?:tarea\s+|en\s+krono\s+|krono[:\s,-]*)+/i, '').trim();
+      for (const entry of normalizedItems) {
+        if (!entry.rawCmd.trim() || state.processedCommandIds.includes(entry.cmdId)) continue;
+        const cleanCmd = entry.rawCmd.replace(/^(?:tarea\s+|en\s+krono\s+|krono[:\s,-]*)+/i, '').trim();
         if (cleanCmd) {
-          await processGeminiCommand(cleanCmd, true);
-          state.processedCommandIds.push(cmdId);
+          // Cálculo previo obligatorio de intereses pendientes hasta el horario real del movimiento
+          processAllYieldAccounts(entry.cmdTs, true, true);
+          await processGeminiCommand(cleanCmd, true, entry.cmdTs);
+          state.processedCommandIds.push(entry.cmdId);
           if (state.processedCommandIds.length > 200) state.processedCommandIds.shift();
-          state.externalCommandHistory.unshift({ id: cmdId, command: cleanCmd, date: new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' }) });
+          state.externalCommandHistory.unshift({ id: entry.cmdId, command: cleanCmd, date: formatTxDateDisplay(new Date(entry.cmdTs)) });
           if (state.externalCommandHistory.length > 10) state.externalCommandHistory.pop();
-          newlyProcessedIds.push(cmdId); executedCount++;
+          newlyProcessedIds.push(entry.cmdId); executedCount++;
         }
       }
       if (executedCount > 0) {
+        // Completar cualquier rendimiento devengado entre la última tarea y el momento actual
+        processAllYieldAccounts(Date.now(), true, true);
         saveState(true, true);
         spawnFloatingBurst(`🤖 Google Tasks (${executedCount})`, true);
         if (state.cloudWebhookUrl) {
@@ -1765,6 +1792,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             pulseSyncDot(); render();
           }
         }
+        processAllYieldAccounts(Date.now(), !manual);
         isPollingBridge = false;
         if (manual) { if (executed === 0) spawnFloatingBurst('🔄 Google Tasks al día', true); render(); }
       } catch (e) {
@@ -1910,6 +1938,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       await pullFromCloudBridge(manual);
       await pullStateFromGitHubCloud(manual);
       autoCreditLegacyReceivedLoans(false);
+      processAllYieldAccounts(Date.now(), false);
       processAutoRecurringExpenses(false);
       if (state.autoCheckOta || manual) await checkGitHubReleaseOtaUpdate(manual);
     }
@@ -2023,7 +2052,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
     function getTotals(monthKey = null) {
       const rate = Number(state.exchangeRate) || 41.5;
       const targetMk = monthKey || ui.selectedMonth || getCurrentMonthKey();
-      let totalUYU = 0, monthIncomeUYU = 0, monthExpenseUYU = 0;
+      let totalUYU = 0, monthIncomeUYU = 0, monthExpenseUYU = 0, monthYieldUYU = 0;
       (Array.isArray(state.accounts) ? state.accounts : []).forEach(a => {
         totalUYU += a.currency === 'USD' ? a.balance * rate : a.balance;
       });
@@ -2031,6 +2060,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
       monthTxs.forEach(t => {
         if (t.type === 'transfer') return;
         const v = t.currency === 'USD' ? t.amount * rate : t.amount;
+        if (t.type === 'yield') {
+          monthYieldUYU += (t.yieldSign === -1 ? -v : v);
+          return;
+        }
         if (t.type === 'income') monthIncomeUYU += v;
         else monthExpenseUYU += v;
       });
@@ -2041,17 +2074,353 @@ input[type=number]::-webkit-outer-spin-button:hover {
         totalUSD: totalUYU / rate,
         monthIncomeUYU,
         monthExpenseUYU,
+        monthYieldUYU: Number(monthYieldUYU.toFixed(2)),
         savingsRate: monthIncomeUYU > 0 ? Math.max(0, Math.round(((monthIncomeUYU - monthExpenseUYU) / monthIncomeUYU) * 100)) : 0
       };
     }
     function formatMoney(amount, currency = 'UYU') { return (currency === 'USD' ? 'US$ ' : '$ ') + Number(amount || 0).toLocaleString('es-UY', { maximumFractionDigits: currency === 'USD' ? 2 : 0 }); }
+    function formatMoneyExact(amount, currency = 'UYU') { return (currency === 'USD' ? 'US$ ' : '$ ') + Number(amount || 0).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function formatAccountBalance(acc) {
+      if (!acc) return formatMoney(0, 'UYU');
+      if (acc.yieldEnabled) return formatMoneyExact(acc.balance, acc.currency || 'UYU');
+      return formatMoney(acc.balance, acc.currency || 'UYU');
+    }
+
+    // === CUENTAS REMUNERADAS (ESTILO MERCADO PAGO URUGUAY — MOTOR DE RENDIMIENTO DIARIO) ===
+    const UYT_OFFSET_MS = -3 * 3600 * 1000;
+
+    function toUytParts(tsMs = Date.now()) {
+      const d = new Date(Number(tsMs) + UYT_OFFSET_MS);
+      return {
+        year: d.getUTCFullYear(),
+        month0: d.getUTCMonth(),
+        day: d.getUTCDate(),
+        dow: d.getUTCDay(),
+        hour: d.getUTCHours(),
+        minute: d.getUTCMinutes(),
+        second: d.getUTCSeconds()
+      };
+    }
+    function formatUytDateKey(tsMs = Date.now()) {
+      const p = toUytParts(tsMs);
+      return `${p.year}-${String(p.month0 + 1).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+    }
+    function uytWallToUtcMs(y, m0, d, hh = 0, mm = 0, ss = 0) {
+      return Date.UTC(y, m0, d, hh, mm, ss) - UYT_OFFSET_MS;
+    }
+    function parseDateKeyParts(dk) {
+      const m = String(dk || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      return { y: parseInt(m[1], 10), m0: parseInt(m[2], 10) - 1, d: parseInt(m[3], 10) };
+    }
+    function addDaysDateKey(dk, deltaDays) {
+      const p = parseDateKeyParts(dk);
+      if (!p) return dk;
+      const dt = new Date(Date.UTC(p.y, p.m0, p.d + deltaDays));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    function diffDateKeysDays(dkStart, dkEnd) {
+      const a = parseDateKeyParts(dkStart), b = parseDateKeyParts(dkEnd);
+      if (!a || !b) return 0;
+      return Math.round((Date.UTC(b.y, b.m0, b.d) - Date.UTC(a.y, a.m0, a.d)) / 86400000);
+    }
+    function getUruguayEasterDateKey(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31);
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+    function getUruguayHolidaysSet(year) {
+      const easter = getUruguayEasterDateKey(year);
+      return new Set([
+        `${year}-01-01`, `${year}-01-06`, `${year}-04-19`, `${year}-05-01`,
+        `${year}-05-18`, `${year}-06-19`, `${year}-07-18`, `${year}-08-25`,
+        `${year}-10-12`, `${year}-11-02`, `${year}-12-25`,
+        addDaysDateKey(easter, -48), // Lunes de Carnaval
+        addDaysDateKey(easter, -47), // Martes de Carnaval
+        addDaysDateKey(easter, -3),  // Jueves de Turismo
+        addDaysDateKey(easter, -2)   // Viernes de Turismo
+      ]);
+    }
+    function isUruguayBusinessDay(dk) {
+      const p = parseDateKeyParts(dk);
+      if (!p) return false;
+      const dow = new Date(Date.UTC(p.y, p.m0, p.d)).getUTCDay();
+      if (dow === 0 || dow === 6) return false;
+      return !getUruguayHolidaysSet(p.y).has(dk);
+    }
+    function isYieldCreditingDay(dk, businessDaysOnly = true) {
+      return businessDaysOnly ? isUruguayBusinessDay(dk) : true;
+    }
+    function getNextCreditingDateKey(fromDk, businessDaysOnly = true) {
+      let cur = addDaysDateKey(fromDk, 1);
+      for (let i = 0; i < 30; i++) {
+        if (isYieldCreditingDay(cur, businessDaysOnly)) return cur;
+        cur = addDaysDateKey(cur, 1);
+      }
+      return cur;
+    }
+    function getCutoffUtcMs(dk, cutoffStr = '16:00') {
+      const p = parseDateKeyParts(dk);
+      if (!p) return Date.now();
+      const cm = String(cutoffStr || '16:00').match(/^(\d{1,2}):(\d{2})$/);
+      const hh = cm ? Math.max(0, Math.min(23, parseInt(cm[1], 10))) : 16;
+      const mm = cm ? Math.max(0, Math.min(59, parseInt(cm[2], 10))) : 0;
+      return uytWallToUtcMs(p.y, p.m0, p.d, hh, mm, 0);
+    }
+    function getCreditUtcMs(dk) {
+      const p = parseDateKeyParts(dk);
+      if (!p) return Date.now();
+      return uytWallToUtcMs(p.y, p.m0, p.d, 0, 1, 0);
+    }
+    function getTxSignedDeltaForAccount(tx, acc) {
+      if (!tx || !acc) return 0;
+      const accId = String(acc.id);
+      const rate = Number(state.exchangeRate) || 41.5;
+      const amt = Math.abs(Number(tx.amount) || 0);
+      if (amt <= 0) return 0;
+      const cur = tx.currency || 'UYU';
+      const toAccCur = (val, srcCur) => {
+        if (acc.currency === srcCur) return val;
+        if (srcCur === 'USD' && acc.currency === 'UYU') return val * rate;
+        if (srcCur === 'UYU' && acc.currency === 'USD') return val / rate;
+        return val;
+      };
+      if (tx.type === 'transfer') {
+        if (String(tx.fromAccountId) === accId) return -Math.abs(Number(tx.fromAmount ?? amt) || 0);
+        if (String(tx.toAccountId) === accId) return +Math.abs(Number(tx.toAmount ?? amt) || 0);
+        return 0;
+      }
+      if (/^card_|^debt_ledger|^loan_ledger/i.test(String(tx.accountId || ''))) return 0;
+      if (tx.category === 'Ahorro' && typeof tx.accountName === 'string' && tx.accountName.includes(' → ')) {
+        const parts = tx.accountName.split(' → ');
+        const originName = normalizeStr(parts[0] || '');
+        const originAcc = (state.accounts || []).find(a => normalizeStr(a.name) === originName) || findAccountMentionInText(parts[0] || '');
+        const destId = String(tx.accountId || '');
+        if (originAcc && String(originAcc.id) !== destId) {
+          if (accId === destId) return +toAccCur(amt, cur);
+          if (accId === String(originAcc.id)) return -toAccCur(amt, cur);
+          return 0;
+        }
+      }
+      if (String(tx.accountId || '') !== accId) return 0;
+      if (tx.type === 'yield') return ((tx.yieldSign === -1) ? -1 : 1) * toAccCur(amt, cur);
+      if (tx.type === 'income') return +toAccCur(amt, cur);
+      if (tx.type === 'expense') return -toAccCur(amt, cur);
+      return 0;
+    }
+    function getAccountBalanceAtTimestamp(acc, targetTsMs) {
+      if (!acc) return 0;
+      let bal = Number(acc.balance) || 0;
+      const txs = Array.isArray(state.transactions) ? state.transactions : [];
+      for (let i = 0; i < txs.length; i++) {
+        const tx = txs[i];
+        if (!tx) continue;
+        const txTs = Number(tx.timestamp) || 0;
+        if (txTs > targetTsMs) {
+          const delta = getTxSignedDeltaForAccount(tx, acc);
+          if (delta !== 0) bal -= delta;
+        }
+      }
+      return Number(bal.toFixed(4));
+    }
+    function processYieldForAccount(acc, upToMs = Date.now()) {
+      if (!acc || !acc.yieldEnabled) return { creditedCount: 0, totalCredited: 0 };
+      const annualRate = Math.max(0, Number(acc.yieldAnnualRate) || 0);
+      if (annualRate <= 0) return { creditedCount: 0, totalCredited: 0 };
+      const cutoffStr = acc.yieldCutoffTime || '16:00';
+      const bizOnly = acc.yieldBusinessDaysOnly !== false;
+      let startTs = Number(acc.yieldStartTs) || 0;
+      if (startTs <= 1000000000) {
+        if (acc.yieldStartDate && parseDateKeyParts(acc.yieldStartDate)) {
+          const sp = parseDateKeyParts(acc.yieldStartDate);
+          startTs = uytWallToUtcMs(sp.y, sp.m0, sp.d, 0, 0, 0);
+        } else {
+          startTs = Date.now();
+        }
+        acc.yieldStartTs = startTs;
+        acc.yieldStartDate = formatUytDateKey(startTs);
+      }
+      const startDk = acc.yieldStartDate || formatUytDateKey(startTs);
+      const upToDk = formatUytDateKey(upToMs);
+      let cutoffDk = (acc.yieldLastProcessedDate && acc.yieldLastProcessedDate >= startDk)
+        ? acc.yieldLastProcessedDate
+        : startDk;
+
+      if (!Array.isArray(state.transactions)) state.transactions = [];
+      const delMap = (state.deletedIds && typeof state.deletedIds === 'object') ? state.deletedIds : {};
+      const dailyRate = (annualRate / 100) / 365;
+      let creditedCount = 0;
+      let totalCredited = 0;
+      let steps = 0;
+
+      while (cutoffDk <= upToDk && steps < 400) {
+        steps++;
+        if (bizOnly && !isUruguayBusinessDay(cutoffDk)) {
+          cutoffDk = addDaysDateKey(cutoffDk, 1);
+          continue;
+        }
+        const cutoffTs = getCutoffUtcMs(cutoffDk, cutoffStr);
+        if (cutoffTs < startTs) {
+          cutoffDk = addDaysDateKey(cutoffDk, 1);
+          continue;
+        }
+        const creditDk = getNextCreditingDateKey(cutoffDk, bizOnly);
+        const creditTs = getCreditUtcMs(creditDk);
+        if (creditTs > upToMs) break;
+
+        const yieldTxId = `tx_yield_${acc.id}_${creditDk}`;
+        const alreadyExists = state.transactions.some(t => t && t.id === yieldTxId);
+        const wasDeleted = Boolean(delMap[yieldTxId] && delMap[yieldTxId] >= creditTs);
+
+        if (!alreadyExists && !wasDeleted) {
+          const daysCount = Math.max(1, diffDateKeysDays(cutoffDk, creditDk));
+          const baseBal = getAccountBalanceAtTimestamp(acc, cutoffTs);
+          const rawInterest = baseBal > 0 ? baseBal * (Math.pow(1 + dailyRate, daysCount) - 1) : 0;
+          const interestAmt = Number(rawInterest.toFixed(2));
+          if (interestAmt >= 0.01) {
+            acc.balance = Number((acc.balance + interestAmt).toFixed(2));
+            const title = daysCount > 1
+              ? `📈 Rendimiento ${acc.name} (${daysCount} días • ${annualRate}% TNA)`
+              : `📈 Rendimiento diario ${acc.name} (${annualRate}% TNA)`;
+            state.transactions.unshift({
+              id: yieldTxId,
+              title,
+              amount: interestAmt,
+              currency: acc.currency || 'UYU',
+              type: 'yield',
+              yieldSign: 1,
+              isAutoYield: true,
+              category: 'Rendimientos',
+              accountId: acc.id,
+              accountName: acc.name,
+              date: formatTxDateDisplay(new Date(creditTs)),
+              timestamp: creditTs,
+              yieldCutoffDate: cutoffDk,
+              yieldCreditDate: creditDk,
+              yieldCutoffTs: cutoffTs,
+              yieldDays: daysCount,
+              yieldRate: annualRate,
+              yieldBaseBalance: Number(baseBal.toFixed(2)),
+              updatedAt: Date.now()
+            });
+            creditedCount++;
+            totalCredited = Number((totalCredited + interestAmt).toFixed(2));
+          }
+        }
+        acc.yieldLastProcessedDate = creditDk;
+        acc.updatedAt = Date.now();
+        cutoffDk = creditDk;
+      }
+      return { creditedCount, totalCredited };
+    }
+    function recalculateYieldsForAccountFrom(acc, affectedTsMs, upToMs = Date.now()) {
+      if (!acc || !acc.yieldEnabled) return { creditedCount: 0, totalCredited: 0, recalculated: false };
+      const accId = String(acc.id);
+      const cutoffStr = acc.yieldCutoffTime || '16:00';
+      const affectedDk = formatUytDateKey(affectedTsMs);
+      const lastProcDk = acc.yieldLastProcessedDate || '';
+      const hasAffectedAutoTxs = (state.transactions || []).some(t =>
+        t && t.isAutoYield && String(t.accountId) === accId &&
+        ((Number(t.yieldCutoffTs) || Number(t.timestamp) || 0) >= affectedTsMs)
+      );
+      const lastProcAffected = Boolean(lastProcDk && getCutoffUtcMs(lastProcDk, cutoffStr) >= affectedTsMs);
+      if (!hasAffectedAutoTxs && !lastProcAffected) {
+        const res = processYieldForAccount(acc, upToMs);
+        return { ...res, recalculated: false };
+      }
+
+      let earliestCutoffDk = affectedDk;
+      const keptTxs = [];
+      for (const t of (state.transactions || [])) {
+        if (t && t.isAutoYield && String(t.accountId) === accId) {
+          const cTs = Number(t.yieldCutoffTs) || Number(t.timestamp) || 0;
+          if (cTs >= affectedTsMs) {
+            const delta = getTxSignedDeltaForAccount(t, acc);
+            acc.balance = Number((acc.balance - delta).toFixed(2));
+            if (t.yieldCutoffDate && t.yieldCutoffDate < earliestCutoffDk) {
+              earliestCutoffDk = t.yieldCutoffDate;
+            }
+            if (state.deletedIds && state.deletedIds[t.id]) delete state.deletedIds[t.id];
+            continue;
+          }
+        }
+        keptTxs.push(t);
+      }
+      state.transactions = keptTxs;
+
+      const startDk = acc.yieldStartDate || formatUytDateKey(acc.yieldStartTs || Date.now());
+      acc.yieldLastProcessedDate = (earliestCutoffDk <= startDk) ? '' : earliestCutoffDk;
+
+      const res = processYieldForAccount(acc, upToMs);
+      state.transactions.sort((a, b) => (Number(b.timestamp || b.createdAt || 0)) - (Number(a.timestamp || a.createdAt || 0)));
+      return { ...res, recalculated: true };
+    }
+    function processAllYieldAccounts(upToMs = Date.now(), silent = false, skipSave = false) {
+      const accs = Array.isArray(state.accounts) ? state.accounts : [];
+      const rate = Number(state.exchangeRate) || 41.5;
+      let totalCount = 0, totalUYU = 0;
+      accs.forEach(a => {
+        if (!a || !a.yieldEnabled) return;
+        const r = processYieldForAccount(a, upToMs);
+        if (r.creditedCount > 0) {
+          totalCount += r.creditedCount;
+          totalUYU += (a.currency === 'USD' ? r.totalCredited * rate : r.totalCredited);
+        }
+      });
+      if (totalCount > 0) {
+        state.transactions.sort((a, b) => (Number(b.timestamp || b.createdAt || 0)) - (Number(a.timestamp || a.createdAt || 0)));
+        if (!skipSave) saveState(true, true);
+        if (!silent) {
+          spawnFloatingBurst(`📈 Rendimientos acreditados (+${formatMoneyExact(totalUYU, 'UYU')})`, true);
+        }
+      }
+      return { totalCount, totalUYU: Number(totalUYU.toFixed(2)) };
+    }
+    function getAccountYieldStats(acc, monthKey = ui.selectedMonth) {
+      if (!acc) return { totalYield: 0, monthYield: 0, estDaily: 0, count: 0 };
+      const accId = String(acc.id);
+      const targetMk = monthKey || getCurrentMonthKey();
+      let totalYield = 0, monthYield = 0, count = 0;
+      (Array.isArray(state.transactions) ? state.transactions : []).forEach(t => {
+        if (!t || t.type !== 'yield' || String(t.accountId) !== accId) return;
+        const signed = getTxSignedDeltaForAccount(t, acc);
+        totalYield += signed;
+        if (getTxMonthKey(t) === targetMk) monthYield += signed;
+        count++;
+      });
+      const annualRate = Math.max(0, Number(acc.yieldAnnualRate) || 0);
+      const estDaily = (acc.yieldEnabled && acc.balance > 0 && annualRate > 0)
+        ? acc.balance * ((annualRate / 100) / 365)
+        : 0;
+      return {
+        totalYield: Number(totalYield.toFixed(2)),
+        monthYield: Number(monthYield.toFixed(2)),
+        estDaily: Number(estDaily.toFixed(2)),
+        count
+      };
+    }
     function addTransaction({ title, amount, currency = 'UYU', type = 'expense', category = 'Comida y Súper', accountId = null, fromExternal = false, isDebtSettlement = false, customTimestamp = null, skipSave = false, customId = null }) {
       const numAmount = Math.abs(Number(amount) || 0); if (numAmount <= 0) return null;
       const rate = Number(state.exchangeRate) || 41.5;
       const normTitle = normalizeStr(title || '');
       const isSavingsIntent = /\b(ahorr[eo]|ahorrar|ahorro|pase a ahorro|reserve|reservar)\b/i.test(normTitle);
 
+      const txDateObj = (customTimestamp && Number(customTimestamp) > 1000000000) ? new Date(Number(customTimestamp)) : new Date();
+      const txTsVal = txDateObj.getTime();
       let targetAcc = state.accounts.find(a => a.id === accountId) || state.accounts[0];
+      if (targetAcc && targetAcc.yieldEnabled) processYieldForAccount(targetAcc, txTsVal);
       if (isSavingsIntent) {
         const savAcc = pickBestAccountForCurrency(currency, true);
         if (savAcc) targetAcc = savAcc;
@@ -2078,7 +2447,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
         else if (currency === 'UYU' && targetAcc.currency === 'USD') targetAcc.balance += delta / rate;
       }
 
-      const txDateObj = (customTimestamp && Number(customTimestamp) > 1000000000) ? new Date(Number(customTimestamp)) : new Date();
       const originRef = isSavingsIntent ? pickOriginAccountForSavings(targetAcc) : null;
       const accDisplay = (isSavingsIntent && originRef && targetAcc && originRef.id !== targetAcc.id)
         ? `${originRef.name} → ${targetAcc.name}`
@@ -2097,6 +2465,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ...(isDebtSettlement ? { isDebtSettlement: true } : {})
       };
       state.transactions.unshift(tx);
+      if (targetAcc && targetAcc.yieldEnabled) recalculateYieldsForAccountFrom(targetAcc, txTsVal, Date.now());
+      if (originRef && originRef.yieldEnabled && (!targetAcc || originRef.id !== targetAcc.id)) recalculateYieldsForAccountFrom(originRef, txTsVal, Date.now());
       if (!skipSave) {
         spawnFloatingBurst(`${tx.type === 'income' ? '+' : '-'}${formatMoney(numAmount, currency)} (${targetAcc ? targetAcc.name.split(' ')[0] : ''})`, tx.type === 'income');
         saveState(true, true);
@@ -2662,7 +3032,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       const acc = resolveMatchingAccountForTx(tx);
       if (acc) {
-        const signed = (tx.type === 'income' ? 1 : -1) * amt;
+        const signed = (tx.type === 'yield' ? ((tx.yieldSign === -1) ? -1 : 1) : (tx.type === 'income' ? 1 : -1)) * amt;
         if (acc.currency === cur) acc.balance = Number((acc.balance + signed).toFixed(2));
         else if (cur === 'USD' && acc.currency === 'UYU') acc.balance = Number((acc.balance + signed * rate).toFixed(2));
         else if (cur === 'UYU' && acc.currency === 'USD') acc.balance = Number((acc.balance + signed / rate).toFixed(2));
@@ -2720,6 +3090,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
       // Apply new effect to accounts
       applyTxEffectToAccounts(updatedTx, 1);
       state.transactions[idx] = updatedTx;
+      const oldAccRef = resolveMatchingAccountForTx(oldTx);
+      const minAffectedTs = Math.min(Number(oldTx.timestamp) || Date.now(), Number(updatedTx.timestamp) || Date.now());
+      if (oldAccRef && oldAccRef.yieldEnabled) recalculateYieldsForAccountFrom(oldAccRef, minAffectedTs, Date.now());
+      if (targetAcc && targetAcc.yieldEnabled && (!oldAccRef || targetAcc.id !== oldAccRef.id)) recalculateYieldsForAccountFrom(targetAcc, minAffectedTs, Date.now());
       ui.editingTxId = null;
       spawnFloatingBurst(`✏️ ${updatedTx.title} (${formatMoney(updatedTx.amount, updatedTx.currency)})`, updatedTx.type === 'income');
       saveState(true, true);
@@ -2755,6 +3129,17 @@ input[type=number]::-webkit-outer-spin-button:hover {
             });
           }
           state.transactions.splice(curIdx, 1);
+          if (removedTx && removedTx.type !== 'yield') {
+            const delTs = Number(removedTx.timestamp) || Date.now();
+            if (isTransfer) {
+              const fAcc = state.accounts.find(a => a.id === removedTx.fromAccountId);
+              const tAcc = state.accounts.find(a => a.id === removedTx.toAccountId);
+              if (fAcc && fAcc.yieldEnabled) recalculateYieldsForAccountFrom(fAcc, delTs, Date.now());
+              if (tAcc && tAcc.yieldEnabled) recalculateYieldsForAccountFrom(tAcc, delTs, Date.now());
+            } else if (touchedAcc && touchedAcc.yieldEnabled) {
+              recalculateYieldsForAccountFrom(touchedAcc, delTs, Date.now());
+            }
+          }
           if (ui.editingTxId === txId) ui.editingTxId = null;
           state.updatedAt = Date.now();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -2773,30 +3158,178 @@ input[type=number]::-webkit-outer-spin-button:hover {
       spawnFloatingBurst('📥 CSV exportado', true);
     }
     function clearAllTransactions() { openConfirmModal({ title: '🗑️ Vaciar Historial', message: '¿Seguro que querés vaciar todo el historial de movimientos?', confirmText: 'Vaciar Todo', danger: true, onConfirm: () => { (state.transactions || []).slice(0, 200).forEach(t => { if (t && t.id) recordDeletedId(t.id); }); state.transactions = []; saveState(true, true); spawnFloatingBurst('🗑️ Historial vaciado', false); } }); }
+    function openNewAccountModal() {
+      ui.editingAccountId = null;
+      ui.showNewAccountModal = true;
+      render();
+    }
+    function openEditAccountModal(accId) {
+      const a = (state.accounts || []).find(x => x.id === accId);
+      if (!a) return;
+      ui.editingAccountId = accId;
+      ui.showNewAccountModal = true;
+      render();
+    }
     function createAccount(e) {
       if (e) e.preventDefault();
-      const name = document.getElementById('acc-name').value.trim(); if (!name) return;
-      state.accounts.push({ id: 'acc_' + Date.now(), name, currency: document.getElementById('acc-currency').value, balance: parseFloat(document.getElementById('acc-balance').value) || 0, icon: document.getElementById('acc-icon').value.trim() || '🏦' });
-      ui.showNewAccountModal = false; saveState(true, true);
+      const name = (document.getElementById('acc-name').value || '').trim(); if (!name) return;
+      const currency = document.getElementById('acc-currency').value || 'UYU';
+      const icon = (document.getElementById('acc-icon').value || '').trim() || '🏦';
+      const yieldEnabled = Boolean(document.getElementById('acc-yield-enabled') && document.getElementById('acc-yield-enabled').checked);
+      const rawRate = parseFloat(String(document.getElementById('acc-yield-rate') ? document.getElementById('acc-yield-rate').value : '5.75').replace(',', '.'));
+      const yieldAnnualRate = (!isNaN(rawRate) && rawRate >= 0) ? Number(rawRate.toFixed(2)) : 5.75;
+      const yieldCutoffTime = (document.getElementById('acc-yield-cutoff') ? document.getElementById('acc-yield-cutoff').value : '16:00') || '16:00';
+      const yieldBusinessDaysOnly = document.getElementById('acc-yield-bizdays') ? Boolean(document.getElementById('acc-yield-bizdays').checked) : true;
+
+      if (ui.editingAccountId) {
+        const existing = (state.accounts || []).find(a => a.id === ui.editingAccountId);
+        if (existing) {
+          const wasEnabled = Boolean(existing.yieldEnabled);
+          if (wasEnabled) processYieldForAccount(existing, Date.now());
+          const oldName = existing.name;
+          existing.name = name;
+          existing.currency = currency;
+          existing.icon = icon;
+          existing.yieldEnabled = yieldEnabled;
+          existing.yieldAnnualRate = yieldAnnualRate;
+          existing.yieldCutoffTime = yieldCutoffTime;
+          existing.yieldBusinessDaysOnly = yieldBusinessDaysOnly;
+          if (yieldEnabled && !wasEnabled) {
+            existing.yieldStartTs = Date.now();
+            existing.yieldStartDate = formatUytDateKey(existing.yieldStartTs);
+            existing.yieldLastProcessedDate = '';
+          }
+          existing.updatedAt = Date.now();
+          if (oldName !== name) {
+            (state.transactions || []).forEach(t => { if (t.accountId === existing.id) t.accountName = name; });
+          }
+          spawnFloatingBurst(yieldEnabled ? `📈 ${name} (${yieldAnnualRate}% TNA)` : `✅ ${name} actualizada`, true);
+        }
+      } else {
+        const nowTs = Date.now();
+        const bal = parseFloat(document.getElementById('acc-balance').value) || 0;
+        state.accounts.push({
+          id: 'acc_' + nowTs,
+          name,
+          currency,
+          balance: Number(bal.toFixed(2)),
+          icon,
+          yieldEnabled,
+          yieldAnnualRate,
+          yieldCutoffTime,
+          yieldBusinessDaysOnly,
+          ...(yieldEnabled ? { yieldStartTs: nowTs, yieldStartDate: formatUytDateKey(nowTs), yieldLastProcessedDate: '' } : {}),
+          createdAt: nowTs,
+          updatedAt: nowTs
+        });
+        spawnFloatingBurst(yieldEnabled ? `📈 Cuenta ${name} (${yieldAnnualRate}% TNA)` : `🏦 Cuenta ${name} creada`, true);
+      }
+      ui.showNewAccountModal = false;
+      ui.editingAccountId = null;
+      saveState(true, true);
     }
-    function handleTransferSubmit(e) {
+    function openReconcileYieldModal(accId) {
+      const a = (state.accounts || []).find(x => x.id === accId);
+      if (!a) return;
+      if (a.yieldEnabled) {
+        const res = processYieldForAccount(a, Date.now());
+        if (res.creditedCount > 0) saveState(true, true);
+      }
+      ui.reconcileYieldAccId = accId;
+      ui.showReconcileYieldModal = true;
+      render();
+      setTimeout(() => {
+        const inp = document.getElementById('ry-real-balance');
+        if (inp) { inp.focus(); inp.select(); }
+      }, 40);
+    }
+    function updateReconcileYieldPreview() {
+      const a = (state.accounts || []).find(x => x.id === ui.reconcileYieldAccId);
+      const inp = document.getElementById('ry-real-balance');
+      const box = document.getElementById('ry-diff-preview');
+      if (!a || !inp || !box) return;
+      const val = parseFloat(String(inp.value || '').replace(',', '.'));
+      if (isNaN(val)) {
+        box.textContent = 'Ingresá el saldo exacto que ves en Mercado Pago.';
+        box.className = 'text-xs mono rounded-xl px-3 py-2 border bg-slate-950/60 border-white/15 text-slate-300';
+        return;
+      }
+      const diff = Number((val - (Number(a.balance) || 0)).toFixed(2));
+      if (Math.abs(diff) < 0.01) {
+        box.textContent = '✅ Tu saldo ya coincide exacto con Mercado Pago ($ 0,00 de diferencia).';
+        box.className = 'text-xs mono rounded-xl px-3 py-2 border bg-emerald-500/15 border-emerald-400/35 text-emerald-200';
+      } else {
+        const signStr = diff > 0 ? '+' : '-';
+        box.textContent = `Ajuste de rendimiento a registrar: ${signStr}${formatMoneyExact(Math.abs(diff), a.currency || 'UYU')}`;
+        box.className = 'text-xs mono font-bold rounded-xl px-3 py-2 border ' + (diff > 0 ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-amber-500/15 border-amber-400/40 text-amber-200');
+      }
+    }
+    function handleReconcileYieldSubmit(e) {
       if (e) e.preventDefault();
-      const fromId = document.getElementById('tr-from').value, toId = document.getElementById('tr-to').value, amount = Math.abs(parseFloat(document.getElementById('tr-amount').value) || 0);
-      if (!fromId || !toId || fromId === toId || amount <= 0) return;
-      const f = state.accounts.find(a => a.id === fromId), t = state.accounts.find(a => a.id === toId); if (!f || !t) return;
+      const a = (state.accounts || []).find(x => x.id === ui.reconcileYieldAccId);
+      if (!a) return;
+      const rawVal = parseFloat(String(document.getElementById('ry-real-balance').value || '').replace(',', '.'));
+      if (isNaN(rawVal)) return;
+      if (a.yieldEnabled) processYieldForAccount(a, Date.now());
+      const realBal = Number(rawVal.toFixed(2));
+      const diff = Number((realBal - (Number(a.balance) || 0)).toFixed(2));
+      const note = (document.getElementById('ry-note') ? document.getElementById('ry-note').value : '').trim();
+
+      if (Math.abs(diff) < 0.01) {
+        ui.showReconcileYieldModal = false;
+        ui.reconcileYieldAccId = null;
+        spawnFloatingBurst('✅ El saldo ya está conciliado', true);
+        render();
+        return;
+      }
+
+      a.balance = realBal;
+      a.updatedAt = Date.now();
+      const now = new Date();
+      state.transactions.unshift({
+        id: 'tx_yield_adj_' + now.getTime() + '_' + Math.floor(Math.random() * 1000),
+        title: `🎯 Ajuste de rendimiento: ${a.name}${note ? ' (' + note + ')' : ''}`,
+        amount: Math.abs(diff),
+        currency: a.currency || 'UYU',
+        type: 'yield',
+        yieldSign: diff >= 0 ? 1 : -1,
+        isYieldAdjustment: true,
+        category: 'Ajuste de rendimiento',
+        accountId: a.id,
+        accountName: a.name,
+        date: formatTxDateDisplay(now),
+        timestamp: now.getTime(),
+        updatedAt: now.getTime()
+      });
+
+      ui.showReconcileYieldModal = false;
+      ui.reconcileYieldAccId = null;
+      spawnFloatingBurst(`🎯 Conciliado (${diff > 0 ? '+' : '-'}${formatMoneyExact(Math.abs(diff), a.currency || 'UYU')})`, diff >= 0);
+      saveState(true, true);
+    }
+    function executeAccountTransfer({ fromId, toId, amount, customTimestamp = null, fromExternal = false, skipSave = false }) {
+      const amt = Math.abs(Number(amount) || 0);
+      if (!fromId || !toId || fromId === toId || amt <= 0) return null;
+      const f = (state.accounts || []).find(a => a.id === fromId);
+      const t = (state.accounts || []).find(a => a.id === toId);
+      if (!f || !t) return null;
+      const txDateObj = (customTimestamp && Number(customTimestamp) > 1000000000) ? new Date(Number(customTimestamp)) : new Date();
+      const txTs = txDateObj.getTime();
+      if (f.yieldEnabled) processYieldForAccount(f, txTs);
+      if (t.yieldEnabled) processYieldForAccount(t, txTs);
+
       const rate = Number(state.exchangeRate) || 41.5;
-      f.balance = Number((f.balance - amount).toFixed(2));
-      let cred = amount;
-      if (f.currency === 'UYU' && t.currency === 'USD') cred = amount / rate;
-      else if (f.currency === 'USD' && t.currency === 'UYU') cred = amount * rate;
+      f.balance = Number((f.balance - amt).toFixed(2));
+      let cred = amt;
+      if (f.currency === 'UYU' && t.currency === 'USD') cred = amt / rate;
+      else if (f.currency === 'USD' && t.currency === 'UYU') cred = amt * rate;
       cred = Number(cred.toFixed(2));
       t.balance = Number((t.balance + cred).toFixed(2));
-      const now = new Date();
       const convNote = (f.currency !== t.currency) ? ` (${formatMoney(cred, t.currency)})` : '';
-      state.transactions.unshift({
+      const tx = {
         id: 'tx_tr_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-        title: `⇄ Transferencia: ${f.name} → ${t.name}${convNote}`,
-        amount,
+        title: (fromExternal ? '🤖 ' : '') + `⇄ Transferencia: ${f.name} → ${t.name}${convNote}`,
+        amount: amt,
         currency: f.currency,
         type: 'transfer',
         category: 'Transferencia',
@@ -2804,17 +3337,30 @@ input[type=number]::-webkit-outer-spin-button:hover {
         accountName: `${f.name} → ${t.name}`,
         fromAccountId: f.id,
         toAccountId: t.id,
-        fromAmount: amount,
+        fromAmount: amt,
         fromCurrency: f.currency,
         toAmount: cred,
         toCurrency: t.currency,
-        date: formatTxDateDisplay(now),
-        timestamp: now.getTime(),
+        date: formatTxDateDisplay(txDateObj),
+        timestamp: txTs,
         isDebtSettlement: true
-      });
-      ui.showTransferModal = false;
-      spawnFloatingBurst(`⇄ ${formatMoney(amount, f.currency)} → ${t.name.split(' ')[0]}`, true);
-      saveState(true, true);
+      };
+      state.transactions.unshift(tx);
+      if (f.yieldEnabled) recalculateYieldsForAccountFrom(f, txTs, Date.now());
+      if (t.yieldEnabled) recalculateYieldsForAccountFrom(t, txTs, Date.now());
+      if (!skipSave) {
+        spawnFloatingBurst(`⇄ ${formatMoney(amt, f.currency)} → ${t.name.split(' ')[0]}`, true);
+        saveState(true, true);
+      }
+      return tx;
+    }
+    function handleTransferSubmit(e) {
+      if (e) e.preventDefault();
+      const fromId = document.getElementById('tr-from').value, toId = document.getElementById('tr-to').value, amount = Math.abs(parseFloat(document.getElementById('tr-amount').value) || 0);
+      const rawDateStr = document.getElementById('tr-date') ? document.getElementById('tr-date').value : '';
+      const txTs = rawDateStr ? parseDateInputToDate(rawDateStr, new Date()).getTime() : Date.now();
+      const res = executeAccountTransfer({ fromId, toId, amount, customTimestamp: txTs });
+      if (res) { ui.showTransferModal = false; render(); }
     }
     function editAccountBalance(id) {
       const a = state.accounts.find(x => x.id === id); if (!a) return;
@@ -4116,7 +4662,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         const txs = getTransactionsForMonth(mk);
         let inc = 0, exp = 0;
         txs.forEach(t => {
-          if (t.type === 'transfer') return;
+          if (t.type === 'transfer' || t.type === 'yield') return;
           const v = t.currency === 'USD' ? t.amount * rate : t.amount;
           if (t.type === 'income') inc += v;
           else exp += v;
@@ -4943,7 +5489,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                   <td style="padding:5px 8px;font-weight:600;">${escapeAttr(t.title)}</td>
                   <td style="padding:5px 8px;color:#475569;">${escapeAttr(t.category)}</td>
                   <td style="padding:5px 8px;color:#475569;">${escapeAttr(t.accountName)}</td>
-                  <td style="padding:5px 8px;text-align:right;font-weight:700;white-space:nowrap;color:${t.type === 'income' ? '#047857' : (t.type === 'transfer' ? '#0891b2' : '#be123c')};">${t.type === 'income' ? '+' : (t.type === 'transfer' ? '⇄ ' : '-')}${formatMoney(t.amount, t.currency)}</td>
+                  <td style="padding:5px 8px;text-align:right;font-weight:700;white-space:nowrap;color:${t.type === 'yield' ? (t.yieldSign === -1 ? '#b45309' : '#0d9488') : (t.type === 'income' ? '#047857' : (t.type === 'transfer' ? '#0891b2' : '#be123c'))};">${t.type === 'yield' ? (t.yieldSign === -1 ? '-' : '+') + formatMoneyExact(t.amount, t.currency) : ((t.type === 'income' ? '+' : (t.type === 'transfer' ? '⇄ ' : '-')) + formatMoney(t.amount, t.currency))}</td>
                 </tr>`).join('') : '<tr><td colspan="5" style="padding:12px;text-align:center;color:#64748b;">Sin movimientos en este mes.</td></tr>'}
               </tbody>
             </table>
@@ -6140,6 +6686,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         '   - Usá create_account cuando el usuario diga "creá/agregá/tengo una cuenta...", "sumá la cuenta..." o quiera fijar el saldo inicial de una cuenta nueva o existente. Podés emitir varias acciones si nombra varias cuentas.',
         '6) Crear o actualizar tarjeta de crédito: {"op":"create_credit_card","name":"Itaú Visa","bank":"Itaú","brand":"Visa|Mastercard|Oca|Amex|Cabal|Comercio","currency":"UYU|USD","creditLimit":60000,"closingDay":"3","dueDay":"15"}',
         '   - Usá create_credit_card cuando el usuario diga "creá/agregá/tengo la tarjeta..." o pida configurar límite, cierre o vencimiento de una tarjeta. closingDay y dueDay deben ser solo el número de día (ej. "3", "15") o vacío si no se indica.',
+        '7) Transferencia entre cuentas: {"op":"transfer","fromAccountQuery":"cuenta origen","toAccountQuery":"cuenta destino","amount":10000,"currency":"UYU|USD"}',
+        '   - Usá transfer cuando el usuario diga "pasé/transferí/moví plata de X a Y" o "saqué de Mercado Pago a efectivo".',
         '   - Si el usuario pide crear cuentas/tarjetas y además movimientos en la misma frase, devolvé primero create_account / create_credit_card y luego los movimientos.',
         `Contexto:${JSON.stringify(ctx)}`,
         `Frase:"${commandText}"`
@@ -6171,7 +6719,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       throw lastError || new Error('No se pudo conectar con la API de Gemini.');
     }
 
-    function executeStructuredActions(actions, originalText, fromExternal) {
+    function executeStructuredActions(actions, originalText, fromExternal, eventTimestamp = null) {
+      const effTs = (eventTimestamp && Number(eventTimestamp) > 1000000000) ? Number(eventTimestamp) : Date.now();
       if (!Array.isArray(actions) || !actions.length) return false;
       if (!Array.isArray(state.debts)) state.debts = [];
       const rate = Number(state.exchangeRate) || 41.5;
@@ -6323,10 +6872,11 @@ input[type=number]::-webkit-outer-spin-button:hover {
             const deductInAcc = (sourceAcc && sourceAcc.currency === 'USD')
               ? Number((totalPaidUYU / rate).toFixed(2))
               : Math.round(totalPaidUYU);
+            if (sourceAcc && sourceAcc.yieldEnabled) processYieldForAccount(sourceAcc, effTs);
             if (sourceAcc) {
               sourceAcc.balance = Number((sourceAcc.balance - deductInAcc).toFixed(2));
             }
-            const now = new Date();
+            const payDateObj = new Date(effTs);
             const labelScope = scope === 'current_installments' ? 'Cuotas del mes' : (scope === 'full_balance' ? 'Saldo total' : 'Pago');
             const tx = {
               id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -6337,11 +6887,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
               category: 'Tarjeta / Crédito',
               accountId: sourceAcc ? sourceAcc.id : 'acc_cash',
               accountName: sourceAcc ? sourceAcc.name : 'Efectivo',
-              date: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
-              timestamp: Date.now(),
+              date: formatTxDateDisplay(payDateObj),
+              timestamp: effTs,
               isDebtSettlement: true
             };
             state.transactions.unshift(tx);
+            if (sourceAcc && sourceAcc.yieldEnabled) recalculateYieldsForAccountFrom(sourceAcc, effTs, Date.now());
             spawnFloatingBurst(`-${formatMoney(txAmt, txCur)} (${sourceAcc ? sourceAcc.name.split(' ')[0] : ''})`, false);
             summaryParts.push(`${labelScope}: -${formatMoney(txAmt, txCur)} en ${itemsTouched} ítem(s) desde ${sourceAcc ? sourceAcc.name : 'Efectivo'}`);
             executedAny = true;
@@ -6360,7 +6911,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
               type: act.type === 'income' ? 'income' : 'expense',
               category: act.category || (act.type === 'income' ? 'Ingreso' : 'Comida y Súper'),
               accountId: acc ? acc.id : null,
-              fromExternal
+              fromExternal,
+              customTimestamp: effTs,
+              skipSave: true
             });
             if (tx) {
               summaryParts.push(`${tx.title} (${formatMoney(tx.amount, tx.currency)} en ${tx.accountName})`);
@@ -6581,6 +7134,27 @@ input[type=number]::-webkit-outer-spin-button:hover {
             }
             executedAny = true;
           }
+        } else if (act.op === 'transfer') {
+          const amt = Math.abs(Number(act.amount) || 0);
+          if (amt > 0) {
+            const reqCur = act.currency || state.defaultCurrency || 'UYU';
+            const fromAcc = matchAccount(act.fromAccountQuery, reqCur);
+            const toAcc = matchAccount(act.toAccountQuery, reqCur);
+            if (fromAcc && toAcc && fromAcc.id !== toAcc.id) {
+              const trTx = executeAccountTransfer({
+                fromId: fromAcc.id,
+                toId: toAcc.id,
+                amount: amt,
+                customTimestamp: effTs,
+                fromExternal,
+                skipSave: true
+              });
+              if (trTx) {
+                summaryParts.push(`Transferencia: ${formatMoney(amt, fromAcc.currency)} de ${fromAcc.name} a ${toAcc.name}`);
+                executedAny = true;
+              }
+            }
+          }
         } else if (act.op === 'query_balance') {
           const acc = act.accountQuery ? matchAccount(act.accountQuery) : null;
           const reply = acc ? `El saldo de ${acc.name} es de ${formatMoney(acc.balance, acc.currency)}.` : `Tu patrimonio total es de ${formatMoney(getTotals().totalUYU, 'UYU')}.`;
@@ -6601,7 +7175,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return false;
     }
 
-    async function processGeminiCommand(rawInput, fromExternal = false) {
+    async function processGeminiCommand(rawInput, fromExternal = false, eventTimestamp = null) {
       if (!rawInput || !rawInput.trim()) return;
       const text = rawInput.replace(/_/g, ' ').replace(/\+/g, ' ').trim().replace(/^(?:hey\s+gemini|hola\s+gemini|gemini|tarea\s+|en\s+krono\s+|krono[:\s,-]*)+/i, '').trim();
       const activeKey = (state.geminiApiKey && String(state.geminiApiKey).trim()) || (localStorage.getItem('KRONO_GEMINI_API_KEY') || '').trim();
@@ -6623,7 +7197,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       render();
       try {
         const { actions, modelName } = await interpretWithGeminiAI(text, activeKey);
-        if (actions && actions.length && executeStructuredActions(actions, text, fromExternal)) {
+        if (actions && actions.length && executeStructuredActions(actions, text, fromExternal, eventTimestamp)) {
           ui.lastInterpreterMode = `🧠 100% IA Gemini (${modelName})`;
           if (ui.geminiResponse) {
             ui.geminiResponse.reply = `[🧠 ${modelName}] ` + ui.geminiResponse.reply;
@@ -6691,8 +7265,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
     });
 
-    window.addEventListener('focus', async () => { await pullFromCloudBridge(false); await pullStateFromGitHubCloud(false); processAutoRecurringExpenses(false); });
-    document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible') { await pullFromCloudBridge(false); await pullStateFromGitHubCloud(false); processAutoRecurringExpenses(false); } });
+    window.addEventListener('focus', async () => { await pullFromCloudBridge(false); await pullStateFromGitHubCloud(false); processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); });
+    document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible') { await pullFromCloudBridge(false); await pullStateFromGitHubCloud(false); processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); } });
 
     window.KronoAppFunctions = {
       schemaVersion: '1.0',
@@ -6848,18 +7422,19 @@ input[type=number]::-webkit-outer-spin-button:hover {
           await pullStateFromGitHubCloud(false);
           await pullFromCloudBridge(false);
           autoCreditLegacyReceivedLoans(false);
+          processAllYieldAccounts(Date.now(), false);
           processAutoRecurringExpenses(false);
         }, 450);
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.92: Gastos Fijos integrados dentro de Movimientos: se retiró el bloque independiente del inicio para dejar el panel más limpio y ahora podés crear cualquier gasto fijo mensual o suscripción directamente como opción dentro de "+ Nuevo Movimiento" (compatible con cuenta o tarjeta de crédito y carga automática), administrando los gastos fijos activos desde la pestaña ⚡ Movimientos.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.93: Cuentas Remuneradas (estilo Mercado Pago Uruguay): intereses diarios compuestos con TNA configurable (5,75% ref.), horario de corte (16:00 UYT), calendario de días hábiles y feriados de Uruguay, recálculo automático ante movimientos con fecha pasada, conciliación rápida de saldo real ("Ajuste de rendimiento"), categoría diferenciada "Rendimientos" sin distorsionar gastos/ingresos, y cálculo previo obligatorio con respeto de horario real en el puente de Google Tasks.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
       setInterval(() => { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); }, 10000);
       setInterval(() => { if (state.autoCheckOta && cleanRepoSlug()) checkGitHubReleaseOtaUpdate(false); }, 60000);
-      setInterval(() => { processAutoRecurringExpenses(false); }, 300000);
+      setInterval(() => { processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); }, 300000);
       if (window.KronoAppFunctions && typeof window.KronoAppFunctions.flushQueuedCalls === 'function') { window.KronoAppFunctions.flushQueuedCalls(); }
       if (!window.__KRONO_PASTE_SCAN_V6580__) {
         window.__KRONO_PASTE_SCAN_V6580__ = true;
@@ -7019,7 +7594,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="glass-97 rounded-3xl p-5 flex flex-col">
             <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">🏦 Cuentas Activas</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300">Ver todas →</button></div>
-            <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${state.accounts.map(a => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</div><div class="text-[10px] text-slate-400">${a.currency}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0">${formatMoney(a.balance,a.currency)}</div></div>`).join('')}</div>
+            <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${state.accounts.map(a => {
+              const ys = a.yieldEnabled ? getAccountYieldStats(a, activeMk) : null;
+              return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${a.yieldEnabled ? 'border-emerald-400/25' : 'border-white/10'} flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl">${a.icon||'🏦'}</span><div class="min-w-0"><div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</span>${a.yieldEnabled ? `<span class="text-[9px] font-bold mono px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 shrink-0">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}%</span>` : ''}</div><div class="text-[10px] text-slate-400 truncate">${a.currency}${a.yieldEnabled && ys ? ` • <span class="text-emerald-300 font-semibold">Rend.: ${ys.totalYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.totalYield), a.currency)}</span>` : ''}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0">${formatAccountBalance(a)}</div></div>`;
+            }).join('')}</div>
           </div>
           <div class="glass-97 rounded-3xl p-5 flex flex-col">
             <div class="flex justify-between items-center mb-3 shrink-0">
@@ -7084,7 +7662,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ${renderDashboardVisualCharts(activeMk)}
         <div class="glass-97 rounded-3xl p-5 flex flex-col">
           <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">⚡ Movimientos • <span class="text-cyan-300">${formatMonthKeyLabel(activeMk)}</span></h3><button onclick="switchTab('movements');" class="text-xs text-cyan-300">Historial completo →</button></div>
-          <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${monthTxs.length ? monthTxs.map(t => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 ${t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300')}">${t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-')}${formatMoney(t.amount,t.currency)}</div></div>`).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
+          <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${monthTxs.length ? monthTxs.map(t => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 ${t.type==='yield'?(t.yieldSign===-1?'text-amber-300':'text-teal-300'):(t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300'))}">${t.type==='yield'?((t.yieldSign===-1?'-':'+')+formatMoneyExact(t.amount,t.currency)):((t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-'))+formatMoney(t.amount,t.currency))}</div></div>`).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
         </div>
           `;
         })()}
@@ -7126,10 +7704,11 @@ input[type=number]::-webkit-outer-spin-button:hover {
         (ui.txFilterAccount === 'all' || t.accountId === ui.txFilterAccount || t.toAccountId === ui.txFilterAccount) &&
         (!ui.txSearch || `${t.title} ${t.category} ${t.accountName}`.toLowerCase().includes(ui.txSearch.toLowerCase()))
       );
-      let subIncUYU = 0, subExpUYU = 0, subTransferCount = 0;
+      let subIncUYU = 0, subExpUYU = 0, subYieldUYU = 0, subTransferCount = 0;
       filtered.forEach(t => {
         if (t.type === 'transfer') { subTransferCount++; return; }
         const v = t.currency === 'USD' ? t.amount * rate : t.amount;
+        if (t.type === 'yield') { subYieldUYU += (t.yieldSign === -1 ? -v : v); return; }
         if (t.type === 'income') subIncUYU += v;
         else subExpUYU += v;
       });
@@ -7161,7 +7740,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
             <input id="tx-search-input" type="text" placeholder="Buscar concepto, categoría o cuenta..." value="${escapeAttr(ui.txSearch)}" oninput="ui.txSearch=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
-            <select onchange="ui.txFilterType=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterType==='all'?'selected':''}>Todos los tipos</option><option value="expense" ${ui.txFilterType==='expense'?'selected':''}>Gastos</option><option value="income" ${ui.txFilterType==='income'?'selected':''}>Ingresos</option><option value="transfer" ${ui.txFilterType==='transfer'?'selected':''}>⇄ Transferencias</option></select>
+            <select onchange="ui.txFilterType=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterType==='all'?'selected':''}>Todos los tipos</option><option value="expense" ${ui.txFilterType==='expense'?'selected':''}>Gastos</option><option value="income" ${ui.txFilterType==='income'?'selected':''}>Ingresos</option><option value="transfer" ${ui.txFilterType==='transfer'?'selected':''}>⇄ Transferencias</option><option value="yield" ${ui.txFilterType==='yield'?'selected':''}>📈 Rendimientos</option></select>
             <select onchange="ui.txFilterCurrency=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterCurrency==='all'?'selected':''}>Todas monedas</option><option value="UYU" ${ui.txFilterCurrency==='UYU'?'selected':''}>UYU</option><option value="USD" ${ui.txFilterCurrency==='USD'?'selected':''}>USD</option></select>
             <select onchange="ui.txFilterAccount=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterAccount==='all'?'selected':''}>Todas cuentas</option>${state.accounts.map(a => `<option value="${a.id}" ${ui.txFilterAccount===a.id?'selected':''}>${escapeAttr(a.name)}</option>`).join('')}</select>
           </div>
@@ -7175,8 +7754,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <div class="text-sm font-extrabold mono text-rose-300 mt-0.5">-${formatMoney(subExpUYU, 'UYU')}</div>
             </div>
             <div class="p-3 rounded-2xl bg-slate-950/45 border border-white/10">
-              <div class="text-[10px] text-slate-400">Balance filtrado</div>
-              <div class="text-sm font-extrabold mono ${subBalanceUYU >= 0 ? 'text-cyan-300' : 'text-amber-300'} mt-0.5">${subBalanceUYU >= 0 ? '+' : ''}${formatMoney(subBalanceUYU, 'UYU')}</div>
+              <div class="text-[10px] text-slate-400">${Math.abs(subYieldUYU) >= 0.01 ? 'Rendimientos' : 'Balance filtrado'}</div>
+              <div class="text-sm font-extrabold mono ${Math.abs(subYieldUYU) >= 0.01 ? (subYieldUYU >= 0 ? 'text-teal-300' : 'text-amber-300') : (subBalanceUYU >= 0 ? 'text-cyan-300' : 'text-amber-300')} mt-0.5">${Math.abs(subYieldUYU) >= 0.01 ? ((subYieldUYU >= 0 ? '+' : '-') + formatMoneyExact(Math.abs(subYieldUYU), 'UYU')) : ((subBalanceUYU >= 0 ? '+' : '') + formatMoney(subBalanceUYU, 'UYU'))}</div>
             </div>
           </div>
         </div>
@@ -7212,7 +7791,11 @@ input[type=number]::-webkit-outer-spin-button:hover {
         </div>` : ''}
         <div class="glass-97 rounded-3xl p-5 space-y-2.5">${filtered.length ? filtered.map(t => {
           const isTr = t.type === 'transfer';
-          return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border ${isTr ? 'border-cyan-400/20' : 'border-white/10'} flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-sm font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[11px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-extrabold mono ${t.type==='income'?'text-emerald-300':(isTr?'text-cyan-300':'text-rose-300')}">${t.type==='income'?'+':(isTr?'⇄ ':'-')}${formatMoney(t.amount,t.currency)}</span>${!isTr ? `<button type="button" onclick="openEditTransactionModal('${t.id}')" title="Modificar movimiento" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-[11px] text-cyan-200 font-bold">✏️</button>` : ''}<button type="button" onclick="deleteTransaction('${t.id}')" title="${isTr ? 'Deshacer transferencia' : 'Eliminar movimiento de la cuenta'}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-[11px] text-rose-200 font-bold">${isTr ? '↩️' : '🗑️'}</button></div></div>`;
+          const isY = t.type === 'yield';
+          const borderCls = isY ? 'border-teal-400/30' : (isTr ? 'border-cyan-400/20' : 'border-white/10');
+          const amtCls = isY ? (t.yieldSign === -1 ? 'text-amber-300' : 'text-teal-300') : (t.type === 'income' ? 'text-emerald-300' : (isTr ? 'text-cyan-300' : 'text-rose-300'));
+          const amtText = isY ? ((t.yieldSign === -1 ? '-' : '+') + formatMoneyExact(t.amount, t.currency)) : ((t.type === 'income' ? '+' : (isTr ? '⇄ ' : '-')) + formatMoney(t.amount, t.currency));
+          return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border ${borderCls} flex justify-between items-center gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 min-w-0"><span class="text-sm font-bold text-white truncate">${escapeAttr(t.title)}</span>${isY ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/35 text-teal-200 shrink-0">${t.isYieldAdjustment ? 'Ajuste' : 'Rendimiento'}</span>` : ''}</div><div class="text-[11px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-extrabold mono ${amtCls}">${amtText}</span>${(!isTr && !isY) ? `<button type="button" onclick="openEditTransactionModal('${t.id}')" title="Modificar movimiento" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-[11px] text-cyan-200 font-bold">✏️</button>` : ''}<button type="button" onclick="deleteTransaction('${t.id}')" title="${isTr ? 'Deshacer transferencia' : 'Eliminar movimiento de la cuenta'}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-[11px] text-rose-200 font-bold">${isTr ? '↩️' : '🗑️'}</button></div></div>`;
         }).join('') : '<div class="text-xs text-slate-400 py-8 text-center">Sin resultados para este filtro.</div>'}</div>
       </div>`;
     }
@@ -7220,8 +7803,47 @@ input[type=number]::-webkit-outer-spin-button:hover {
     function renderAccountsTab(anim) {
       const goals = Array.isArray(state.savingsGoals) ? state.savingsGoals : [];
       return `<div class="space-y-4 ${anim}">
-        <div class="glass-97 rounded-3xl p-5 flex flex-wrap justify-between gap-3"><h2 class="text-lg font-extrabold text-white">🏦 Cuentas y Saldos</h2><div class="flex flex-wrap gap-2"><button onclick="ui.showNewAccountModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nueva</button><button onclick="ui.showTransferModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/30 border border-violet-400/40 text-violet-200 font-bold text-xs">⇄ Transferir</button><button onclick="resetAllAccountsToZero()" class="spring-btn px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-200 font-bold text-xs">Resetear $ 0</button></div></div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.accounts.map(a => `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between items-center gap-2 mb-3"><div class="flex items-center gap-3 min-w-0"><span class="text-2xl">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-base font-extrabold text-white truncate">${escapeAttr(a.name)}</div><div class="text-xs text-cyan-300 mono">${a.currency}</div></div></div><div class="text-xl font-extrabold mono text-white shrink-0">${formatMoney(a.balance,a.currency)}</div></div><div class="flex flex-wrap gap-2 pt-3 border-t border-white/10 text-xs"><button onclick="editAccountBalance('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Ajustar</button><button onclick="renameAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Renombrar</button><button onclick="resetSingleAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200">$ 0</button><button onclick="deleteAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`).join('')}</div>
+        <div class="glass-97 rounded-3xl p-5 flex flex-wrap justify-between gap-3"><h2 class="text-lg font-extrabold text-white">🏦 Cuentas y Saldos</h2><div class="flex flex-wrap gap-2"><button onclick="openNewAccountModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nueva</button><button onclick="ui.showTransferModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/30 border border-violet-400/40 text-violet-200 font-bold text-xs">⇄ Transferir</button><button onclick="resetAllAccountsToZero()" class="spring-btn px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-200 font-bold text-xs">Resetear $ 0</button></div></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.accounts.map(a => {
+          const ys = a.yieldEnabled ? getAccountYieldStats(a, ui.selectedMonth) : null;
+          return `<div class="spring-card glass-97 rounded-3xl p-5 ${a.yieldEnabled ? 'border-emerald-400/35' : ''}">
+            <div class="flex justify-between items-start gap-2 mb-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-2xl shrink-0">${a.icon||'🏦'}</span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-base font-extrabold text-white truncate">${escapeAttr(a.name)}</span>
+                    ${a.yieldEnabled ? `<span class="text-[10px] font-extrabold mono px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}% TNA</span>` : ''}
+                  </div>
+                  <div class="text-xs text-cyan-300 mono mt-0.5">${a.currency}${a.yieldEnabled ? ` • Corte ${escapeAttr(a.yieldCutoffTime || '16:00')} UYT • ${a.yieldBusinessDaysOnly !== false ? 'Días hábiles' : 'Todos los días'}` : ''}</div>
+                </div>
+              </div>
+              <div class="text-xl font-extrabold mono text-white shrink-0">${formatAccountBalance(a)}</div>
+            </div>
+            ${a.yieldEnabled && ys ? `<div class="grid grid-cols-3 gap-2 mb-3 p-2.5 rounded-2xl bg-emerald-500/8 border border-emerald-400/20 text-[11px]">
+              <div class="min-w-0">
+                <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold truncate">Acumulado</div>
+                <div class="font-extrabold mono ${ys.totalYield >= 0 ? 'text-emerald-300' : 'text-amber-300'} mt-0.5 truncate">${ys.totalYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.totalYield), a.currency)}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold truncate">Este mes</div>
+                <div class="font-extrabold mono ${ys.monthYield >= 0 ? 'text-teal-200' : 'text-amber-300'} mt-0.5 truncate">${ys.monthYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.monthYield), a.currency)}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="text-[9px] uppercase tracking-wider text-slate-400 font-bold truncate">Est. diario</div>
+                <div class="font-extrabold mono text-cyan-200 mt-0.5 truncate">~${formatMoneyExact(ys.estDaily, a.currency)}</div>
+              </div>
+            </div>` : ''}
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-white/10 text-xs">
+              ${a.yieldEnabled ? `<button onclick="openReconcileYieldModal('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold">🎯 Conciliar saldo</button>` : ''}
+              <button onclick="openEditAccountModal('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-bold">${a.yieldEnabled ? '⚙️ Tasa / Editar' : '⚙️ Editar'}</button>
+              <button onclick="editAccountBalance('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Ajustar</button>
+              <button onclick="renameAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Renombrar</button>
+              <button onclick="resetSingleAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200">$ 0</button>
+              <button onclick="deleteAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button>
+            </div>
+          </div>`;
+        }).join('')}</div>
         <div class="glass-97 rounded-3xl p-5 space-y-4" data-no-nav="1">
           <div class="flex flex-wrap justify-between items-center gap-3">
             <div>
@@ -7500,6 +8122,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           <div class="flex flex-col sm:flex-row gap-2">
             <input type="text" value="${escapeAttr(state.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL)}" onchange="state.cloudWebhookUrl=this.value.trim();saveState(true,true);pullFromCloudBridge(true);" class="flex-1 bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
             <button onclick="pullFromCloudBridge(true)" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs shrink-0">🔄 Cosechar Tareas</button>
+            <button type="button" onclick="copyAppsScriptBridgeV6593()" title="Copia el código actualizado de Google Apps Script con horario real de tareas y trigger diario de rendimientos" class="spring-btn px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-xs shrink-0">📋 Script v6.5.93</button>
           </div>
           <div class="pt-2 border-t border-white/10 space-y-1.5">
             <label class="text-[11px] font-bold text-cyan-300 block">🧠 Intérprete IA Gemini (opcional — sin reglas fijas)</label>
@@ -7814,8 +8437,85 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <button id="tx-submit-btn" type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">${ui.newTxPresetRecurring ? 'Guardar Gasto Fijo' : 'Guardar'}</button>
           </div>
         </form></div>` : ''}
-        ${ui.showNewAccountModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="createAccount(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">🏦 Nueva Cuenta</h3><input id="acc-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><select id="acc-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">UYU</option><option value="USD">USD</option></select><input id="acc-balance" type="number" step="0.01" placeholder="Saldo" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="acc-icon" type="text" value="🏦" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
-        ${ui.showTransferModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleTransferSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">⇄ Transferir</h3><select id="tr-from" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">Desde: ${escapeAttr(a.name)}</option>`).join('')}</select><select id="tr-to" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map((a,i) => `<option value="${a.id}" ${i===1?'selected':''}>Hacia: ${escapeAttr(a.name)}</option>`).join('')}</select><input id="tr-amount" type="number" step="0.01" required placeholder="Monto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Transferir</button></div></form></div>` : ''}
+        ${(() => {
+          if (!ui.showNewAccountModal) return '';
+          const ea = ui.editingAccountId ? (state.accounts || []).find(a => a.id === ui.editingAccountId) : null;
+          const yOn = Boolean(ea && ea.yieldEnabled);
+          const yRate = (ea && ea.yieldAnnualRate !== undefined) ? ea.yieldAnnualRate : 5.75;
+          const yCutoff = (ea && ea.yieldCutoffTime) ? ea.yieldCutoffTime : '16:00';
+          const yBiz = ea ? (ea.yieldBusinessDaysOnly !== false) : true;
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="createAccount(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
+            <h3 class="text-base font-extrabold text-white">${ea ? '⚙️ Editar Cuenta' : '🏦 Nueva Cuenta'}</h3>
+            <input id="acc-name" type="text" required value="${escapeAttr(ea ? ea.name : '')}" placeholder="Nombre (ej: Mercado Pago, Brou, Prex)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+            <div class="grid ${ea ? 'grid-cols-2' : 'grid-cols-3'} gap-2">
+              <select id="acc-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+                <option value="UYU" ${!ea || ea.currency==='UYU'?'selected':''}>UYU</option>
+                <option value="USD" ${ea && ea.currency==='USD'?'selected':''}>USD</option>
+              </select>
+              ${ea ? '' : `<input id="acc-balance" type="number" step="0.01" placeholder="Saldo inicial" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />`}
+              <input id="acc-icon" type="text" value="${escapeAttr(ea ? (ea.icon || '🏦') : '🏦')}" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" />
+            </div>
+            <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-3.5 space-y-2.5">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="acc-yield-enabled" type="checkbox" ${yOn ? 'checked' : ''} onchange="document.getElementById('acc-yield-box')?.classList.toggle('hidden', !this.checked);" class="mt-0.5 accent-emerald-400 shrink-0" />
+                <span class="text-[11px] leading-snug text-slate-200">
+                  <strong class="text-emerald-200 block">📈 Genera intereses diarios (Cuenta Remunerada)</strong>
+                  <span class="text-[10px] text-slate-400">Replica el rendimiento diario compuesto tipo Mercado Pago Uruguay.</span>
+                </span>
+              </label>
+              <div id="acc-yield-box" class="${yOn ? '' : 'hidden'} space-y-2.5 pt-2 border-t border-emerald-400/20">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[10px] text-emerald-200 block mb-1">Tasa anual estimada (TNA %)</label>
+                    <input id="acc-yield-rate" type="number" step="0.01" min="0" max="500" value="${escapeAttr(yRate)}" class="w-full bg-slate-950/85 border border-emerald-400/35 rounded-xl px-3 py-2 text-xs text-white mono" />
+                  </div>
+                  <div>
+                    <label class="text-[10px] text-cyan-200 block mb-1">Horario de corte (Uruguay)</label>
+                    <input id="acc-yield-cutoff" type="time" value="${escapeAttr(yCutoff)}" class="w-full bg-slate-950/85 border border-cyan-400/35 rounded-xl px-3 py-2 text-xs text-white mono" />
+                  </div>
+                </div>
+                <label class="flex items-start gap-2 cursor-pointer text-[11px] text-slate-200">
+                  <input id="acc-yield-bizdays" type="checkbox" ${yBiz ? 'checked' : ''} class="mt-0.5 accent-cyan-400 shrink-0" />
+                  <span><strong class="text-cyan-200">Acreditar solo en días hábiles de Uruguay</strong><span class="block text-[10px] text-slate-400">Fines de semana y feriados acumulan y se acreditan juntos el siguiente día hábil.</span></span>
+                </label>
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">${ea ? 'Guardar Cambios' : 'Crear Cuenta'}</button>
+            </div>
+          </form></div>`;
+        })()}
+        ${(() => {
+          if (!ui.showReconcileYieldModal) return '';
+          const ra = (state.accounts || []).find(a => a.id === ui.reconcileYieldAccId);
+          if (!ra) return '';
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleReconcileYieldSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-emerald-400/50 space-y-3 krono-modal-card${modalAnimClass}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-white">🎯 Conciliar Saldo Real</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">${escapeAttr(ra.icon || '🏦')} ${escapeAttr(ra.name)} (${ra.currency})</p>
+              </div>
+              <button type="button" onclick="closeTopModal(true)" class="text-slate-400">✕</button>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-950/60 border border-white/10 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Saldo estimado actual en Krono:</span>
+              <strong class="mono text-white text-sm">${formatMoneyExact(ra.balance, ra.currency)}</strong>
+            </div>
+            <div>
+              <label class="text-[10px] text-emerald-300 font-bold block mb-1">Saldo exacto que ves en Mercado Pago (${ra.currency})</label>
+              <input id="ry-real-balance" type="number" step="0.01" required value="${escapeAttr(Number(ra.balance || 0).toFixed(2))}" oninput="updateReconcileYieldPreview()" class="w-full bg-slate-950/85 border border-emerald-400/45 rounded-xl px-3 py-2.5 text-sm text-white mono font-bold" />
+            </div>
+            <div id="ry-diff-preview" class="text-xs mono rounded-xl px-3 py-2 border bg-emerald-500/15 border-emerald-400/35 text-emerald-200">✅ Tu saldo ya coincide exacto con Mercado Pago ($ 0,00 de diferencia).</div>
+            <input id="ry-note" type="text" placeholder="Nota opcional (ej: Ajuste tasa real del mes)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <p class="text-[10px] text-slate-400 leading-relaxed">La diferencia se registrará como <strong class="text-teal-200">Ajuste de rendimiento</strong> sin alterar tus estadísticas de gastos ni ingresos comunes.</p>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">🎯 Clavar Saldo</button>
+            </div>
+          </form></div>`;
+        })()}
+        ${ui.showTransferModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleTransferSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">⇄ Transferir</h3><select id="tr-from" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">Desde: ${escapeAttr(a.name)}</option>`).join('')}</select><select id="tr-to" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map((a,i) => `<option value="${a.id}" ${i===1?'selected':''}>Hacia: ${escapeAttr(a.name)}</option>`).join('')}</select><div class="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-2"><input id="tr-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="tr-date" type="date" value="${toDateInputValue(Date.now())}" title="Fecha de la transferencia" class="bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white mono" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Transferir</button></div></form></div>` : ''}
                         ${(() => {
           if (!ui.showNewCardModal) return '';
           const d = ui.newCardDraft || { name: '', bank: '', brand: 'Visa', currency: state.defaultCurrency || 'UYU', creditLimit: '', tempAmt: '', tempExp: '', closingDay: '', dueDay: '' };
