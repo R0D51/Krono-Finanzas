@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.89
+    // KRONO OTA BOOTLOADER v6.5.90
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1006,7 +1006,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.89';
+    const APP_BASE_VERSION = '6.5.90';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1019,8 +1019,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.89',
-      lastReleaseNotes: 'v6.5.89: Carga automática mensual de Gastos Fijos y Suscripciones: al llegar el día configurado de cada mes, Krono asienta automáticamente el gasto en la tarjeta de crédito (o cuenta) elegida con fecha exacta del día de cobro, IDs determinísticos anti-duplicados entre PC y celular, recuperación si no abriste la app ese día y opción de activar/desactivar la carga automática por ítem.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.90',
+      lastReleaseNotes: 'v6.5.90: Préstamos sincronizados con Efectivo y Cuentas: al registrar un préstamo recibido (desde Nuevo Movimiento, Nueva Deuda/Prestado o Gemini), además de cargarse en Deudas ahora suma automáticamente el dinero en tu cuenta Efectivo (o la cuenta que elijas); y si vos prestás plata, descuenta el saldo de la cuenta elegida.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1256,9 +1256,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (!Array.isArray(state.transactions)) return;
       for (const tx of state.transactions) {
         if (!tx || tx.type !== 'expense') continue;
-        if (tx.isDebtSettlement) continue;
+        if (tx.isDebtSettlement || tx.isLoanPrincipal) continue;
         const txIdStr = String(tx.id || '');
-        if (txIdStr.startsWith('tx_pcc_') || txIdStr.startsWith('tx_cc_rec_')) continue;
+        if (txIdStr.startsWith('tx_pcc_') || txIdStr.startsWith('tx_cc_rec_') || txIdStr.startsWith('tx_loan_')) continue;
         const titleStr = String(tx.title || '');
         if (isSettlementTransactionTitle(titleStr)) continue;
         const isCardOrFinanced = (tx.category === 'Tarjeta / Crédito') || /💳|cuotas?/i.test(titleStr);
@@ -2083,6 +2083,57 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       return tx;
     }
+    function pickDefaultCashAccount(currency = 'UYU') {
+      const accs = Array.isArray(state.accounts) ? state.accounts : [];
+      if (!accs.length) return null;
+      const cashSameCur = accs.find(a => a.currency === currency && (a.id === 'acc_cash' || /efectivo|billetera|cash|mano/i.test(normalizeStr(a.name || ''))));
+      if (cashSameCur) return cashSameCur;
+      const cashAny = accs.find(a => a.id === 'acc_cash' || /efectivo|billetera|cash|mano/i.test(normalizeStr(a.name || '')));
+      if (cashAny) return cashAny;
+      return accs.find(a => a.currency === currency) || accs[0];
+    }
+    function applyAmountToAccount(acc, amount, currency = 'UYU', sign = 1) {
+      if (!acc) return;
+      const amt = Math.abs(Number(amount) || 0);
+      if (amt <= 0) return;
+      const rate = Number(state.exchangeRate) || 41.5;
+      const cur = currency || 'UYU';
+      const signed = (sign >= 0 ? 1 : -1) * amt;
+      if (acc.currency === cur) acc.balance = Number((acc.balance + signed).toFixed(2));
+      else if (cur === 'USD' && acc.currency === 'UYU') acc.balance = Number((acc.balance + signed * rate).toFixed(2));
+      else if (cur === 'UYU' && acc.currency === 'USD') acc.balance = Number((acc.balance + signed / rate).toFixed(2));
+    }
+    function updateNewTxLoanUI() {
+      const typeEl = document.getElementById('tx-type');
+      const hintEl = document.getElementById('tx-loan-flow-hint');
+      const lblEl = document.getElementById('tx-loan-acc-label');
+      const isIncome = Boolean(typeEl && typeEl.value === 'income');
+      if (hintEl) {
+        hintEl.textContent = isIncome
+          ? '🟢 Te prestan plata: suma al saldo de la cuenta elegida y se carga en Deudas.'
+          : '🔴 Prestás plata: descuenta del saldo de la cuenta elegida y se carga en Me deben.';
+        hintEl.className = 'text-[10px] rounded-xl px-2.5 py-1.5 border ' + (isIncome ? 'bg-emerald-500/12 border-emerald-400/35 text-emerald-200' : 'bg-amber-500/12 border-amber-400/35 text-amber-200');
+      }
+      if (lblEl) {
+        lblEl.textContent = isIncome ? 'Cuenta donde ingresa el préstamo' : 'Cuenta de donde sale el dinero prestado';
+      }
+    }
+    function updateNewDebtLoanUI() {
+      const methodEl = document.getElementById('db-method');
+      const kindEl = document.getElementById('db-kind');
+      const loanBox = document.getElementById('db-loan-acc-box');
+      const cardRow = document.getElementById('db-card-row');
+      const lblEl = document.getElementById('db-loan-acc-label');
+      const isPersonal = Boolean(methodEl && methodEl.value === 'personal');
+      const isDebt = !kindEl || kindEl.value !== 'credit';
+      if (loanBox) loanBox.classList.toggle('hidden', !isPersonal);
+      if (cardRow) cardRow.classList.toggle('hidden', isPersonal);
+      if (lblEl) {
+        lblEl.textContent = isDebt
+          ? '🟢 Cuenta donde ingresa el préstamo (suma al saldo)'
+          : '🔴 Cuenta de donde sale el dinero prestado (resta del saldo)';
+      }
+    }
     function handleNewTxSubmit(e) {
       if (e) e.preventDefault();
       const title = (document.getElementById('tx-title').value || '').trim() || 'Movimiento';
@@ -2167,8 +2218,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       if (payMode === 'loan') {
         const lender = (document.getElementById('tx-loan-party') ? document.getElementById('tx-loan-party').value : '').trim() || (type === 'income' ? 'Prestamista / Acreedor' : 'Deudor / Tercero');
+        const loanAccVal = document.getElementById('tx-loan-account') ? document.getElementById('tx-loan-account').value : '';
+        const targetAcc = (loanAccVal === 'none')
+          ? null
+          : ((state.accounts || []).find(a => a.id === loanAccVal) || pickDefaultCashAccount(currency));
+        const debtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const loanKind = type === 'income' ? 'debt' : 'credit';
+
         state.debts.unshift({
-          id: 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          id: debtId,
           title,
           counterparty: lender,
           paymentMethod: 'personal',
@@ -2177,12 +2235,17 @@ input[type=number]::-webkit-outer-spin-button:hover {
           paidInstallments: 0,
           amount: totalAmount,
           currency,
-          kind: type === 'income' ? 'debt' : 'credit',
+          kind: loanKind,
           dueDate,
           status: 'pending',
           notes,
           createdAt: txTs
         });
+
+        if (targetAcc) {
+          applyAmountToAccount(targetAcc, totalAmount, currency, type === 'income' ? 1 : -1);
+        }
+
         const cuotaTag = instCount > 1 ? ` • ${instCount} cuotas` : '';
         state.transactions.unshift({
           id: 'tx_loan_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -2190,14 +2253,17 @@ input[type=number]::-webkit-outer-spin-button:hover {
           amount: totalAmount,
           currency,
           type,
-          category,
-          accountId: 'loan_ledger',
-          accountName: `Préstamo (${lender})`,
+          category: 'Préstamo',
+          accountId: targetAcc ? targetAcc.id : 'loan_ledger',
+          accountName: targetAcc ? targetAcc.name : `Préstamo (${lender})`,
           date: formatTxDateDisplay(txDateObj),
-          timestamp: txTs
+          timestamp: txTs,
+          isLoanPrincipal: true,
+          linkedDebtId: debtId
         });
         ui.showNewTxModal = false;
-        spawnFloatingBurst(`🤝 ${title} (${formatMoney(totalAmount, currency)})`, type === 'income');
+        const accSuffix = targetAcc ? ` en ${targetAcc.name.split(' ')[0]}` : '';
+        spawnFloatingBurst(`🤝 ${type === 'income' ? '+' : '-'}${formatMoney(totalAmount, currency)}${accSuffix} (${loanKind === 'debt' ? 'Deuda' : 'Por cobrar'})`, type === 'income');
         saveState(true, true);
         return;
       }
@@ -2349,7 +2415,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
             const cleanTitle = normalizeStr(String(removedTx.title || '').replace(/^🤖\s*/, ''));
             state.debts = state.debts.filter(d => {
               const dTitleNorm = normalizeStr(d.title || '');
-              const matchesDebtTitle = dTitleNorm && cleanTitle.includes(dTitleNorm) && Math.abs(Number(d.amount || 0) - Number(removedTx.amount || 0)) < 0.01;
+              const matchesLinked = Boolean(removedTx.linkedDebtId && d.id === removedTx.linkedDebtId);
+              const matchesDebtTitle = matchesLinked || (dTitleNorm && cleanTitle.includes(dTitleNorm) && Math.abs(Number(d.amount || 0) - Number(removedTx.amount || 0)) < 0.01);
               if (matchesDebtTitle) recordDeletedId(d.id);
               return !matchesDebtTitle;
             });
@@ -4581,12 +4648,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const notes = (document.getElementById('db-notes').value || '').trim();
       if (!title || rawAmount <= 0) return;
       const totalAmount = amountMode === 'installment' ? Number((rawAmount * installmentsCount).toFixed(2)) : rawAmount;
+      const debtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+      const effectiveCardName = paymentMethod === 'personal' ? '' : cardName;
       state.debts.unshift({
-        id: 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        id: debtId,
         title,
-        counterparty: counterparty || (cardName ? cardName : (kind === 'credit' ? 'Por cobrar' : 'Por pagar')),
+        counterparty: counterparty || (effectiveCardName ? effectiveCardName : (kind === 'credit' ? 'Por cobrar' : 'Por pagar')),
         paymentMethod,
-        cardName,
+        cardName: effectiveCardName,
         installmentsCount,
         paidInstallments: 0,
         amount: totalAmount,
@@ -4597,20 +4666,53 @@ input[type=number]::-webkit-outer-spin-button:hover {
         notes,
         createdAt: Date.now()
       });
+
       const now = new Date();
-      const cardTag = cardName ? ` (${cardName})` : (counterparty ? ` (${counterparty})` : '');
+      const cardTag = effectiveCardName ? ` (${effectiveCardName})` : (counterparty ? ` (${counterparty})` : '');
       const cuotaTag = installmentsCount > 1 ? ` • ${installmentsCount} cuotas` : '';
+
+      if (paymentMethod === 'personal') {
+        const loanAccVal = document.getElementById('db-loan-account') ? document.getElementById('db-loan-account').value : '';
+        const targetAcc = (loanAccVal === 'none')
+          ? null
+          : ((state.accounts || []).find(a => a.id === loanAccVal) || pickDefaultCashAccount(currency));
+        const isIncomingLoan = (kind === 'debt');
+        if (targetAcc) {
+          applyAmountToAccount(targetAcc, totalAmount, currency, isIncomingLoan ? 1 : -1);
+        }
+        state.transactions.unshift({
+          id: 'tx_loan_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          title: `🤝 ${isIncomingLoan ? 'Préstamo recibido' : 'Préstamo otorgado'}: ${title}${cardTag}${cuotaTag}`,
+          amount: totalAmount,
+          currency,
+          type: isIncomingLoan ? 'income' : 'expense',
+          category: 'Préstamo',
+          accountId: targetAcc ? targetAcc.id : 'loan_ledger',
+          accountName: targetAcc ? targetAcc.name : (counterparty || 'Préstamo'),
+          date: formatTxDateDisplay(now),
+          timestamp: now.getTime(),
+          isLoanPrincipal: true,
+          linkedDebtId: debtId
+        });
+        ui.showNewDebtModal = false;
+        const accNote = targetAcc ? ` en ${targetAcc.name.split(' ')[0]}` : '';
+        spawnFloatingBurst(`🤝 ${isIncomingLoan ? '+' : '-'}${formatMoney(totalAmount, currency)}${accNote} (${isIncomingLoan ? 'Deuda' : 'Por cobrar'})`, isIncomingLoan);
+        saveState(true, true);
+        return;
+      }
+
       state.transactions.unshift({
         id: 'tx_debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         title: `${kind === 'credit' ? '📈 Prestado' : '📉 Deuda'}: ${title}${cardTag}${cuotaTag}`,
         amount: totalAmount,
         currency,
         type: kind === 'credit' ? 'income' : 'expense',
-        category: cardName ? 'Tarjeta / Crédito' : (kind === 'credit' ? 'Prestado / Por cobrar' : 'Deuda pendiente'),
+        category: effectiveCardName ? 'Tarjeta / Crédito' : (kind === 'credit' ? 'Prestado / Por cobrar' : 'Deuda pendiente'),
         accountId: 'debt_ledger',
-        accountName: cardName || counterparty || (kind === 'credit' ? 'Prestado / Por cobrar' : 'Deuda / Por pagar'),
-        date: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
-        timestamp: Date.now()
+        accountName: effectiveCardName || counterparty || (kind === 'credit' ? 'Prestado / Por cobrar' : 'Deuda / Por pagar'),
+        date: formatTxDateDisplay(now),
+        timestamp: now.getTime(),
+        linkedDebtId: debtId
       });
       ui.showNewDebtModal = false;
       spawnFloatingBurst(`${kind === 'credit' ? '📈 Prestado' : '📉 Deuda'} ${formatMoney(totalAmount, currency)}${installmentsCount > 1 ? ' (' + installmentsCount + ' cuotas)' : ''}`, kind === 'credit');
@@ -5689,9 +5791,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
         'Traducí la frase financiera en español a JSON {"actions":[...]} para Krono Finanzas.',
         'Operaciones válidas:',
         '1) Gasto o ingreso al contado: {"op":"add_transaction","title":"...","amount":1500,"currency":"UYU|USD","type":"expense|income","category":"Comida y Súper|Servicios y Luz|Transporte y Nafta|Ahorro|Ingreso|General","accountQuery":"nombre de cuenta o vacío"}',
-        '2) Compra con tarjeta o préstamo: {"op":"add_debt","title":"...","amount":1500,"currency":"UYU|USD","kind":"debt|credit","paymentMethod":"credit_card|personal","cardName":"nombre tarjeta","counterparty":"persona/comercio","installmentsCount":1,"perInstallment":false}',
-        '   - REGLA CRÍTICA DE kind: Si el usuario dice "gasté ... en crédito", "compré a crédito", "tarjeta de crédito" o "en cuotas" (él pagó/compró), SIEMPRE es kind="debt" y paymentMethod="credit_card" (es algo que el usuario DEBE pagar).',
-        '   - Usá kind="credit" ÚNICAMENTE cuando al usuario le deben dinero ("me deben", "presté plata a...", "por cobrar").',
+        '2) Compra con tarjeta o préstamo: {"op":"add_debt","title":"...","amount":1500,"currency":"UYU|USD","kind":"debt|credit","paymentMethod":"credit_card|personal","cardName":"nombre tarjeta","counterparty":"persona/comercio","accountQuery":"cuenta donde entra/sale el dinero del préstamo o vacío (por defecto Efectivo)","installmentsCount":1,"perInstallment":false}',
+        '   - REGLA CRÍTICA DE kind: Si el usuario dice "gasté ... en crédito", "compré a crédito", "tarjeta de crédito" o "en cuotas" (él pagó/compró), SIEMPRE es kind="debt" y paymentMethod="credit_card".',
+        '   - Si al usuario le prestaron dinero ("me prestaron", "me prestó...", "saqué/pedí un préstamo"): kind="debt", paymentMethod="personal" (suma a accountQuery o Efectivo y se carga en Deudas).',
+        '   - Usá kind="credit" y paymentMethod="personal" ÚNICAMENTE cuando al usuario le deben dinero ("me deben", "presté plata a...", "por cobrar"; descuenta de accountQuery o Efectivo).',
         '3) Pago de tarjeta, cuotas o deuda: {"op":"pay_obligations","scope":"current_installments|full_balance|exact_amount","cardQuery":"nombre tarjeta o vacío","accountQuery":"cuenta origen","amount":0,"currency":"UYU|USD"}',
         '   - Sin decir "todo" ni "saldo total": scope="current_installments".',
         '   - Solo usá scope="full_balance" si dice explícitamente "todo" o "saldo total".',
@@ -5933,9 +6036,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
           if (rawAmt > 0) {
             const totalAmt = (instC > 1 && act.perInstallment) ? Number((rawAmt * instC).toFixed(2)) : rawAmt;
             const normOrig = normalizeStr(originalText || '');
-            const isPurchaseOnCredit = /\b(?:gaste|compre|pague|en\s+credito|a\s+credito|tarjeta\s+de\s+credito)\b/i.test(normOrig) && !/\b(?:me\s+deben|me\s+debe|preste|por\s+cobrar)\b/i.test(normOrig);
+            const isPersonalLoanPhrase = /\b(?:me\s+prestaron|me\s+presto|pedi\s+un\s+prestamo|saque\s+un\s+prestamo|prestamo|preste)\b/i.test(normOrig);
+            const isPurchaseOnCredit = !isPersonalLoanPhrase && /\b(?:gaste|compre|pague|en\s+credito|a\s+credito|tarjeta\s+de\s+credito)\b/i.test(normOrig) && !/\b(?:me\s+deben|me\s+debe|preste|por\s+cobrar)\b/i.test(normOrig);
             const kind = isPurchaseOnCredit ? 'debt' : (act.kind === 'credit' ? 'credit' : 'debt');
-            const payMethod = isPurchaseOnCredit ? 'credit_card' : (act.paymentMethod === 'personal' ? 'personal' : 'credit_card');
+            const payMethod = isPurchaseOnCredit ? 'credit_card' : ((isPersonalLoanPhrase || act.paymentMethod === 'personal') ? 'personal' : 'credit_card');
             const cardName = payMethod === 'credit_card' ? ((act.cardName || act.counterparty || 'Tarjeta de Crédito').trim()) : '';
             const partyName = payMethod === 'personal' ? ((act.counterparty || act.cardName || 'Préstamo').trim()) : (cardName || 'Tarjeta');
             const cur = act.currency || state.defaultCurrency || 'UYU';
@@ -5955,8 +6059,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
               }
             }
 
+            const debtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
             state.debts.unshift({
-              id: 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+              id: debtId,
               title: act.title || (payMethod === 'personal' ? 'Préstamo' : 'Compra tarjeta'),
               counterparty: partyName,
               paymentMethod: payMethod,
@@ -5974,22 +6079,51 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
             const now = new Date();
             const cuotaTag = instC > 1 ? ` • ${instC} cuotas` : '';
-            const tx = {
-              id: 'tx_ai_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-              title: (fromExternal ? '🤖 ' : '') + (payMethod === 'personal' ? `🤝 Préstamo: ${act.title || 'Préstamo'} (${partyName}${cuotaTag})` : `💳 ${act.title || 'Compra'} (${cardName}${cuotaTag})`),
-              amount: totalAmt,
-              currency: cur,
-              type: kind === 'credit' ? 'income' : 'expense',
-              category: payMethod === 'personal' ? 'Préstamo' : 'Tarjeta / Crédito',
-              accountId: payMethod === 'personal' ? 'loan_ledger' : ('card_' + cardName.toLowerCase().replace(/[^a-z0-9]+/g, '_')),
-              accountName: payMethod === 'personal' ? `Préstamo (${partyName})` : cardName,
-              date: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
-              timestamp: Date.now()
-            };
-            state.transactions.unshift(tx);
-            spawnFloatingBurst(`${payMethod === 'personal' ? '🤝' : '💳'} ${formatMoney(totalAmt, cur)}`, kind === 'credit');
-            summaryParts.push(`${payMethod === 'personal' ? 'Préstamo' : 'Tarjeta'}: ${act.title || ''} (${formatMoney(totalAmt, cur)}${cuotaTag})`);
-            executedAny = true;
+
+            if (payMethod === 'personal') {
+              const loanAcc = act.accountQuery ? matchAccount(act.accountQuery, cur) : pickDefaultCashAccount(cur);
+              const isIncomingLoan = (kind === 'debt');
+              if (loanAcc) {
+                applyAmountToAccount(loanAcc, totalAmt, cur, isIncomingLoan ? 1 : -1);
+              }
+              const tx = {
+                id: 'tx_loan_ai_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                title: (fromExternal ? '🤖 ' : '') + `🤝 ${isIncomingLoan ? 'Préstamo recibido' : 'Préstamo otorgado'}: ${act.title || 'Préstamo'} (${partyName}${cuotaTag})`,
+                amount: totalAmt,
+                currency: cur,
+                type: isIncomingLoan ? 'income' : 'expense',
+                category: 'Préstamo',
+                accountId: loanAcc ? loanAcc.id : 'loan_ledger',
+                accountName: loanAcc ? loanAcc.name : `Préstamo (${partyName})`,
+                date: formatTxDateDisplay(now),
+                timestamp: now.getTime(),
+                isLoanPrincipal: true,
+                linkedDebtId: debtId
+              };
+              state.transactions.unshift(tx);
+              const accTxt = loanAcc ? ` en ${loanAcc.name}` : '';
+              spawnFloatingBurst(`🤝 ${isIncomingLoan ? '+' : '-'}${formatMoney(totalAmt, cur)}${loanAcc ? ' (' + loanAcc.name.split(' ')[0] + ')' : ''}`, isIncomingLoan);
+              summaryParts.push(`Préstamo ${isIncomingLoan ? 'recibido' : 'otorgado'}: ${act.title || partyName} (${isIncomingLoan ? '+' : '-'}${formatMoney(totalAmt, cur)}${accTxt}${cuotaTag})`);
+              executedAny = true;
+            } else {
+              const tx = {
+                id: 'tx_ai_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                title: (fromExternal ? '🤖 ' : '') + `💳 ${act.title || 'Compra'} (${cardName}${cuotaTag})`,
+                amount: totalAmt,
+                currency: cur,
+                type: kind === 'credit' ? 'income' : 'expense',
+                category: 'Tarjeta / Crédito',
+                accountId: 'card_' + cardName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+                accountName: cardName,
+                date: formatTxDateDisplay(now),
+                timestamp: now.getTime(),
+                linkedDebtId: debtId
+              };
+              state.transactions.unshift(tx);
+              spawnFloatingBurst(`💳 ${formatMoney(totalAmt, cur)}`, kind === 'credit');
+              summaryParts.push(`Tarjeta: ${act.title || ''} (${formatMoney(totalAmt, cur)}${cuotaTag})`);
+              executedAny = true;
+            }
           }
         } else if (act.op === 'create_account') {
           const accName = String(act.name || '').trim();
@@ -6374,7 +6508,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.89: Carga automática mensual de Gastos Fijos y Suscripciones: al llegar el día configurado de cada mes, Krono asienta automáticamente el gasto en la tarjeta de crédito (o cuenta) elegida con fecha exacta del día de cobro, IDs determinísticos anti-duplicados entre PC y celular, recuperación si no abriste la app ese día y opción de activar/desactivar la carga automática por ítem.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.90: Préstamos sincronizados con Efectivo y Cuentas: al registrar un préstamo recibido (desde Nuevo Movimiento, Nueva Deuda/Prestado o Gemini), además de cargarse en Deudas ahora suma automáticamente el dinero en tu cuenta Efectivo (o la cuenta que elijas); y si vos prestás plata, descuenta el saldo de la cuenta elegida.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -7239,7 +7373,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <input id="tx-date" type="date" value="${toDateInputValue(Date.now())}" onchange="const m=document.getElementById('tx-pay-mode');if(m && m.value==='credit_card'){autoFillNewTxCardDates(document.getElementById('tx-card-name')?.value||document.getElementById('tx-card-pick')?.value||'');}" title="Fecha del movimiento" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white mono" />
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <select id="tx-type" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+            <select id="tx-type" onchange="updateNewTxLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
               <option value="expense">Gasto (-)</option>
               <option value="income">Ingreso (+)</option>
             </select>
@@ -7259,6 +7393,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               } else {
                 autoFillNewTxCardDates('');
               }
+              if (m === 'loan') updateNewTxLoanUI();
             " class="bg-slate-950/80 border border-cyan-400/35 rounded-xl px-3 py-2.5 text-xs text-cyan-200 font-bold">
               <option value="cash">💵 Contado (Cuenta)</option>
               <option value="credit_card">💳 Tarjeta de Crédito</option>
@@ -7291,8 +7426,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
           </div>
           <div id="tx-box-loan" class="hidden space-y-2">
-            <label class="text-[10px] text-amber-300 block">Persona, banco o entidad del préstamo</label>
-            <input id="tx-loan-party" type="text" placeholder="Ej: Banco, familiar, comercio" class="w-full bg-slate-950/80 border border-amber-400/35 rounded-xl px-3 py-2.5 text-xs text-white" />
+            <div id="tx-loan-flow-hint" class="text-[10px] rounded-xl px-2.5 py-1.5 border bg-amber-500/12 border-amber-400/35 text-amber-200">🔴 Prestás plata: descuenta del saldo de la cuenta elegida y se carga en Me deben.</div>
+            <div>
+              <label class="text-[10px] text-amber-300 block mb-1">Persona, banco o entidad del préstamo</label>
+              <input id="tx-loan-party" type="text" placeholder="Ej: Banco, familiar, amigo" class="w-full bg-slate-950/80 border border-amber-400/35 rounded-xl px-3 py-2.5 text-xs text-white" />
+            </div>
+            <div>
+              <label id="tx-loan-acc-label" class="text-[10px] text-cyan-300 block mb-1">Cuenta donde entra / sale el dinero</label>
+              <select id="tx-loan-account" class="w-full bg-slate-950/80 border border-cyan-400/35 rounded-xl px-3 py-2.5 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 No mover saldo (solo registrar deuda)</option>'; })()}</select>
+            </div>
           </div>
           <div id="tx-box-financed" class="hidden space-y-2">
             <div class="grid grid-cols-1 sm:grid-cols-[145px_1fr] gap-2">
@@ -7529,7 +7671,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const paidC = Math.max(0, Math.min(instC, parseInt(ed.paidInstallments, 10) || 0));
           return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleEditDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">✏️ Editar Deuda / Prestado</h3><button type="button" onclick="deleteDebtItem('${ed.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button></div><input id="edb-title" type="text" required value="${escapeAttr(ed.title)}" placeholder="Concepto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="edb-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt" ${ed.kind!=='credit'?'selected':''}>📉 Deuda / Debo (-)</option><option value="credit" ${ed.kind==='credit'?'selected':''}>📈 Me deben / Prestado (+)</option></select><select id="edb-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card" ${ed.paymentMethod==='credit_card'?'selected':''}>💳 Tarjeta de Crédito</option><option value="installment_plan" ${ed.paymentMethod==='installment_plan'?'selected':''}>🗓️ Plan / Cuotas</option><option value="personal" ${ed.paymentMethod==='personal'?'selected':''}>🤝 Préstamo / Persona</option><option value="general" ${ed.paymentMethod==='general'?'selected':''}>📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="edb-card-pick" onchange="const c=document.getElementById('edb-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}" ${String(ed.cardName||'').toLowerCase()===String(cc.name||'').toLowerCase()?'selected':''}>💳 ${escapeAttr(cc.name)}</option>`).join('')}</select></div><input id="edb-card" type="text" value="${escapeAttr(ed.cardName || '')}" placeholder="Tarjeta o banco" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="edb-counterparty" type="text" value="${escapeAttr(ed.counterparty || '')}" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="edb-amount" type="number" step="0.01" required value="${escapeAttr(ed.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="edb-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total" selected>Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="edb-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU" ${ed.currency==='UYU'?'selected':''}>$ UYU</option><option value="USD" ${ed.currency==='USD'?'selected':''}>US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400 block mb-1">Total cuotas</label><input id="edb-installments" type="number" min="1" max="120" value="${instC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div><div><label class="text-[10px] text-slate-400 block mb-1">Cuotas pagadas/cobradas</label><input id="edb-paid-inst" type="number" min="0" max="120" value="${paidC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="edb-due" type="text" value="${escapeAttr(ed.dueDate || '')}" placeholder="Vencimiento / Cierre" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><input id="edb-notes" type="text" value="${escapeAttr(ed.notes || '')}" placeholder="Notas adicionales" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar Cambios</button></div></form></div>`;
         })()}
-        ${ui.showNewDebtModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
+        ${ui.showNewDebtModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div id="db-card-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div id="db-loan-acc-box" class="hidden space-y-1.5 p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/30"><label id="db-loan-acc-label" class="text-[10px] font-bold text-cyan-200 block">🟢 Cuenta donde ingresa el préstamo (suma al saldo)</label><select id="db-loan-account" class="w-full bg-slate-950/85 border border-cyan-400/35 rounded-xl px-3 py-2 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 Solo registrar en Pendientes (sin mover saldo)</option>'; })()}</select></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
         ${ui.showNewBudgetModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateBudgetSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">🎯 Nueva Categoría</h3><input id="bg-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><input id="bg-limit" type="number" required placeholder="Tope ($ UYU)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="bg-icon" type="text" value="🎯" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
         ${(() => {
           if (!ui.showPayCardClosingModal || !ui.payCardClosingName) return '';
