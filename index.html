@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.93
+    // KRONO OTA BOOTLOADER v6.5.94
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -519,17 +519,25 @@ nav.md\:hidden button:active {
 }
 
 /* === INTERACTIVE LIST ROWS (CUENTAS, TARJETAS, MOVIMIENTOS, PRESUPUESTOS) === */
+#krono-main-scroll {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
 .krono-recent-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(34, 211, 238, 0.45) transparent;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .krono-recent-scroll:not(#krono-glass-dropdown):not(.krono-box-scroll) {
-  padding: 12px 20px 24px 18px !important;
-  margin: -12px -18px -18px -18px !important;
+  padding: 2px 4px 4px 0 !important;
+  margin: 0 !important;
 }
-.krono-recent-scroll.max-h-72 {
-  max-height: 20.5rem !important;
+@media (min-width: 768px) {
+  .krono-recent-scroll.md\:max-h-72,
+  .krono-recent-scroll.max-h-72 {
+    max-height: 20.5rem !important;
+  }
 }
 .krono-recent-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
 .krono-recent-scroll::-webkit-scrollbar-button,
@@ -786,19 +794,65 @@ select option { background-color: #0b1326 !important; color: #f8fafc !important;
   animation: kronoBarShine 2.5s ease-in-out infinite;
 }
 
-/* === DIRECTIONAL TAB STAGGER & ZERO-FLICKER MODAL CHOREOGRAPHY === */
-main .krono-tab-stage { animation: none !important; transform: none !important; }
-main .krono-tab-stage > * { position: relative; top: 0; left: 0; animation: kronoTabIn 0.36s cubic-bezier(0.16, 1, 0.3, 1) both; }
-main .krono-tab-stage.krono-dir-forward > * { animation-name: kronoTabInForward; }
-main .krono-tab-stage.krono-dir-backward > * { animation-name: kronoTabInBackward; }
-main .krono-tab-stage > *:nth-child(2) { animation-delay: 34ms; }
-main .krono-tab-stage > *:nth-child(3) { animation-delay: 68ms; }
-main .krono-tab-stage > *:nth-child(4) { animation-delay: 102ms; }
-main .krono-tab-stage > *:nth-child(5) { animation-delay: 136ms; }
-main .krono-tab-stage > *:nth-child(6) { animation-delay: 170ms; }
-main .krono-tab-stage > *:nth-child(7) { animation-delay: 204ms; }
-main .krono-tab-stage > *:nth-child(8) { animation-delay: 238ms; }
-main .krono-tab-stage > *:nth-child(n+9) { animation-delay: 265ms; }
+/* === GPU-SAFE ZERO-GLITCH TAB TRANSITION & MOBILE COMPOSITING === */
+@keyframes kronoTabFadeFast {
+  0% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+main .krono-tab-stage {
+  animation: kronoTabFadeFast 0.16s ease-out both;
+}
+@media (min-width: 768px) and (hover: hover) {
+  main .krono-tab-stage { animation: none !important; }
+  main .krono-tab-stage > * { position: relative; top: 0; left: 0; animation: kronoTabIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  main .krono-tab-stage.krono-dir-forward > * { animation-name: kronoTabInForward; }
+  main .krono-tab-stage.krono-dir-backward > * { animation-name: kronoTabInBackward; }
+  main .krono-tab-stage > *:nth-child(2) { animation-delay: 24ms; }
+  main .krono-tab-stage > *:nth-child(3) { animation-delay: 48ms; }
+  main .krono-tab-stage > *:nth-child(4) { animation-delay: 72ms; }
+  main .krono-tab-stage > *:nth-child(n+5) { animation-delay: 90ms; }
+}
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  #krono-cursor-spotlight { display: none !important; }
+  .aurora-orb-1, .aurora-orb-2, .aurora-orb-3 {
+    animation: none !important;
+    filter: blur(70px) !important;
+    opacity: 0.55;
+  }
+  .glass-97 {
+    backdrop-filter: blur(12px) saturate(145%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(145%) !important;
+    transition: border-color 0.18s ease, background-color 0.18s ease !important;
+  }
+  .glass-97::before,
+  .glass-97 .bg-slate-950\/40:not(.krono-kpi-tile)::before,
+  .glass-97 .bg-slate-950\/50:not(.krono-sync-box)::before {
+    display: none !important;
+  }
+  .spring-card:hover,
+  .spring-btn:hover,
+  .krono-kpi-tile:hover,
+  .krono-quick-btn:hover,
+  nav.md\:hidden button:hover,
+  .glass-97 .bg-slate-950\/40:not(.krono-kpi-tile):hover,
+  .glass-97 .bg-slate-950\/50:not(.krono-sync-box):hover {
+    top: 0 !important;
+    left: 0 !important;
+  }
+  nav.md\:hidden {
+    isolation: isolate;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+  #krono-voice-fab {
+    width: 44px !important;
+    height: 44px !important;
+    right: 14px !important;
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    font-size: 17px !important;
+  }
+}
 
 /* Bars in 6-month charts animate upward smoothly on entry */
 .krono-tab-stage .krono-svg-bar-rect,
@@ -1006,7 +1060,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.93';
+    const APP_BASE_VERSION = '6.5.94';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1019,8 +1073,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.93',
-      lastReleaseNotes: 'v6.5.93: Cuentas Remuneradas (estilo Mercado Pago Uruguay): intereses diarios compuestos con TNA configurable (5,75% ref.), horario de corte (16:00 UYT), calendario de días hábiles y feriados de Uruguay, recálculo automático ante movimientos con fecha pasada, conciliación rápida de saldo real ("Ajuste de rendimiento"), categoría diferenciada "Rendimientos" sin distorsionar gastos/ingresos, y cálculo previo obligatorio con respeto de horario real en el puente de Google Tasks.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.94',
+      lastReleaseNotes: 'v6.5.94: Optimización integral para celular (Android/móvil): se eliminó el bloqueo de desplazamiento en tarjetas del Panel, se implementó shell persistente (sin reconstruir la barra inferior ni el contenedor principal al cambiar de pestaña) y se corrigieron las animaciones GPU que causaban pantallas en blanco y recortes visuales al cargar pestañas. Además, mejoras de diseño móvil en cuentas, tarjetas, KPIs y navegación inferior.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -2078,8 +2132,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         savingsRate: monthIncomeUYU > 0 ? Math.max(0, Math.round(((monthIncomeUYU - monthExpenseUYU) / monthIncomeUYU) * 100)) : 0
       };
     }
-    function formatMoney(amount, currency = 'UYU') { return (currency === 'USD' ? 'US$ ' : '$ ') + Number(amount || 0).toLocaleString('es-UY', { maximumFractionDigits: currency === 'USD' ? 2 : 0 }); }
-    function formatMoneyExact(amount, currency = 'UYU') { return (currency === 'USD' ? 'US$ ' : '$ ') + Number(amount || 0).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function formatMoney(amount, currency = 'UYU') { return (currency === 'USD' ? 'US$\u00A0' : '$\u00A0') + Number(amount || 0).toLocaleString('es-UY', { maximumFractionDigits: currency === 'USD' ? 2 : 0 }); }
+    function formatMoneyExact(amount, currency = 'UYU') { return (currency === 'USD' ? 'US$\u00A0' : '$\u00A0') + Number(amount || 0).toLocaleString('es-UY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
     function formatAccountBalance(acc) {
       if (!acc) return formatMoney(0, 'UYU');
       if (acc.yieldEnabled) return formatMoneyExact(acc.balance, acc.currency || 'UYU');
@@ -7428,7 +7482,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.93: Cuentas Remuneradas (estilo Mercado Pago Uruguay): intereses diarios compuestos con TNA configurable (5,75% ref.), horario de corte (16:00 UYT), calendario de días hábiles y feriados de Uruguay, recálculo automático ante movimientos con fecha pasada, conciliación rápida de saldo real ("Ajuste de rendimiento"), categoría diferenciada "Rendimientos" sin distorsionar gastos/ingresos, y cálculo previo obligatorio con respeto de horario real en el puente de Google Tasks.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.94: Optimización integral para celular (Android/móvil): se eliminó el bloqueo de desplazamiento en tarjetas del Panel, se implementó shell persistente (sin reconstruir la barra inferior ni el contenedor principal al cambiar de pestaña) y se corrigieron las animaciones GPU que causaban pantallas en blanco y recortes visuales al cargar pestañas. Además, mejoras de diseño móvil en cuentas, tarjetas, KPIs y navegación inferior.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -7593,21 +7647,21 @@ input[type=number]::-webkit-outer-spin-button:hover {
           return `
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="glass-97 rounded-3xl p-5 flex flex-col">
-            <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">🏦 Cuentas Activas</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300">Ver todas →</button></div>
-            <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${state.accounts.map(a => {
+            <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">🏦 Cuentas Activas</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300 whitespace-nowrap">Ver todas →</button></div>
+            <div class="krono-recent-scroll space-y-2.5 md:max-h-72 md:overflow-y-auto md:pr-1.5">${state.accounts.map(a => {
               const ys = a.yieldEnabled ? getAccountYieldStats(a, activeMk) : null;
-              return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${a.yieldEnabled ? 'border-emerald-400/25' : 'border-white/10'} flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl">${a.icon||'🏦'}</span><div class="min-w-0"><div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</span>${a.yieldEnabled ? `<span class="text-[9px] font-bold mono px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 shrink-0">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}%</span>` : ''}</div><div class="text-[10px] text-slate-400 truncate">${a.currency}${a.yieldEnabled && ys ? ` • <span class="text-emerald-300 font-semibold">Rend.: ${ys.totalYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.totalYield), a.currency)}</span>` : ''}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0">${formatAccountBalance(a)}</div></div>`;
+              return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${a.yieldEnabled ? 'border-emerald-400/25' : 'border-white/10'} flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl shrink-0">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</div><div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-400"><span>${a.currency}</span>${a.yieldEnabled ? `<span class="text-[9px] font-bold mono px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}%</span>` : ''}${a.yieldEnabled && ys ? `<span class="text-emerald-300 font-semibold whitespace-nowrap">Rend.: ${ys.totalYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.totalYield), a.currency)}</span>` : ''}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0 whitespace-nowrap">${formatAccountBalance(a)}</div></div>`;
             }).join('')}</div>
           </div>
           <div class="glass-97 rounded-3xl p-5 flex flex-col">
             <div class="flex justify-between items-center mb-3 shrink-0">
               <h3 class="text-sm font-extrabold text-white">💳 Tarjetas de Crédito</h3>
-              <div class="flex items-center gap-2.5">
-                <button onclick="openNewCardModal()" class="text-xs font-bold text-violet-300 hover:text-violet-200">+ Tarjeta</button>
-                <button onclick="ui.debtFilterCard='all';switchTab('debts');" class="text-xs text-cyan-300">Ver todas →</button>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="openNewCardModal()" class="text-xs font-bold text-violet-300 hover:text-violet-200 whitespace-nowrap">+ Tarjeta</button>
+                <button onclick="ui.debtFilterCard='all';switchTab('debts');" class="text-xs text-cyan-300 whitespace-nowrap">Ver todas →</button>
               </div>
             </div>
-            <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${cardsList.length ? cardsList.map(c => {
+            <div class="krono-recent-scroll space-y-2.5 md:max-h-72 md:overflow-y-auto md:pr-1.5">${cardsList.length ? cardsList.map(c => {
               const meta = savedCards.find(sc => String(sc.name || '').trim().toLowerCase() === String(c.name || '').trim().toLowerCase()) || {};
               const curLabel = meta.currency || c.currency || 'UYU';
               const specsParts = [
@@ -7625,17 +7679,18 @@ input[type=number]::-webkit-outer-spin-button:hover {
               const isBestCard = bestCardLower && bestCardLower === String(c.name || '').trim().toLowerCase();
               const daysPill = closeDaysInfo ? `<span class="text-[9px] font-bold mono px-1.5 py-0.5 rounded-md ${isBestCard ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-200' : (closeDaysInfo.days <= 3 ? 'bg-amber-500/20 border border-amber-400/40 text-amber-200' : 'bg-white/[0.06] border border-white/10 text-slate-300')} shrink-0">${isBestCard ? '✨ Mejor hoy · ' : '⏳ '}${closeDaysInfo.days === 0 ? 'Cierra hoy' : closeDaysInfo.days + 'd cierre'}</span>` : '';
               return `<div onclick="openDebtsFilteredByCard('${safeCardArg}');" class="p-3 rounded-2xl bg-slate-950/40 hover:bg-slate-900/70 border border-white/10 hover:border-cyan-400/45 space-y-2 cursor-pointer transition">
-                <div class="flex justify-between items-center gap-2.5">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="text-xl shrink-0">💳</span>
+                <div class="flex justify-between items-start gap-2.5">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <span class="text-xl shrink-0 mt-0.5">💳</span>
                     <div class="min-w-0">
-                      <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-extrabold text-white truncate">${escapeAttr(c.name)}</span>${daysPill}</div>
-                      <div class="text-[10px] text-slate-400 truncate">${escapeAttr(specsParts.join(' • '))}</div>
+                      <div class="text-xs font-extrabold text-white truncate">${escapeAttr(c.name)}</div>
+                      ${daysPill ? `<div class="mt-1 flex flex-wrap items-center gap-1">${daysPill}</div>` : ''}
+                      <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeAttr(specsParts.join(' • '))}</div>
                     </div>
                   </div>
                   <div class="text-right shrink-0">
-                    <div class="text-xs font-extrabold mono text-amber-200">Cuota: ${formatMoney(c.nextPaymentUYU, 'UYU')}</div>
-                    <div class="text-[10px] font-bold mono text-rose-300">Deuda: ${formatMoney(c.remainingBalanceUYU, 'UYU')}</div>
+                    <div class="text-xs font-extrabold mono text-amber-200 whitespace-nowrap">Cuota: ${formatMoney(c.nextPaymentUYU, 'UYU')}</div>
+                    <div class="text-[10px] font-bold mono text-rose-300 whitespace-nowrap">Deuda: ${formatMoney(c.remainingBalanceUYU, 'UYU')}</div>
                   </div>
                 </div>
                 ${hasLimit ? `<div class="pt-1.5 border-t border-white/10 space-y-1">
@@ -7661,8 +7716,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
         </div>
         ${renderDashboardVisualCharts(activeMk)}
         <div class="glass-97 rounded-3xl p-5 flex flex-col">
-          <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">⚡ Movimientos • <span class="text-cyan-300">${formatMonthKeyLabel(activeMk)}</span></h3><button onclick="switchTab('movements');" class="text-xs text-cyan-300">Historial completo →</button></div>
-          <div class="krono-recent-scroll space-y-2.5 max-h-72 overflow-y-auto pr-1.5">${monthTxs.length ? monthTxs.map(t => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 ${t.type==='yield'?(t.yieldSign===-1?'text-amber-300':'text-teal-300'):(t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300'))}">${t.type==='yield'?((t.yieldSign===-1?'-':'+')+formatMoneyExact(t.amount,t.currency)):((t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-'))+formatMoney(t.amount,t.currency))}</div></div>`).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
+          <div class="flex justify-between items-center gap-2 mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white truncate">⚡ Movimientos • <span class="text-cyan-300">${formatMonthKeyShort(activeMk)}</span></h3><button onclick="switchTab('movements');" class="text-xs text-cyan-300 whitespace-nowrap shrink-0">Historial completo →</button></div>
+          <div class="krono-recent-scroll space-y-2.5 md:max-h-72 md:overflow-y-auto md:pr-1.5">${monthTxs.length ? monthTxs.slice(0, window.innerWidth < 768 ? 8 : monthTxs.length).map(t => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 whitespace-nowrap ${t.type==='yield'?(t.yieldSign===-1?'text-amber-300':'text-teal-300'):(t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300'))}">${t.type==='yield'?((t.yieldSign===-1?'-':'+')+formatMoneyExact(t.amount,t.currency)):((t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-'))+formatMoney(t.amount,t.currency))}</div></div>`).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
+          ${window.innerWidth < 768 && monthTxs.length > 8 ? `<button type="button" onclick="switchTab('movements');" class="mt-3 w-full py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-cyan-300">Ver los ${monthTxs.length} movimientos →</button>` : ''}
         </div>
           `;
         })()}
@@ -7744,18 +7800,18 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <select onchange="ui.txFilterCurrency=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterCurrency==='all'?'selected':''}>Todas monedas</option><option value="UYU" ${ui.txFilterCurrency==='UYU'?'selected':''}>UYU</option><option value="USD" ${ui.txFilterCurrency==='USD'?'selected':''}>USD</option></select>
             <select onchange="ui.txFilterAccount=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterAccount==='all'?'selected':''}>Todas cuentas</option>${state.accounts.map(a => `<option value="${a.id}" ${ui.txFilterAccount===a.id?'selected':''}>${escapeAttr(a.name)}</option>`).join('')}</select>
           </div>
-          <div class="grid grid-cols-3 gap-2.5 pt-1 text-xs">
-            <div class="p-3 rounded-2xl bg-slate-950/45 border border-white/10">
-              <div class="text-[10px] text-slate-400">Ingresos (${filtered.length} mov.)</div>
-              <div class="text-sm font-extrabold mono text-emerald-300 mt-0.5">+${formatMoney(subIncUYU, 'UYU')}</div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-950/45 border border-white/10 min-w-0">
+              <div class="text-[10px] text-slate-400 truncate">Ingresos (${filtered.length})</div>
+              <div class="text-xs sm:text-sm font-extrabold mono text-emerald-300 mt-0.5 whitespace-nowrap truncate">+${formatMoney(subIncUYU, 'UYU')}</div>
             </div>
-            <div class="p-3 rounded-2xl bg-slate-950/45 border border-white/10">
-              <div class="text-[10px] text-slate-400">Gastos${subTransferCount ? ' • ' + subTransferCount + ' transf.' : ''}</div>
-              <div class="text-sm font-extrabold mono text-rose-300 mt-0.5">-${formatMoney(subExpUYU, 'UYU')}</div>
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-950/45 border border-white/10 min-w-0">
+              <div class="text-[10px] text-slate-400 truncate">Gastos${subTransferCount ? ' · ' + subTransferCount + ' tr.' : ''}</div>
+              <div class="text-xs sm:text-sm font-extrabold mono text-rose-300 mt-0.5 whitespace-nowrap truncate">-${formatMoney(subExpUYU, 'UYU')}</div>
             </div>
-            <div class="p-3 rounded-2xl bg-slate-950/45 border border-white/10">
-              <div class="text-[10px] text-slate-400">${Math.abs(subYieldUYU) >= 0.01 ? 'Rendimientos' : 'Balance filtrado'}</div>
-              <div class="text-sm font-extrabold mono ${Math.abs(subYieldUYU) >= 0.01 ? (subYieldUYU >= 0 ? 'text-teal-300' : 'text-amber-300') : (subBalanceUYU >= 0 ? 'text-cyan-300' : 'text-amber-300')} mt-0.5">${Math.abs(subYieldUYU) >= 0.01 ? ((subYieldUYU >= 0 ? '+' : '-') + formatMoneyExact(Math.abs(subYieldUYU), 'UYU')) : ((subBalanceUYU >= 0 ? '+' : '') + formatMoney(subBalanceUYU, 'UYU'))}</div>
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-950/45 border border-white/10 min-w-0">
+              <div class="text-[10px] text-slate-400 truncate">${Math.abs(subYieldUYU) >= 0.01 ? 'Rendimientos' : 'Balance'}</div>
+              <div class="text-xs sm:text-sm font-extrabold mono whitespace-nowrap truncate ${Math.abs(subYieldUYU) >= 0.01 ? (subYieldUYU >= 0 ? 'text-teal-300' : 'text-amber-300') : (subBalanceUYU >= 0 ? 'text-cyan-300' : 'text-amber-300')} mt-0.5">${Math.abs(subYieldUYU) >= 0.01 ? ((subYieldUYU >= 0 ? '+' : '-') + formatMoneyExact(Math.abs(subYieldUYU), 'UYU')) : ((subBalanceUYU >= 0 ? '+' : '') + formatMoney(subBalanceUYU, 'UYU'))}</div>
             </div>
           </div>
         </div>
@@ -7807,18 +7863,21 @@ input[type=number]::-webkit-outer-spin-button:hover {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.accounts.map(a => {
           const ys = a.yieldEnabled ? getAccountYieldStats(a, ui.selectedMonth) : null;
           return `<div class="spring-card glass-97 rounded-3xl p-5 ${a.yieldEnabled ? 'border-emerald-400/35' : ''}">
-            <div class="flex justify-between items-start gap-2 mb-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="text-2xl shrink-0">${a.icon||'🏦'}</span>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <span class="text-base font-extrabold text-white truncate">${escapeAttr(a.name)}</span>
-                    ${a.yieldEnabled ? `<span class="text-[10px] font-extrabold mono px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}% TNA</span>` : ''}
+            <div class="mb-3 space-y-1.5">
+              <div class="flex justify-between items-center gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-2xl shrink-0">${a.icon||'🏦'}</span>
+                  <div class="min-w-0">
+                    <div class="text-base font-extrabold text-white truncate">${escapeAttr(a.name)}</div>
+                    ${!a.yieldEnabled ? `<div class="text-xs text-cyan-300 mono">${a.currency}</div>` : ''}
                   </div>
-                  <div class="text-xs text-cyan-300 mono mt-0.5">${a.currency}${a.yieldEnabled ? ` • Corte ${escapeAttr(a.yieldCutoffTime || '16:00')} UYT • ${a.yieldBusinessDaysOnly !== false ? 'Días hábiles' : 'Todos los días'}` : ''}</div>
                 </div>
+                <div class="text-lg sm:text-xl font-extrabold mono text-white shrink-0 whitespace-nowrap">${formatAccountBalance(a)}</div>
               </div>
-              <div class="text-xl font-extrabold mono text-white shrink-0">${formatAccountBalance(a)}</div>
+              ${a.yieldEnabled ? `<div class="flex flex-wrap items-center gap-1.5 text-[11px] mono">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}% TNA</span>
+                <span class="text-cyan-300">${a.currency} • Corte ${escapeAttr(a.yieldCutoffTime || '16:00')} UYT • ${a.yieldBusinessDaysOnly !== false ? 'Días hábiles' : 'Todos los días'}</span>
+              </div>` : ''}
             </div>
             ${a.yieldEnabled && ys ? `<div class="grid grid-cols-3 gap-2 mb-3 p-2.5 rounded-2xl bg-emerald-500/8 border border-emerald-400/20 text-[11px]">
               <div class="min-w-0">
@@ -8229,67 +8288,101 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       const totals = getTotals(), displayTotal = ui.displayCurrency === 'USD' ? formatMoney(totals.totalUSD, 'USD') : formatMoney(totals.totalUYU, 'UYU'), ver = getCurrentInstalledVersion();
       const nav = [{ id:'dashboard', icon:'🏠', label:'Panel' }, { id:'movements', icon:'⚡', label:'Movimientos' }, { id:'accounts', icon:'🏦', label:'Cuentas' }, { id:'budgets', icon:'🎯', label:'Presupuestos' }, { id:'debts', icon:'📌', label:'Pendientes' }, { id:'settings', icon:'⚙️', label:'Ajustes' }];
-      root.innerHTML = `
-        <div class="flex-1 h-full max-h-full flex flex-col md:flex-row w-full max-w-[100vw] overflow-hidden">
-          <aside class="hidden md:flex md:w-[272px] md:flex-col md:fixed md:inset-y-0 left-0 z-30 p-3.5">
-            <div class="krono-sidebar-shell glass-97 flex-1 rounded-3xl p-3.5 flex flex-col justify-between">
-              <div>
-                <div class="krono-brand-card rounded-2xl p-3 mb-5 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="krono-brand-emblem w-9 h-9 rounded-2xl flex items-center justify-center font-extrabold text-sm text-cyan-200 shrink-0">K</div>
-                    <div class="min-w-0">
-                      <h1 class="text-[14px] font-extrabold tracking-tight text-white whitespace-nowrap">Krono Finanzas</h1>
-                      <div class="flex items-center gap-1.5 mt-0.5">
-                        <span class="text-[10px] font-bold mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">v${ver}</span>
-                        <span class="text-[10px] font-semibold text-emerald-300/90 whitespace-nowrap">En línea</span>
+
+      const renderDesktopNavHtml = () => nav.map(i => {
+        const isAct = ui.activeTab === i.id;
+        return `<button onclick="switchTab('${i.id}');" class="krono-nav-item w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-bold ${isAct ? 'bg-cyan-400 text-slate-950 is-active' : 'text-slate-300 hover:bg-white/10'}">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="krono-nav-icon w-7 h-7 rounded-xl flex items-center justify-center text-sm shrink-0 ${isAct ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-300/40' : 'bg-white/[0.04] border border-white/10'}">${i.icon}</span>
+            <span class="truncate">${i.label}</span>
+          </div>
+          ${isAct ? '<span class="krono-nav-active-dot w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9] shrink-0"></span>' : ''}
+        </button>`;
+      }).join('');
+
+      const renderMobileNavHtml = () => nav.map(i => `<button onclick="switchTab('${i.id}');" class="flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-[9px] leading-tight font-bold min-w-0 ${ui.activeTab===i.id?'bg-cyan-400 text-slate-950':'text-slate-300'}"><span class="text-base leading-none">${i.icon}</span><span class="mt-1 truncate max-w-full">${i.label}</span></button>`).join('');
+
+      if (!document.getElementById('krono-tab-content') || !document.getElementById('krono-modals-layer')) {
+        root.innerHTML = `
+          <div class="flex-1 h-full max-h-full flex flex-col md:flex-row w-full max-w-[100vw] overflow-hidden">
+            <aside class="hidden md:flex md:w-[272px] md:flex-col md:fixed md:inset-y-0 left-0 z-30 p-3.5">
+              <div class="krono-sidebar-shell glass-97 flex-1 rounded-3xl p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="krono-brand-card rounded-2xl p-3 mb-5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="krono-brand-emblem w-9 h-9 rounded-2xl flex items-center justify-center font-extrabold text-sm text-cyan-200 shrink-0">K</div>
+                      <div class="min-w-0">
+                        <h1 class="text-[14px] font-extrabold tracking-tight text-white whitespace-nowrap">Krono Finanzas</h1>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                          <span id="krono-desk-ver" class="text-[10px] font-bold mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">v${ver}</span>
+                          <span class="text-[10px] font-semibold text-emerald-300/90 whitespace-nowrap">En línea</span>
+                        </div>
                       </div>
                     </div>
+                    <span class="krono-sync-dot w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
                   </div>
-                  <span class="krono-sync-dot w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                  <div class="px-2.5 mb-2 flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400/80">Navegación</span>
+                  </div>
+                  <nav id="krono-desk-nav" class="space-y-1.5"></nav>
                 </div>
-                <div class="px-2.5 mb-2 flex items-center justify-between">
-                  <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400/80">Navegación</span>
-                </div>
-                <nav class="space-y-1.5">${nav.map(i => {
-                  const isAct = ui.activeTab === i.id;
-                  return `<button onclick="switchTab('${i.id}');" class="krono-nav-item w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-bold ${isAct ? 'bg-cyan-400 text-slate-950 is-active' : 'text-slate-300 hover:bg-white/10'}">
-                    <div class="flex items-center gap-3 min-w-0">
-                      <span class="krono-nav-icon w-7 h-7 rounded-xl flex items-center justify-center text-sm shrink-0 ${isAct ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-300/40' : 'bg-white/[0.04] border border-white/10'}">${i.icon}</span>
-                      <span class="truncate">${i.label}</span>
+                <div class="space-y-2.5 pt-3.5 border-t border-white/10">
+                  <div onclick="copySyncCodeToClipboard()" title="Copiar código de sincronización" class="krono-sync-box rounded-2xl bg-slate-950/50 border border-white/10 px-3 py-2.5 space-y-1.5 cursor-pointer">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold whitespace-nowrap">Código Sync</span>
+                      <span id="krono-desk-sync-status" class="text-[10px] mono px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 truncate max-w-[130px]">${ui.syncStatusText}</span>
                     </div>
-                    ${isAct ? '<span class="krono-nav-active-dot w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9] shrink-0"></span>' : ''}
-                  </button>`;
-                }).join('')}</nav>
-              </div>
-              <div class="space-y-2.5 pt-3.5 border-t border-white/10">
-                <div onclick="copySyncCodeToClipboard()" title="Copiar código de sincronización" class="krono-sync-box rounded-2xl bg-slate-950/50 border border-white/10 px-3 py-2.5 space-y-1.5 cursor-pointer">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold whitespace-nowrap">Código Sync</span>
-                    <span class="text-[10px] mono px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 truncate max-w-[130px]">${ui.syncStatusText}</span>
+                    <div class="flex items-center justify-between gap-2">
+                      <span id="krono-desk-sync-code" class="text-[12px] font-extrabold mono text-cyan-200 tracking-wide whitespace-nowrap">${escapeAttr(state.syncCode)}</span>
+                      <span class="krono-copy-hint text-[10px] text-slate-400">📋</span>
+                    </div>
                   </div>
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[12px] font-extrabold mono text-cyan-200 tracking-wide whitespace-nowrap">${escapeAttr(state.syncCode)}</span>
-                    <span class="krono-copy-hint text-[10px] text-slate-400">📋</span>
+                  <div class="grid grid-cols-2 gap-2 items-center">
+                    <button onclick="syncAllNow(true)" class="spring-btn krono-btn-sync h-9 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"><span class="krono-spin-icon">🔄</span><span>Sync</span></button>
+                    <button onclick="ui.showOtaModal=true;render();" class="spring-btn krono-btn-ota h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"><span class="krono-rocket-icon">🚀</span><span>OTA</span></button>
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2 items-center">
-                  <button onclick="syncAllNow(true)" class="spring-btn krono-btn-sync h-9 px-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/35 text-cyan-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"><span class="krono-spin-icon">🔄</span><span>Sync</span></button>
-                  <button onclick="ui.showOtaModal=true;render();" class="spring-btn krono-btn-ota h-9 px-2.5 rounded-xl bg-violet-500/15 hover:bg-violet-500/25 border border-violet-400/35 text-violet-200 font-bold text-[11px] inline-flex items-center justify-center gap-1.5 whitespace-nowrap"><span class="krono-rocket-icon">🚀</span><span>OTA</span></button>
+              </div>
+            </aside>
+            <main id="krono-main-scroll" class="flex-1 h-full max-h-full md:pl-[272px] w-full max-w-[100vw] pb-28 md:pb-8 overflow-y-auto overflow-x-hidden">
+              <div class="max-w-5xl mx-auto p-3.5 sm:p-4 md:p-6 w-full">
+                <div class="flex md:hidden justify-between items-center gap-2 mb-4">
+                  <div class="min-w-0"><div class="flex items-center gap-2"><h1 class="text-lg font-extrabold text-white truncate">Krono Finanzas</h1><span class="krono-sync-dot w-2 h-2 rounded-full bg-emerald-400"></span></div><span id="krono-mob-meta" class="text-[10px] font-bold mono text-cyan-300 block truncate">v${ver} • ${ui.syncStatusText}</span></div>
+                  <div class="flex gap-1.5 shrink-0"><button onclick="syncAllNow(true)" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-cyan-200 font-bold">🔄 Sync</button><button onclick="ui.showOtaModal=true;render();" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-emerald-200 font-bold">🚀 OTA</button></div>
                 </div>
+                <div id="krono-tab-content"></div>
               </div>
-            </div>
-          </aside>
-          <main id="krono-main-scroll" class="flex-1 h-full max-h-full md:pl-[272px] w-full max-w-[100vw] pb-24 md:pb-8 overflow-y-auto overflow-x-hidden overscroll-y-contain">
-            <div class="max-w-5xl mx-auto p-3.5 sm:p-4 md:p-6 w-full">
-              <div class="flex md:hidden justify-between items-center gap-2 mb-4">
-                <div class="min-w-0"><div class="flex items-center gap-2"><h1 class="text-lg font-extrabold text-white truncate">Krono Finanzas</h1><span class="krono-sync-dot w-2 h-2 rounded-full bg-emerald-400"></span></div><span class="text-[10px] font-bold mono text-cyan-300 block truncate">v${ver} • ${ui.syncStatusText}</span></div>
-                <div class="flex gap-1.5 shrink-0"><button onclick="syncAllNow(true)" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-cyan-200 font-bold">🔄 Sync</button><button onclick="ui.showOtaModal=true;render();" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-emerald-200 font-bold">🚀 OTA</button></div>
-              </div>
-              ${renderActiveSection(totals, displayTotal)}
-            </div>
-          </main>
-          <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 p-2"><div class="glass-97 rounded-2xl px-1.5 py-1.5 flex justify-around">${nav.map(i => `<button onclick="switchTab('${i.id}');" class="flex flex-col items-center py-1.5 px-2 rounded-xl text-[10px] font-bold ${ui.activeTab===i.id?'bg-cyan-400 text-slate-950':'text-slate-300'}"><span class="text-base">${i.icon}</span><span class="mt-0.5">${i.label}</span></button>`).join('')}</div></nav>
-        </div>
+            </main>
+            <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 p-2"><div id="krono-mob-nav" class="glass-97 rounded-2xl px-1 py-1.5 grid grid-cols-6 gap-0.5"></div></nav>
+          </div>
+          <div id="krono-modals-layer"></div>
+        `;
+      }
+
+      const deskNavEl = document.getElementById('krono-desk-nav');
+      if (deskNavEl && deskNavEl.dataset.activeTab !== ui.activeTab) {
+        deskNavEl.innerHTML = renderDesktopNavHtml();
+        deskNavEl.dataset.activeTab = ui.activeTab;
+      }
+      const mobNavEl = document.getElementById('krono-mob-nav');
+      if (mobNavEl && mobNavEl.dataset.activeTab !== ui.activeTab) {
+        mobNavEl.innerHTML = renderMobileNavHtml();
+        mobNavEl.dataset.activeTab = ui.activeTab;
+      }
+      const deskVerEl = document.getElementById('krono-desk-ver');
+      if (deskVerEl) deskVerEl.textContent = 'v' + ver;
+      const deskSyncStatusEl = document.getElementById('krono-desk-sync-status');
+      if (deskSyncStatusEl) deskSyncStatusEl.textContent = ui.syncStatusText;
+      const deskSyncCodeEl = document.getElementById('krono-desk-sync-code');
+      if (deskSyncCodeEl) deskSyncCodeEl.textContent = String(state.syncCode || '');
+      const mobMetaEl = document.getElementById('krono-mob-meta');
+      if (mobMetaEl) mobMetaEl.textContent = `v${ver} • ${ui.syncStatusText}`;
+
+      const tabContentEl = document.getElementById('krono-tab-content');
+      if (tabContentEl) tabContentEl.innerHTML = renderActiveSection(totals, displayTotal);
+
+      const modalsLayerEl = document.getElementById('krono-modals-layer');
+      if (modalsLayerEl) modalsLayerEl.innerHTML = `
         ${ui.inputModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="submitInputModal(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${ui.inputModal.title}</h3><label class="text-xs text-slate-300 block">${ui.inputModal.label}</label><input id="krono-input-modal-field" type="${ui.inputModal.inputType}" ${ui.inputModal.inputType==='number'?'step="any"':''} required value="${escapeAttr(ui.inputModal.value)}" placeholder="${escapeAttr(ui.inputModal.placeholder)}" class="w-full bg-slate-950/80 border border-cyan-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white ${ui.inputModal.inputType==='number'?'mono':''} focus:outline-none focus:border-cyan-400" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300 hover:text-white">Cancelar</button><button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
         ${ui.confirmModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${ui.confirmModal.danger ? 'border-rose-400/50' : 'border-cyan-400/50'} space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${ui.confirmModal.title}</h3><p class="text-xs text-slate-300 leading-relaxed">${ui.confirmModal.message}</p><div class="flex justify-end gap-2 pt-3"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">${ui.confirmModal.cancelText || 'Cancelar'}</button><button type="button" onclick="executeConfirmModal()" class="spring-btn px-5 py-2 rounded-xl ${ui.confirmModal.danger ? 'bg-rose-500 text-white' : 'bg-cyan-400 text-slate-950'} font-extrabold text-xs">${ui.confirmModal.confirmText || 'Confirmar'}</button></div></div></div>` : ''}
         ${ui.showOtaModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-xl rounded-3xl p-5 border-2 border-cyan-400/50 krono-modal-card${modalAnimClass}"><div class="flex justify-between mb-2"><h3 class="text-base font-extrabold text-white">🚀 Actualizador OTA</h3><span class="text-xs mono text-cyan-300">v${ver}</span></div><input id="ota-release-notes" type="text" placeholder="Notas opcionales..." value="${escapeAttr(ui.releaseNotesInput)}" oninput="ui.releaseNotesInput=this.value;" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mb-2" /><textarea id="ota-paste-box" rows="5" placeholder='Pegá aquí el JSON {"version","html"}...' class="w-full p-3 rounded-2xl bg-slate-950/80 border border-white/15 text-xs text-white mono mb-3"></textarea>${ui.otaStatusMsg ? `<div class="p-2.5 rounded-xl bg-slate-950/80 text-xs text-cyan-200 mb-3">${escapeAttr(ui.otaStatusMsg)}</div>` : ''}<div class="flex justify-between gap-2"><button onclick="publishGitHubRelease()" class="px-3 py-2 rounded-xl bg-violet-500/30 text-violet-200 font-bold text-xs">🏷️ Publicar Release</button><div class="flex gap-2"><button onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button><button onclick="handleOtaPasteApply()" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Instalar</button></div></div></div></div>` : ''}
@@ -9099,6 +9192,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
 
       document.addEventListener('pointermove', function(e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
         targetX = e.clientX;
         targetY = e.clientY;
         lastTarget = e.target;
@@ -9209,15 +9303,17 @@ input[type=number]::-webkit-outer-spin-button:hover {
         menu.style.top = Math.round(Math.max(12, top)) + 'px';
       }
 
+      const isCoarsePointer = () => Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
       document.addEventListener('mousedown', function(e) {
         if (e.target && e.target.closest && e.target.closest('#krono-glass-dropdown')) return;
         if (e.target && e.target.tagName === 'SELECT') {
+          if (isCoarsePointer()) return;
           e.preventDefault();
           e.target.focus();
           openGlassDropdown(e.target);
           return;
         }
-        closeGlassDropdown();
+        if (activeSelect) closeGlassDropdown();
       }, true);
 
       document.addEventListener('keydown', function(e) {
@@ -9230,6 +9326,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       window.addEventListener('resize', closeGlassDropdown, { passive: true });
       window.addEventListener('scroll', function(e) {
+        if (!activeSelect) return;
         if (e.target && e.target.id === 'krono-glass-dropdown') return;
         closeGlassDropdown();
       }, true);
@@ -9312,13 +9409,24 @@ input[type=number]::-webkit-outer-spin-button:hover {
         return null;
       }
 
+      let dragStartX = 0, dragStartY = 0, didTouchDrag = false;
       document.addEventListener('pointerdown', function(e) {
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        didTouchDrag = false;
         const hit = findNavigableCard(e.target);
         if (!hit || !hit.needsRipple) return;
         spawnRipple(hit.el, e.clientX, e.clientY);
       }, { passive: true });
 
+      document.addEventListener('pointermove', function(e) {
+        if (!didTouchDrag && (Math.abs(e.clientX - dragStartX) > 10 || Math.abs(e.clientY - dragStartY) > 10)) {
+          didTouchDrag = true;
+        }
+      }, { passive: true });
+
       document.addEventListener('click', function(e) {
+        if (didTouchDrag) { didTouchDrag = false; return; }
         const hit = findNavigableCard(e.target);
         if (!hit || typeof state === 'undefined') return;
         if (hit.kind === 'account') {
