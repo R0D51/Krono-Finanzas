@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790806020,
+  "updatedAt": 1796790845759,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -85,9 +85,15 @@
     "gtask_cnZCbmlINkJYZGhweEVPTQ",
     "gtask_ZTBmZ1VsMS1IRnExdjV1eA",
     "gtask_clZRYVJhNjJPU1lmLXF2Zw",
-    "gtask_WTU1YVZvYWFncG43MnNDaA"
+    "gtask_WTU1YVZvYWFncG43MnNDaA",
+    "gtask_R3ZaMVNyNWhYX1RheW5pSg"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_R3ZaMVNyNWhYX1RheW5pSg",
+      "command": "Gasté 1017 pesos en nafta",
+      "date": "01:34 a. m."
+    },
     {
       "id": "gtask_WTU1YVZvYWFncG43MnNDaA",
       "command": "Gasté 550 pesos en Mac con la Pauli",
@@ -132,11 +138,6 @@
       "id": "gtask_UE9pR3NhSU5MeFh5VkpLTg",
       "command": "Ingreso: $25.771 - Sueldo Me ingresaron 25.771 pesos de sueldo.",
       "date": "01:29 a. m."
-    },
-    {
-      "id": "gtask_dnZVQjd4YXNTbW5XenVjRQ",
-      "command": "Crear nueva cuenta de banco: Itaú débito pesos Nombre: Itaú débito pesos\nTipo: Cuenta de débito\nSaldo: 536 pesos",
-      "date": "06:03 p. m."
     }
   ],
   "accounts": [
@@ -144,7 +145,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 19220,
+      "balance": 18203,
       "icon": "👛"
     },
     {
@@ -247,6 +248,18 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1796790845728_506",
+      "title": "🤖 Nafta",
+      "amount": 1017,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Transporte y Nafta",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "09/12 01:34",
+      "timestamp": 1796790845728
+    },
     {
       "id": "tx_ai_1796790806000_20",
       "title": "🤖 💳 Mac (la Pauli)",
