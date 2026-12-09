@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.88
+    // KRONO OTA BOOTLOADER v6.5.89
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1006,7 +1006,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.88';
+    const APP_BASE_VERSION = '6.5.89';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1019,8 +1019,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.88',
-      lastReleaseNotes: 'v6.5.88: Auditoría y limpieza integral de código (~20 KB de código muerto y CSS duplicado eliminados), corrección de pérdida de foco/scroll, escapes HTML/comillas, prioridad de Desde Cero ante desfase horario, cierre con Escape/fondo en los 19 modales y nuevo motor de transiciones direccionales, modales sin parpadeo y micro-interacciones fluidas.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.89',
+      lastReleaseNotes: 'v6.5.89: Carga automática mensual de Gastos Fijos y Suscripciones: al llegar el día configurado de cada mes, Krono asienta automáticamente el gasto en la tarjeta de crédito (o cuenta) elegida con fecha exacta del día de cobro, IDs determinísticos anti-duplicados entre PC y celular, recuperación si no abriste la app ese día y opción de activar/desactivar la carga automática por ítem.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1258,7 +1258,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         if (!tx || tx.type !== 'expense') continue;
         if (tx.isDebtSettlement) continue;
         const txIdStr = String(tx.id || '');
-        if (txIdStr.startsWith('tx_pcc_')) continue;
+        if (txIdStr.startsWith('tx_pcc_') || txIdStr.startsWith('tx_cc_rec_')) continue;
         const titleStr = String(tx.title || '');
         if (isSettlementTransactionTitle(titleStr)) continue;
         const isCardOrFinanced = (tx.category === 'Tarjeta / Crédito') || /💳|cuotas?/i.test(titleStr);
@@ -1504,8 +1504,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const exTs = getEntityActivityTime(existing);
           if (itemTs > exTs) {
             map.set(idKey, item);
-          } else if (Array.isArray(item.paidMonths) || Array.isArray(existing.paidMonths)) {
+          } else if (Array.isArray(item.paidMonths) || Array.isArray(existing.paidMonths) || Array.isArray(item.skippedMonths) || Array.isArray(existing.skippedMonths)) {
             existing.paidMonths = Array.from(new Set([...(existing.paidMonths || []), ...(item.paidMonths || [])]));
+            existing.skippedMonths = Array.from(new Set([...(existing.skippedMonths || []), ...(item.skippedMonths || [])])).filter(m => !existing.paidMonths.includes(m));
           }
         }
       };
@@ -2024,7 +2025,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       };
     }
     function formatMoney(amount, currency = 'UYU') { return (currency === 'USD' ? 'US$ ' : '$ ') + Number(amount || 0).toLocaleString('es-UY', { maximumFractionDigits: currency === 'USD' ? 2 : 0 }); }
-    function addTransaction({ title, amount, currency = 'UYU', type = 'expense', category = 'Comida y Súper', accountId = null, fromExternal = false, isDebtSettlement = false, customTimestamp = null, skipSave = false }) {
+    function addTransaction({ title, amount, currency = 'UYU', type = 'expense', category = 'Comida y Súper', accountId = null, fromExternal = false, isDebtSettlement = false, customTimestamp = null, skipSave = false, customId = null }) {
       const numAmount = Math.abs(Number(amount) || 0); if (numAmount <= 0) return null;
       const rate = Number(state.exchangeRate) || 41.5;
       const normTitle = normalizeStr(title || '');
@@ -2063,7 +2064,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ? `${originRef.name} → ${targetAcc.name}`
         : (targetAcc ? targetAcc.name : 'Cuenta Principal');
       const tx = {
-        id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        id: customId || ('tx_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
         title: (fromExternal ? '🤖 ' : '') + (title || 'Movimiento'),
         amount: numAmount,
         currency,
@@ -3243,7 +3244,161 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return { buckets, maxVal, totalPendingPlans, freeMonthLabel };
     }
 
-    // === RECURRING EXPENSES (GASTOS FIJOS Y SUSCRIPCIONES) ===
+    // === RECURRING EXPENSES (GASTOS FIJOS Y SUSCRIPCIONES + CARGA AUTOMÁTICA) ===
+    function getRecurringDeterministicIds(recId, monthKey) {
+      const safeRec = String(recId || 'rec').replace(/[^a-zA-Z0-9_-]/g, '');
+      const safeMk = String(monthKey || getCurrentMonthKey()).replace(/[^0-9-]/g, '');
+      return {
+        debtId: `debt_rec_${safeRec}_${safeMk}`,
+        cardTxId: `tx_cc_rec_${safeRec}_${safeMk}`,
+        accTxId: `tx_acc_rec_${safeRec}_${safeMk}`
+      };
+    }
+
+    function applyRecurringChargeForMonth(rec, targetMk, isAuto = false) {
+      if (!rec || !targetMk) return false;
+      const amt = Math.abs(Number(rec.amount) || 0);
+      if (amt <= 0) return false;
+      if (!Array.isArray(rec.paidMonths)) rec.paidMonths = [];
+      if (!Array.isArray(rec.skippedMonths)) rec.skippedMonths = [];
+      if (rec.paidMonths.includes(targetMk)) return false;
+
+      const { debtId, cardTxId, accTxId } = getRecurringDeterministicIds(rec.id, targetMk);
+      const delMap = (state.deletedIds && typeof state.deletedIds === 'object') ? state.deletedIds : {};
+      const isCardRec = rec.payMode === 'credit_card' && (rec.cardName || (state.creditCards && state.creditCards.length));
+
+      if (isAuto) {
+        if (rec.skippedMonths.includes(targetMk)) return false;
+        if (isCardRec && (delMap[debtId] || delMap[cardTxId])) return false;
+        if (!isCardRec && delMap[accTxId]) return false;
+      }
+
+      const { year, monthIdx } = parseMonthKey(targetMk);
+      const dDay = Math.max(1, Math.min(31, parseInt(rec.dayOfMonth, 10) || 10));
+      const txDateObj = makeClampedMonthDate(year, monthIdx, dDay, false);
+      txDateObj.setHours(9, 0, 0, 0);
+
+      rec.paidMonths.push(targetMk);
+      rec.skippedMonths = rec.skippedMonths.filter(m => m !== targetMk);
+      rec.updatedAt = Date.now();
+
+      if (isCardRec) {
+        if (!Array.isArray(state.debts)) state.debts = [];
+        if (!Array.isArray(state.transactions)) state.transactions = [];
+        const targetCardName = (rec.cardName || (state.creditCards && state.creditCards[0] ? state.creditCards[0].name : 'Tarjeta de Crédito')).trim();
+        const cardObj = (state.creditCards || []).find(c => String(c.name || '').trim().toLowerCase() === targetCardName.toLowerCase());
+        const dueTxt = cardObj ? formatCardClosingAndDueDates(cardObj, txDateObj) : '';
+        const alreadyDebt = state.debts.some(d => d && d.id === debtId);
+        if (!alreadyDebt) {
+          state.debts.unshift({
+            id: debtId,
+            title: `${rec.icon || '🔁'} ${rec.title} (${formatMonthKeyShort(targetMk)})`,
+            counterparty: targetCardName,
+            paymentMethod: 'credit_card',
+            cardName: targetCardName,
+            installmentsCount: 1,
+            paidInstallments: 0,
+            amount: amt,
+            currency: rec.currency || 'UYU',
+            kind: 'debt',
+            dueDate: dueTxt,
+            status: 'pending',
+            notes: isAuto ? 'Cargo automático mensual' : 'Suscripción / gasto fijo mensual',
+            createdAt: txDateObj.getTime(),
+            updatedAt: Date.now()
+          });
+        }
+        const alreadyTx = state.transactions.some(t => t && t.id === cardTxId);
+        if (!alreadyTx) {
+          state.transactions.unshift({
+            id: cardTxId,
+            title: `💳 ${rec.icon || '🔁'} ${rec.title} (${targetCardName})`,
+            amount: amt,
+            currency: rec.currency || 'UYU',
+            type: 'expense',
+            category: rec.category || 'Servicios y Luz',
+            accountId: 'card_' + targetCardName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
+            accountName: targetCardName,
+            date: formatTxDateDisplay(txDateObj),
+            timestamp: txDateObj.getTime(),
+            updatedAt: Date.now()
+          });
+        }
+        return true;
+      }
+
+      const alreadyAccTx = (state.transactions || []).some(t => t && t.id === accTxId);
+      if (!alreadyAccTx) {
+        const acc = (state.accounts || []).find(a => a.id === rec.accountId) || (state.accounts && state.accounts[0]);
+        addTransaction({
+          title: `${rec.icon || '🔁'} ${rec.title}`,
+          amount: amt,
+          currency: rec.currency || 'UYU',
+          type: 'expense',
+          category: rec.category || 'Servicios y Luz',
+          accountId: acc ? acc.id : null,
+          customTimestamp: txDateObj.getTime(),
+          customId: accTxId,
+          skipSave: true
+        });
+      }
+      return true;
+    }
+
+    function processAutoRecurringExpenses(silent = false) {
+      const list = Array.isArray(state.recurringExpenses) ? state.recurringExpenses : [];
+      if (!list.length) return 0;
+      const now = new Date();
+      const curMk = getCurrentMonthKey();
+      const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+      const minLookbackMk = shiftMonthKey(curMk, -3);
+      let postedNames = [];
+      let migrated = false;
+
+      list.forEach(rec => {
+        if (!rec) return;
+        if (rec.autoPost === undefined) {
+          rec.autoPost = true;
+          migrated = true;
+        }
+        if (!rec.autoStartMonth) {
+          rec.autoStartMonth = curMk;
+          migrated = true;
+        }
+        if (rec.autoPost === false) return;
+        if (!Array.isArray(rec.paidMonths)) rec.paidMonths = [];
+        if (!Array.isArray(rec.skippedMonths)) rec.skippedMonths = [];
+
+        const startMk = (rec.autoStartMonth > minLookbackMk) ? rec.autoStartMonth : minLookbackMk;
+        const dDay = Math.max(1, Math.min(31, parseInt(rec.dayOfMonth, 10) || 10));
+
+        for (let offset = -3; offset <= 0; offset++) {
+          const mk = shiftMonthKey(curMk, offset);
+          if (mk < startMk) continue;
+          if (rec.paidMonths.includes(mk) || rec.skippedMonths.includes(mk)) continue;
+          const { year, monthIdx } = parseMonthKey(mk);
+          const dueDateObj = makeClampedMonthDate(year, monthIdx, dDay, false);
+          if (dueDateObj.getTime() <= todayEnd.getTime()) {
+            const didPost = applyRecurringChargeForMonth(rec, mk, true);
+            if (didPost) postedNames.push(rec.title);
+          }
+        }
+      });
+
+      if (postedNames.length > 0) {
+        saveState(true, true);
+        if (!silent) {
+          const msg = postedNames.length === 1
+            ? `🤖 Gasto fijo cargado: ${postedNames[0]}`
+            : `🤖 ${postedNames.length} gastos fijos cargados automáticamente`;
+          spawnFloatingBurst(msg, true);
+        }
+      } else if (migrated) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+      return postedNames.length;
+    }
+
     function openNewRecurringModal() {
       ui.editingRecurringId = null;
       ui.showNewRecurringModal = true;
@@ -3267,6 +3422,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const accountId = document.getElementById('rec-account') ? document.getElementById('rec-account').value : (state.accounts[0] ? state.accounts[0].id : 'acc_uyu');
       const cardName = document.getElementById('rec-card-name') ? (document.getElementById('rec-card-name').value || '').trim() : '';
       const icon = (document.getElementById('rec-icon').value || '').trim() || '🔁';
+      const autoPostEl = document.getElementById('rec-auto-post');
+      const autoPost = autoPostEl ? Boolean(autoPostEl.checked) : true;
+      const curMk = getCurrentMonthKey();
 
       if (ui.editingRecurringId) {
         const existing = state.recurringExpenses.find(r => r.id === ui.editingRecurringId);
@@ -3280,6 +3438,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
           existing.accountId = accountId;
           existing.cardName = payMode === 'credit_card' ? cardName : '';
           existing.icon = icon;
+          existing.autoPost = autoPost;
+          if (!existing.autoStartMonth) existing.autoStartMonth = curMk;
           existing.updatedAt = Date.now();
         }
         spawnFloatingBurst(`✅ Gasto fijo actualizado`, true);
@@ -3288,13 +3448,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
           id: 'rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
           title, amount, currency, dayOfMonth, category, payMode, accountId,
           cardName: payMode === 'credit_card' ? cardName : '',
-          icon, paidMonths: [], createdAt: Date.now()
+          icon, autoPost, autoStartMonth: curMk, paidMonths: [], skippedMonths: [], createdAt: Date.now(), updatedAt: Date.now()
         });
-        spawnFloatingBurst(`🔁 ${title} agregado a gastos fijos`, true);
+        spawnFloatingBurst(`🔁 ${title} agregado${autoPost ? ' (auto día ' + dayOfMonth + ')' : ''}`, true);
       }
       ui.showNewRecurringModal = false;
       ui.editingRecurringId = null;
-      saveState(true, true);
+      const autoCount = processAutoRecurringExpenses(false);
+      if (autoCount === 0) saveState(true, true);
     }
     function deleteRecurringExpense(id) {
       openConfirmModal({
@@ -3328,60 +3489,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
         confirmText: isCardRec ? 'Cargar a Tarjeta' : 'Pagar y Asentar',
         danger: false,
         onConfirm: () => {
-          if (!Array.isArray(rec.paidMonths)) rec.paidMonths = [];
-          if (!rec.paidMonths.includes(targetMk)) rec.paidMonths.push(targetMk);
-          rec.updatedAt = Date.now();
-          let txDateObj = new Date();
-          if (targetMk !== getCurrentMonthKey()) {
-            const { year, monthIdx } = parseMonthKey(targetMk);
-            txDateObj = makeClampedMonthDate(year, monthIdx, rec.dayOfMonth || 10, false);
-            txDateObj.setHours(12, 0, 0, 0);
-          }
-          if (isCardRec) {
-            if (!Array.isArray(state.debts)) state.debts = [];
-            const cardObj = (state.creditCards || []).find(c => String(c.name || '').trim().toLowerCase() === targetCardName.toLowerCase());
-            const dueTxt = cardObj ? formatCardClosingAndDueDates(cardObj, txDateObj) : '';
-            state.debts.unshift({
-              id: 'debt_rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-              title: `${rec.icon || '🔁'} ${rec.title} (${formatMonthKeyShort(targetMk)})`,
-              counterparty: targetCardName,
-              paymentMethod: 'credit_card',
-              cardName: targetCardName,
-              installmentsCount: 1,
-              paidInstallments: 0,
-              amount: Math.abs(Number(rec.amount) || 0),
-              currency: rec.currency || 'UYU',
-              kind: 'debt',
-              dueDate: dueTxt,
-              status: 'pending',
-              notes: 'Suscripción / gasto fijo mensual',
-              createdAt: txDateObj.getTime()
-            });
-            state.transactions.unshift({
-              id: 'tx_cc_rec_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-              title: `💳 ${rec.icon || '🔁'} ${rec.title} (${targetCardName})`,
-              amount: Math.abs(Number(rec.amount) || 0),
-              currency: rec.currency || 'UYU',
-              type: 'expense',
-              category: rec.category || 'Servicios y Luz',
-              accountId: 'card_' + targetCardName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
-              accountName: targetCardName,
-              date: formatTxDateDisplay(txDateObj),
-              timestamp: txDateObj.getTime()
-            });
-            spawnFloatingBurst(`💳 ${rec.title} cargado a ${targetCardName}`, true);
-            saveState(true, true);
-            return;
-          }
-          addTransaction({
-            title: `${rec.icon || '🔁'} ${rec.title}`,
-            amount: rec.amount,
-            currency: rec.currency || 'UYU',
-            type: 'expense',
-            category: rec.category || 'Servicios y Luz',
-            accountId: acc ? acc.id : null,
-            customTimestamp: txDateObj.getTime()
-          });
+          applyRecurringChargeForMonth(rec, targetMk, false);
+          spawnFloatingBurst(
+            isCardRec
+              ? `💳 ${rec.title} cargado a ${targetCardName}`
+              : `✓ ${rec.title} pagado (-${formatMoney(rec.amount, rec.currency || 'UYU')})`,
+            true
+          );
+          saveState(true, true);
         }
       });
     }
@@ -3390,15 +3505,39 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const rec = list.find(r => r.id === id);
       if (!rec || !Array.isArray(rec.paidMonths)) return;
       const targetMk = monthKey || getCurrentMonthKey();
+      const { debtId, cardTxId, accTxId } = getRecurringDeterministicIds(rec.id, targetMk);
+      const hasLinked = (state.debts || []).some(d => d && d.id === debtId) || (state.transactions || []).some(t => t && (t.id === cardTxId || t.id === accTxId));
       openConfirmModal({
-        title: '⏳ Marcar como Pendiente',
-        message: `¿Querés volver a marcar "${escapeAttr(rec.title)}" como impago en ${formatMonthKeyLabel(targetMk)}? (El movimiento en historial no se borra automáticamente.)`,
-        confirmText: 'Marcar Impago',
-        danger: false,
+        title: '⏳ Deshacer Pago del Mes',
+        message: hasLinked
+          ? `¿Querés revertir el cargo de "${escapeAttr(rec.title)}" en ${formatMonthKeyLabel(targetMk)}? Se eliminará el gasto asentado ese mes (devolviendo saldo si salió de una cuenta) y no se volverá a cargar automáticamente en ${formatMonthKeyShort(targetMk)}.`
+          : `¿Querés volver a marcar "${escapeAttr(rec.title)}" como impago en ${formatMonthKeyLabel(targetMk)}? No se volverá a cargar automáticamente ese mes.`,
+        confirmText: hasLinked ? 'Revertir Cargo' : 'Marcar Impago',
+        danger: hasLinked,
         onConfirm: () => {
           rec.paidMonths = rec.paidMonths.filter(m => m !== targetMk);
+          if (!Array.isArray(rec.skippedMonths)) rec.skippedMonths = [];
+          if (!rec.skippedMonths.includes(targetMk)) rec.skippedMonths.push(targetMk);
+          rec.updatedAt = Date.now();
+
+          if (Array.isArray(state.debts)) {
+            const beforeD = state.debts.length;
+            state.debts = state.debts.filter(d => {
+              if (d && d.id === debtId) { recordDeletedId(debtId); return false; }
+              return true;
+            });
+            void beforeD;
+          }
+          if (Array.isArray(state.transactions)) {
+            const accTx = state.transactions.find(t => t && t.id === accTxId);
+            if (accTx) applyTxEffectToAccounts(accTx, -1);
+            state.transactions = state.transactions.filter(t => {
+              if (t && (t.id === cardTxId || t.id === accTxId)) { recordDeletedId(t.id); return false; }
+              return true;
+            });
+          }
           saveState(true, true);
-          spawnFloatingBurst('⏳ Marcado como pendiente', true);
+          spawnFloatingBurst(hasLinked ? '↩️ Cargo revertido' : '⏳ Marcado como pendiente', true);
         }
       });
     }
@@ -4000,7 +4139,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             priority: diff < 0 ? 1 : 2,
             tone: diff < 0 ? 'rose' : 'amber',
             icon: rec.icon || '🔁',
-            text: `${rec.title} (${formatMoney(rec.amount, rec.currency || 'UYU')}) ${diff < 0 ? 'venció día ' + dDay : (diff === 0 ? 'vence hoy' : 'vence en ' + diff + 'd')}`,
+            text: `${rec.title} (${formatMoney(rec.amount, rec.currency || 'UYU')}) ${rec.autoPost !== false && diff > 0 ? 'se carga auto en ' + diff + 'd' : (diff < 0 ? 'venció día ' + dDay : (diff === 0 ? 'vence hoy' : 'vence en ' + diff + 'd'))}`,
             actionLabel: '✓ Pagar',
             actionOnClick: `payRecurringExpenseForMonth('${rec.id}', '${curMk}')`
           });
@@ -6074,8 +6213,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
     });
 
-    window.addEventListener('focus', () => { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); } });
+    window.addEventListener('focus', async () => { await pullFromCloudBridge(false); await pullStateFromGitHubCloud(false); processAutoRecurringExpenses(false); });
+    document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible') { await pullFromCloudBridge(false); await pullStateFromGitHubCloud(false); processAutoRecurringExpenses(false); } });
 
     window.KronoAppFunctions = {
       schemaVersion: '1.0',
@@ -6222,20 +6361,26 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (extCmd) {
         setTimeout(async () => {
           await pullStateFromGitHubCloud(false);
+          processAutoRecurringExpenses(true);
           processGeminiCommand(decodeURIComponent(extCmd), true);
           try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
         }, 300);
       } else {
-        setTimeout(async () => { await pullStateFromGitHubCloud(false); await pullFromCloudBridge(false); }, 450);
+        setTimeout(async () => {
+          await pullStateFromGitHubCloud(false);
+          await pullFromCloudBridge(false);
+          processAutoRecurringExpenses(false);
+        }, 450);
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.88: Auditoría y limpieza integral de código (~20 KB de código muerto y CSS duplicado eliminados), corrección de pérdida de foco/scroll, escapes HTML/comillas, prioridad de Desde Cero ante desfase horario, cierre con Escape/fondo en los 19 modales y nuevo motor de transiciones direccionales, modales sin parpadeo y micro-interacciones fluidas.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.89: Carga automática mensual de Gastos Fijos y Suscripciones: al llegar el día configurado de cada mes, Krono asienta automáticamente el gasto en la tarjeta de crédito (o cuenta) elegida con fecha exacta del día de cobro, IDs determinísticos anti-duplicados entre PC y celular, recuperación si no abriste la app ese día y opción de activar/desactivar la carga automática por ítem.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
       setInterval(() => { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); }, 10000);
       setInterval(() => { if (state.autoCheckOta && cleanRepoSlug()) checkGitHubReleaseOtaUpdate(false); }, 60000);
+      setInterval(() => { processAutoRecurringExpenses(false); }, 300000);
       if (window.KronoAppFunctions && typeof window.KronoAppFunctions.flushQueuedCalls === 'function') { window.KronoAppFunctions.flushQueuedCalls(); }
       if (!window.__KRONO_PASTE_SCAN_V6580__) {
         window.__KRONO_PASTE_SCAN_V6580__ = true;
@@ -6481,7 +6626,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 <span class="text-xl shrink-0">${escapeAttr(rec.icon || '🔁')}</span>
                 <div class="min-w-0">
                   <div class="text-xs font-bold text-white truncate">${escapeAttr(rec.title)}</div>
-                  <div class="text-[10px] text-slate-400 truncate">Día ${rec.dayOfMonth || 10} • ${escapeAttr(rec.category || 'Servicios')} • ${rec.payMode === 'credit_card' ? ('<span class="text-violet-300">💳 ' + escapeAttr(rec.cardName || 'Tarjeta') + '</span>') : (acc ? escapeAttr(acc.name.split(' ')[0]) : 'Cuenta')}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${rec.autoPost !== false ? '<span class="text-cyan-300 font-bold">🤖 Auto</span> · ' : ''}Día ${rec.dayOfMonth || 10} • ${escapeAttr(rec.category || 'Servicios')} • ${rec.payMode === 'credit_card' ? ('<span class="text-violet-300">💳 ' + escapeAttr(rec.cardName || 'Tarjeta') + '</span>') : (acc ? escapeAttr(acc.name.split(' ')[0]) : 'Cuenta')}</div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -6493,7 +6638,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 <button type="button" onclick="openEditRecurringModal('${rec.id}')" title="Editar gasto fijo" class="px-1.5 py-1 rounded-lg bg-white/10 hover:bg-cyan-500/20 text-[10px] text-slate-200">✏️</button>
               </div>
             </div>`;
-          }).join('')}</div>` : '<div class="text-xs text-slate-400 py-3 text-center">Agregá UTE, Antel, alquiler, gimnasio o streaming con "+ Nuevo fijo" para pagarlos en 1 clic cada mes.</div>'}
+          }).join('')}</div>` : '<div class="text-xs text-slate-400 py-3 text-center">Agregá UTE, Antel, alquiler, YouTube Premium o suscripciones con "+ Nuevo fijo" para que se carguen automáticamente cada mes el día elegido.</div>'}
         </div>
         <div class="glass-97 rounded-3xl p-5 flex flex-col">
           <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">⚡ Movimientos • <span class="text-cyan-300">${formatMonthKeyLabel(activeMk)}</span></h3><button onclick="switchTab('movements');" class="text-xs text-cyan-300">Historial completo →</button></div>
@@ -7448,7 +7593,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="text-[10px] text-slate-400 block mb-1">Día de vencimiento</label>
+                <label class="text-[10px] text-slate-400 block mb-1">Día de cobro mensual</label>
                 <input id="rec-day" type="number" min="1" max="31" value="${escapeAttr(rec ? rec.dayOfMonth : 10)}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
               </div>
               <div>
@@ -7473,6 +7618,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 <select id="rec-card-name" class="w-full bg-slate-950/80 border border-violet-400/35 rounded-xl px-3 py-2 text-xs text-violet-200">${(Array.isArray(state.creditCards) && state.creditCards.length ? state.creditCards : [{name:'Tarjeta de Crédito'}]).map(cc => `<option value="${escapeAttr(cc.name)}" ${rec && String(rec.cardName||'').toLowerCase()===String(cc.name||'').toLowerCase()?'selected':''}>💳 ${escapeAttr(cc.name)}</option>`).join('')}</select>
               </div>
             </div>
+            <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 cursor-pointer">
+              <input id="rec-auto-post" type="checkbox" ${!rec || rec.autoPost !== false ? 'checked' : ''} class="mt-0.5 accent-cyan-400 shrink-0" />
+              <span class="text-[11px] leading-snug text-slate-200">
+                <strong class="text-cyan-200 block">🤖 Cargar automáticamente cada mes</strong>
+                <span class="text-[10px] text-slate-400">Al llegar el día elegido, Krono registra el gasto en tu tarjeta de crédito (o cuenta) sin que tengas que cargarlo a mano.</span>
+              </span>
+            </label>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
               <button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-violet-400 text-slate-950 font-extrabold text-xs">${rec ? 'Guardar Cambios' : 'Agregar Gasto Fijo'}</button>
