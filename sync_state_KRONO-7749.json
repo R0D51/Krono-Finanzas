@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796792225686,
+  "updatedAt": 1796792787062,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -100,7 +100,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 2303,
+      "balance": 8519,
       "icon": "👛"
     },
     {
@@ -162,7 +162,13 @@
       "dueDate": "20",
       "status": "pending",
       "notes": "",
-      "createdAt": 1796792225000
+      "createdAt": 1796792225000,
+      "cashCredited": true,
+      "cashCreditedAccountId": "acc_cash",
+      "cashCreditedAmount": 1608,
+      "cashCreditedAt": 1796792787062,
+      "skipAutoCashCredit": false,
+      "updatedAt": 1796792787062
     },
     {
       "id": "debt_1796792173684_879",
@@ -178,7 +184,13 @@
       "dueDate": "20",
       "status": "pending",
       "notes": "",
-      "createdAt": 1796792173000
+      "createdAt": 1796792173000,
+      "cashCredited": true,
+      "cashCreditedAccountId": "acc_cash",
+      "cashCreditedAmount": 1500,
+      "cashCreditedAt": 1796792787062,
+      "skipAutoCashCredit": false,
+      "updatedAt": 1796792787062
     },
     {
       "id": "debt_1796792119950_887",
@@ -194,7 +206,13 @@
       "dueDate": "20",
       "status": "pending",
       "notes": "",
-      "createdAt": 1796792119000
+      "createdAt": 1796792119000,
+      "cashCredited": true,
+      "cashCreditedAccountId": "acc_cash",
+      "cashCreditedAmount": 1608,
+      "cashCreditedAt": 1796792787062,
+      "skipAutoCashCredit": false,
+      "updatedAt": 1796792787062
     },
     {
       "id": "debt_1796791960714_791",
@@ -210,7 +228,13 @@
       "dueDate": "20/12",
       "status": "pending",
       "notes": "",
-      "createdAt": 1796791960000
+      "createdAt": 1796791960000,
+      "cashCredited": true,
+      "cashCreditedAccountId": "acc_cash",
+      "cashCreditedAmount": 1500,
+      "cashCreditedAt": 1796792787062,
+      "skipAutoCashCredit": false,
+      "updatedAt": 1796792787062
     }
   ],
   "transactions": [
@@ -220,11 +244,14 @@
       "amount": 1608,
       "currency": "UYU",
       "type": "income",
-      "category": "General",
-      "accountId": "loan_ledger",
-      "accountName": "Préstamo (Casa Gurices)",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
       "date": "09/12 01:57",
-      "timestamp": 1796792225000
+      "timestamp": 1796792225000,
+      "isLoanPrincipal": true,
+      "linkedDebtId": "debt_1796792225686_242",
+      "updatedAt": 1796792787062
     },
     {
       "id": "tx_loan_1796792173684_936",
@@ -232,11 +259,14 @@
       "amount": 1500,
       "currency": "UYU",
       "type": "income",
-      "category": "Comida y Súper",
-      "accountId": "loan_ledger",
-      "accountName": "Préstamo (Casa Gurices)",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
       "date": "09/12 01:56",
-      "timestamp": 1796792173000
+      "timestamp": 1796792173000,
+      "isLoanPrincipal": true,
+      "linkedDebtId": "debt_1796792173684_879",
+      "updatedAt": 1796792787062
     },
     {
       "id": "tx_loan_1796792119950_490",
@@ -244,11 +274,14 @@
       "amount": 1608,
       "currency": "UYU",
       "type": "income",
-      "category": "General",
-      "accountId": "loan_ledger",
-      "accountName": "Préstamo (Casa Gurices)",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
       "date": "09/12 01:55",
-      "timestamp": 1796792119000
+      "timestamp": 1796792119000,
+      "isLoanPrincipal": true,
+      "linkedDebtId": "debt_1796792119950_887",
+      "updatedAt": 1796792787062
     },
     {
       "id": "tx_loan_1796791960714_803",
@@ -256,11 +289,14 @@
       "amount": 1500,
       "currency": "UYU",
       "type": "income",
-      "category": "General",
-      "accountId": "loan_ledger",
-      "accountName": "Préstamo (Gurices)",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
       "date": "09/12 01:52",
-      "timestamp": 1796791960000
+      "timestamp": 1796791960000,
+      "isLoanPrincipal": true,
+      "linkedDebtId": "debt_1796791960714_791",
+      "updatedAt": 1796792787062
     },
     {
       "id": "tx_1796791782567_395",
