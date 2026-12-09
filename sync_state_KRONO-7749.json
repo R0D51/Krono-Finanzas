@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796792961343,
+  "updatedAt": 1796794105401,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -109,6 +109,13 @@
       "currency": "UYU",
       "balance": 0,
       "icon": "🏦"
+    },
+    {
+      "id": "acc_1796794105401",
+      "name": "Mercado Pago",
+      "currency": "UYU",
+      "balance": 34879.58,
+      "icon": "🫱🏼‍🫲🏼"
     }
   ],
   "budgets": [
