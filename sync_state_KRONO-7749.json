@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796791782568,
+  "updatedAt": 1796791960714,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -147,8 +147,37 @@
       "dueDay": "14"
     }
   ],
-  "debts": [],
+  "debts": [
+    {
+      "id": "debt_1796791960714_791",
+      "title": "Fede",
+      "counterparty": "Gurices",
+      "paymentMethod": "personal",
+      "cardName": "",
+      "installmentsCount": 1,
+      "paidInstallments": 0,
+      "amount": 1500,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "1/12 20/12",
+      "status": "pending",
+      "notes": "",
+      "createdAt": 1796791960000
+    }
+  ],
   "transactions": [
+    {
+      "id": "tx_loan_1796791960714_803",
+      "title": "🤝 Préstamo: Fede (Gurices)",
+      "amount": 1500,
+      "currency": "UYU",
+      "type": "income",
+      "category": "General",
+      "accountId": "loan_ledger",
+      "accountName": "Préstamo (Gurices)",
+      "date": "09/12 01:52",
+      "timestamp": 1796791960000
+    },
     {
       "id": "tx_1796791782567_395",
       "title": "Pago Deuda Mama (descontando agenda)",
