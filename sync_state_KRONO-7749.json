@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790214882,
+  "updatedAt": 1796790540218,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -76,9 +76,15 @@
     "gtask_ZGNDeUpwbE9UdnhSTmhOWg",
     "gtask_OGw1RlpwWHBQX3EzNURiag",
     "gtask_dU9NZVJiTXdJTjZNUnpSMA",
-    "gtask_dnZVQjd4YXNTbW5XenVjRQ"
+    "gtask_dnZVQjd4YXNTbW5XenVjRQ",
+    "gtask_UE9pR3NhSU5MeFh5VkpLTg"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_UE9pR3NhSU5MeFh5VkpLTg",
+      "command": "Ingreso: $25.771 - Sueldo Me ingresaron 25.771 pesos de sueldo.",
+      "date": "01:29 a. m."
+    },
     {
       "id": "gtask_dnZVQjd4YXNTbW5XenVjRQ",
       "command": "Crear nueva cuenta de banco: Itaú débito pesos Nombre: Itaú débito pesos\nTipo: Cuenta de débito\nSaldo: 536 pesos",
@@ -90,7 +96,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 0,
+      "balance": 25771,
       "icon": "👛"
     },
     {
@@ -165,7 +171,20 @@
       "createdAt": 1793757599999
     }
   ],
-  "transactions": [],
+  "transactions": [
+    {
+      "id": "tx_1796790540187_714",
+      "title": "🤖 Sueldo",
+      "amount": 25771,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Ingreso",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "09/12 01:29",
+      "timestamp": 1796790540187
+    }
+  ],
   "recurringExpenses": [
     {
       "id": "rec_1796748618068_658",
