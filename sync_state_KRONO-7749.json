@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796791751771,
+  "updatedAt": 1796791763330,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -100,7 +100,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 11785,
+      "balance": 10768,
       "icon": "👛"
     },
     {
@@ -149,6 +149,18 @@
   ],
   "debts": [],
   "transactions": [
+    {
+      "id": "tx_1796791763330_354",
+      "title": "Nafta",
+      "amount": 1017,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Comida y Súper",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "09/12 01:49",
+      "timestamp": 1796791763000
+    },
     {
       "id": "tx_1796791751771_496",
       "title": "Comida Mac Pau",
