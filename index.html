@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.90
+    // KRONO OTA BOOTLOADER v6.5.91
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1006,7 +1006,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.90';
+    const APP_BASE_VERSION = '6.5.91';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1019,8 +1019,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.90',
-      lastReleaseNotes: 'v6.5.90: Préstamos sincronizados con Efectivo y Cuentas: al registrar un préstamo recibido (desde Nuevo Movimiento, Nueva Deuda/Prestado o Gemini), además de cargarse en Deudas ahora suma automáticamente el dinero en tu cuenta Efectivo (o la cuenta que elijas); y si vos prestás plata, descuenta el saldo de la cuenta elegida.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.91',
+      lastReleaseNotes: 'v6.5.91: Acreditación retroactiva automática de préstamos anteriores en Efectivo: al abrir la app, todos los préstamos recibidos cargados antes de la v6.5.90 se acreditan automáticamente en tu cuenta Efectivo (sin duplicar movimientos ni volver a sumarlos entre PC y celular). Además, en Pendientes tenés indicador "En Efectivo", botón rápido individual y asistente para cargar cualquier otra deuda en efectivo.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1067,6 +1067,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       showGoalContribModal: false, contribGoalId: null, contribGoalMode: 'deposit',
       txFilterMonthMode: 'month', debtSearch: '', alertsDismissed: false,
       showPartialPayModal: false, partialPayDebtId: null,
+      showRetroLoanModal: false, retroLoanSelectedIds: [],
       showBulkImportModal: false, bulkImportItems: [], bulkImportLoading: false, bulkImportStatus: '', bulkImportTone: 'info',
       aiMonthlyAnalysis: null, aiMonthlyLoading: false, aiMonthlyError: '',
       monthTransitionDir: '',
@@ -1151,6 +1152,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.inputModal) return 'input';
       if (ui.showVoiceWidgetOverlay) return 'voice';
       if (ui.showBulkImportModal) return 'bulkImport';
+      if (ui.showRetroLoanModal) return 'retroLoan';
       if (ui.showPartialPayModal) return 'partialPay:' + (ui.partialPayDebtId || '');
       if (ui.showGoalContribModal) return 'goalContrib:' + (ui.contribGoalId || '');
       if (ui.showNewGoalModal) return 'goal:' + (ui.editingGoalId || 'new');
@@ -1173,6 +1175,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.inputModal) { closeInputModal(); return true; }
       if (ui.showVoiceWidgetOverlay) { stopVoiceCapture(); ui.showVoiceWidgetOverlay = false; render(); return true; }
       if (ui.showBulkImportModal) { closeBulkImportModal(); return true; }
+      if (ui.showRetroLoanModal) { ui.showRetroLoanModal = false; ui.retroLoanSelectedIds = []; render(); return true; }
       if (ui.showPartialPayModal) { ui.showPartialPayModal = false; ui.partialPayDebtId = null; render(); return true; }
       if (ui.showGoalContribModal) { ui.showGoalContribModal = false; ui.contribGoalId = null; render(); return true; }
       if (ui.showNewGoalModal) { ui.showNewGoalModal = false; ui.editingGoalId = null; render(); return true; }
@@ -1503,10 +1506,24 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const existing = map.get(idKey);
           const exTs = getEntityActivityTime(existing);
           if (itemTs > exTs) {
+            if (existing.cashCredited && !item.cashCredited) {
+              item.cashCredited = true;
+              item.cashCreditedAccountId = existing.cashCreditedAccountId;
+              item.cashCreditedAmount = existing.cashCreditedAmount;
+              item.cashCreditedAt = existing.cashCreditedAt;
+            }
             map.set(idKey, item);
-          } else if (Array.isArray(item.paidMonths) || Array.isArray(existing.paidMonths) || Array.isArray(item.skippedMonths) || Array.isArray(existing.skippedMonths)) {
-            existing.paidMonths = Array.from(new Set([...(existing.paidMonths || []), ...(item.paidMonths || [])]));
-            existing.skippedMonths = Array.from(new Set([...(existing.skippedMonths || []), ...(item.skippedMonths || [])])).filter(m => !existing.paidMonths.includes(m));
+          } else {
+            if (item.cashCredited && !existing.cashCredited) {
+              existing.cashCredited = true;
+              existing.cashCreditedAccountId = item.cashCreditedAccountId;
+              existing.cashCreditedAmount = item.cashCreditedAmount;
+              existing.cashCreditedAt = item.cashCreditedAt;
+            }
+            if (Array.isArray(item.paidMonths) || Array.isArray(existing.paidMonths) || Array.isArray(item.skippedMonths) || Array.isArray(existing.skippedMonths)) {
+              existing.paidMonths = Array.from(new Set([...(existing.paidMonths || []), ...(item.paidMonths || [])]));
+              existing.skippedMonths = Array.from(new Set([...(existing.skippedMonths || []), ...(item.skippedMonths || [])])).filter(m => !existing.paidMonths.includes(m));
+            }
           }
         }
       };
@@ -1891,6 +1908,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
     async function syncAllNow(manual = false) {
       await pullFromCloudBridge(manual);
       await pullStateFromGitHubCloud(manual);
+      autoCreditLegacyReceivedLoans(false);
+      processAutoRecurringExpenses(false);
       if (state.autoCheckOta || manual) await checkGitHubReleaseOtaUpdate(manual);
     }
     function handleOtaPasteApply() {
@@ -2134,6 +2153,205 @@ input[type=number]::-webkit-outer-spin-button:hover {
           : '🔴 Cuenta de donde sale el dinero prestado (resta del saldo)';
       }
     }
+    function isDebtAlreadyCreditedToAccount(d) {
+      if (!d) return true;
+      if (d.cashCredited) return true;
+      const realAccIds = new Set((Array.isArray(state.accounts) ? state.accounts : []).map(a => String(a.id)));
+      const txs = Array.isArray(state.transactions) ? state.transactions : [];
+      return txs.some(t => {
+        if (!t || !realAccIds.has(String(t.accountId || ''))) return false;
+        if (t.linkedDebtId && String(t.linkedDebtId) === String(d.id) && t.isLoanPrincipal) return true;
+        if (t.id === 'tx_loan_retro_' + d.id) return true;
+        return false;
+      });
+    }
+    function findLegacyLedgerTxForDebt(d) {
+      if (!d || !Array.isArray(state.transactions)) return null;
+      const dAmt = Math.abs(Number(d.amount) || 0);
+      const dCur = d.currency || 'UYU';
+      const dTitle = normalizeStr(d.title || '');
+      const dParty = normalizeStr(d.counterparty || '');
+      return state.transactions.find(t => {
+        if (!t) return false;
+        const accId = String(t.accountId || '');
+        if (accId !== 'loan_ledger' && accId !== 'debt_ledger') return false;
+        if (t.linkedDebtId && String(t.linkedDebtId) === String(d.id)) return true;
+        const sameAmt = Math.abs(Math.abs(Number(t.amount) || 0) - dAmt) < 0.05;
+        const sameCur = (t.currency || 'UYU') === dCur;
+        if (!sameAmt || !sameCur) return false;
+        const tNorm = normalizeStr(`${t.title || ''} ${t.accountName || ''}`);
+        if (dTitle && tNorm.includes(dTitle)) return true;
+        if (dParty && dParty.length >= 3 && tNorm.includes(dParty)) return true;
+        return false;
+      }) || null;
+    }
+    function isStrictLegacyReceivedLoan(d) {
+      if (!d || d.status === 'settled' || d.kind !== 'debt') return false;
+      if (String(d.id || '').startsWith('debt_demo_')) return false;
+      if (d.skipAutoCashCredit || isDebtAlreadyCreditedToAccount(d)) return false;
+      if (isDebtCardInstrument(d) || d.paymentMethod === 'credit_card' || String(d.cardName || '').trim()) return false;
+      if (d.paymentMethod === 'personal') return true;
+      const legacyTx = findLegacyLedgerTxForDebt(d);
+      if (legacyTx && String(legacyTx.accountId || '') === 'loan_ledger') return true;
+      const hay = normalizeStr(`${d.title || ''} ${d.counterparty || ''} ${d.notes || ''}`);
+      return /\b(?:prestamo|prestamos|presto|prestaron|prestado)\b/i.test(hay);
+    }
+    function getUncreditedNonCardDebts() {
+      const list = Array.isArray(state.debts) ? state.debts : [];
+      return list.filter(d => {
+        if (!d || d.status === 'settled' || d.kind !== 'debt') return false;
+        if (String(d.id || '').startsWith('debt_demo_')) return false;
+        if (isDebtAlreadyCreditedToAccount(d)) return false;
+        if (isDebtCardInstrument(d) || d.paymentMethod === 'credit_card' || String(d.cardName || '').trim()) return false;
+        return true;
+      });
+    }
+    function creditSingleLegacyDebtToAccount(d, targetAcc = null, useRemaining = false) {
+      if (!d || isDebtAlreadyCreditedToAccount(d)) return 0;
+      const cur = d.currency || 'UYU';
+      const acc = targetAcc || pickDefaultCashAccount(cur);
+      if (!acc) return 0;
+      const amt = Math.abs(Number(useRemaining ? getDebtRemainingAmount(d) : d.amount) || 0);
+      if (amt <= 0) return 0;
+
+      applyAmountToAccount(acc, amt, cur, 1);
+      d.cashCredited = true;
+      d.cashCreditedAccountId = acc.id;
+      d.cashCreditedAmount = amt;
+      d.cashCreditedAt = Date.now();
+      d.skipAutoCashCredit = false;
+      d.updatedAt = Date.now();
+
+      if (!Array.isArray(state.transactions)) state.transactions = [];
+      const legacyTx = findLegacyLedgerTxForDebt(d);
+      const instCount = Math.max(1, parseInt(d.installmentsCount, 10) || 1);
+      const cuotaTag = instCount > 1 ? ` • ${instCount} cuotas` : '';
+      const party = String(d.counterparty || '').trim();
+      const partyTag = party ? ` (${party}${cuotaTag})` : (cuotaTag ? ` (${instCount} cuotas)` : '');
+
+      if (legacyTx) {
+        legacyTx.type = 'income';
+        legacyTx.amount = amt;
+        legacyTx.currency = cur;
+        legacyTx.category = 'Préstamo';
+        legacyTx.accountId = acc.id;
+        legacyTx.accountName = acc.name;
+        legacyTx.isLoanPrincipal = true;
+        legacyTx.linkedDebtId = d.id;
+        legacyTx.updatedAt = Date.now();
+      } else {
+        const retroId = 'tx_loan_retro_' + d.id;
+        if (!state.transactions.some(t => t && t.id === retroId)) {
+          const dtObj = new Date(getDebtOriginTimestamp(d, Date.now()));
+          state.transactions.unshift({
+            id: retroId,
+            title: `🤝 Préstamo recibido: ${d.title || 'Préstamo'}${partyTag}`,
+            amount: amt,
+            currency: cur,
+            type: 'income',
+            category: 'Préstamo',
+            accountId: acc.id,
+            accountName: acc.name,
+            date: formatTxDateDisplay(dtObj),
+            timestamp: dtObj.getTime(),
+            isLoanPrincipal: true,
+            linkedDebtId: d.id,
+            updatedAt: Date.now()
+          });
+        }
+      }
+      return amt;
+    }
+    function autoCreditLegacyReceivedLoans(silent = false) {
+      const list = Array.isArray(state.debts) ? state.debts : [];
+      const candidates = list.filter(isStrictLegacyReceivedLoan);
+      if (!candidates.length) return 0;
+      const rate = Number(state.exchangeRate) || 41.5;
+      let creditedCount = 0;
+      let totalUYU = 0;
+      candidates.forEach(d => {
+        const cur = d.currency || 'UYU';
+        const cashAcc = pickDefaultCashAccount(cur);
+        const amt = creditSingleLegacyDebtToAccount(d, cashAcc, false);
+        if (amt > 0) {
+          creditedCount++;
+          totalUYU += (cur === 'USD' ? amt * rate : amt);
+        }
+      });
+      if (creditedCount > 0) {
+        saveState(true, true);
+        if (!silent) {
+          spawnFloatingBurst(`💵 ${creditedCount} ${creditedCount === 1 ? 'préstamo acreditado' : 'préstamos acreditados'} en Efectivo (+${formatMoney(Math.round(totalUYU), 'UYU')})`, true);
+        }
+      }
+      return creditedCount;
+    }
+    function creditSingleDebtToCashPrompt(debtId) {
+      const d = (Array.isArray(state.debts) ? state.debts : []).find(x => x.id === debtId);
+      if (!d || isDebtAlreadyCreditedToAccount(d)) return;
+      const cashAcc = pickDefaultCashAccount(d.currency || 'UYU');
+      const accName = cashAcc ? cashAcc.name : 'Efectivo';
+      openConfirmModal({
+        title: '💵 Acreditar Préstamo en Efectivo',
+        message: `¿Querés sumar ${formatMoney(d.amount, d.currency || 'UYU')} de "${escapeAttr(d.title)}" a tu cuenta "${escapeAttr(accName)}"? (No modifica la deuda pendiente ni duplica movimientos.)`,
+        confirmText: `Sumar a ${accName}`,
+        danger: false,
+        onConfirm: () => {
+          const amt = creditSingleLegacyDebtToAccount(d, cashAcc, false);
+          if (amt > 0) {
+            spawnFloatingBurst(`💵 +${formatMoney(amt, d.currency || 'UYU')} acreditado en ${accName.split(' ')[0]}`, true);
+            saveState(true, true);
+          }
+        }
+      });
+    }
+    function openRetroLoanCreditModal() {
+      const candidates = getUncreditedNonCardDebts();
+      if (!candidates.length) {
+        spawnFloatingBurst('✅ Todos tus préstamos ya están acreditados', true);
+        return;
+      }
+      ui.retroLoanSelectedIds = candidates.map(d => d.id);
+      ui.showRetroLoanModal = true;
+      render();
+    }
+    function toggleRetroLoanSelection(debtId, checked) {
+      if (!Array.isArray(ui.retroLoanSelectedIds)) ui.retroLoanSelectedIds = [];
+      if (checked) {
+        if (!ui.retroLoanSelectedIds.includes(debtId)) ui.retroLoanSelectedIds.push(debtId);
+      } else {
+        ui.retroLoanSelectedIds = ui.retroLoanSelectedIds.filter(id => id !== debtId);
+      }
+      render();
+    }
+    function handleRetroLoanCreditSubmit(e) {
+      if (e) e.preventDefault();
+      const accId = document.getElementById('retro-loan-account') ? document.getElementById('retro-loan-account').value : '';
+      const mode = document.getElementById('retro-loan-mode') ? document.getElementById('retro-loan-mode').value : 'full';
+      const useRem = (mode === 'remaining');
+      const selectedSet = new Set(Array.isArray(ui.retroLoanSelectedIds) ? ui.retroLoanSelectedIds : []);
+      const targetAcc = (state.accounts || []).find(a => a.id === accId) || null;
+      const rate = Number(state.exchangeRate) || 41.5;
+      let count = 0, totalUYU = 0;
+      (Array.isArray(state.debts) ? state.debts : []).forEach(d => {
+        if (!d || !selectedSet.has(d.id)) return;
+        const acc = targetAcc || pickDefaultCashAccount(d.currency || 'UYU');
+        const amt = creditSingleLegacyDebtToAccount(d, acc, useRem);
+        if (amt > 0) {
+          count++;
+          totalUYU += ((d.currency || 'UYU') === 'USD' ? amt * rate : amt);
+        }
+      });
+      ui.showRetroLoanModal = false;
+      ui.retroLoanSelectedIds = [];
+      if (count > 0) {
+        const accName = targetAcc ? targetAcc.name.split(' ')[0] : 'Efectivo';
+        spawnFloatingBurst(`💵 +${formatMoney(Math.round(totalUYU), 'UYU')} en ${accName} (${count} ${count === 1 ? 'préstamo' : 'préstamos'})`, true);
+        saveState(true, true);
+      } else {
+        render();
+      }
+    }
     function handleNewTxSubmit(e) {
       if (e) e.preventDefault();
       const title = (document.getElementById('tx-title').value || '').trim() || 'Movimiento';
@@ -2239,7 +2457,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
           dueDate,
           status: 'pending',
           notes,
-          createdAt: txTs
+          createdAt: txTs,
+          ...(targetAcc ? { cashCredited: true, cashCreditedAccountId: targetAcc.id, cashCreditedAmount: totalAmount, cashCreditedAt: Date.now() } : { skipAutoCashCredit: true })
         });
 
         if (targetAcc) {
@@ -4677,8 +4896,17 @@ input[type=number]::-webkit-outer-spin-button:hover {
           ? null
           : ((state.accounts || []).find(a => a.id === loanAccVal) || pickDefaultCashAccount(currency));
         const isIncomingLoan = (kind === 'debt');
+        const createdDebt = state.debts[0];
         if (targetAcc) {
           applyAmountToAccount(targetAcc, totalAmount, currency, isIncomingLoan ? 1 : -1);
+          if (createdDebt && createdDebt.id === debtId) {
+            createdDebt.cashCredited = true;
+            createdDebt.cashCreditedAccountId = targetAcc.id;
+            createdDebt.cashCreditedAmount = totalAmount;
+            createdDebt.cashCreditedAt = Date.now();
+          }
+        } else if (createdDebt && createdDebt.id === debtId) {
+          createdDebt.skipAutoCashCredit = true;
         }
         state.transactions.unshift({
           id: 'tx_loan_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -6085,6 +6313,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
               const isIncomingLoan = (kind === 'debt');
               if (loanAcc) {
                 applyAmountToAccount(loanAcc, totalAmt, cur, isIncomingLoan ? 1 : -1);
+                const createdDebt = state.debts[0];
+                if (createdDebt && createdDebt.id === debtId) {
+                  createdDebt.cashCredited = true;
+                  createdDebt.cashCreditedAccountId = loanAcc.id;
+                  createdDebt.cashCreditedAmount = totalAmt;
+                  createdDebt.cashCreditedAt = Date.now();
+                }
               }
               const tx = {
                 id: 'tx_loan_ai_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
@@ -6503,12 +6738,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
         setTimeout(async () => {
           await pullStateFromGitHubCloud(false);
           await pullFromCloudBridge(false);
+          autoCreditLegacyReceivedLoans(false);
           processAutoRecurringExpenses(false);
         }, 450);
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.90: Préstamos sincronizados con Efectivo y Cuentas: al registrar un préstamo recibido (desde Nuevo Movimiento, Nueva Deuda/Prestado o Gemini), además de cargarse en Deudas ahora suma automáticamente el dinero en tu cuenta Efectivo (o la cuenta que elijas); y si vos prestás plata, descuenta el saldo de la cuenta elegida.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.91: Acreditación retroactiva automática de préstamos anteriores en Efectivo: al abrir la app, todos los préstamos recibidos cargados antes de la v6.5.90 se acreditan automáticamente en tu cuenta Efectivo (sin duplicar movimientos ni volver a sumarlos entre PC y celular). Además, en Pendientes tenés indicador "En Efectivo", botón rápido individual y asistente para cargar cualquier otra deuda en efectivo.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -6961,6 +7197,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <p class="text-xs text-slate-400 mt-0.5">Control individual de tarjetas (ej. Itaú Visa), próximo pago, cuotas y saldos</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            ${(() => { const unc = getUncreditedNonCardDebts(); return unc.length ? `<button type="button" onclick="openRetroLoanCreditModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold text-xs">💵 Cargar en Efectivo (${unc.length})</button>` : ''; })()}
             <button onclick="openNewCardModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 font-bold text-xs">+ Nueva tarjeta</button>
             <button onclick="ui.showNewDebtModal=true;render();" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
           </div>
@@ -7111,11 +7348,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const remAmount = getDebtRemainingAmount(d);
           const instVal = getDebtInstallmentValue(d);
           const pctPaid = instCount > 1 ? Math.round((paidInst / instCount) * 100) : (isSettled ? 100 : 0);
+          const alreadyInCash = !isCard && !isCredit && isDebtAlreadyCreditedToAccount(d);
+          const creditedAccObj = alreadyInCash && d.cashCreditedAccountId ? (state.accounts || []).find(a => a.id === d.cashCreditedAccountId) : null;
+          const canCreditToCash = !isSettled && !isCard && !isCredit && !alreadyInCash && !String(d.id || '').startsWith('debt_demo_');
           return `<div class="spring-card glass-97 rounded-3xl p-5 ${isSettled ? 'opacity-75' : ''}">
             <div class="flex justify-between items-start gap-2 mb-2">
               <div class="min-w-0">
                 <div class="text-base font-extrabold text-white truncate">${isCard ? '💳' : (isCredit ? '📈' : '📉')} ${escapeAttr(d.title)}</div>
-                <div class="text-xs text-slate-300 truncate">${escapeAttr(d.counterparty)}${cardLabel ? ' • <span class="text-violet-300 font-semibold">' + escapeAttr(cardLabel) + '</span>' : ''} • <span class="mono text-cyan-300">${d.currency}</span>${d.dueDate ? ' • ' + (/cierre|vto/i.test(d.dueDate) ? '' : 'Vence: ') + '<span class="mono text-amber-200">' + escapeAttr(d.dueDate) + '</span>' : ''}</div>
+                <div class="text-xs text-slate-300 truncate">${escapeAttr(d.counterparty)}${cardLabel ? ' • <span class="text-violet-300 font-semibold">' + escapeAttr(cardLabel) + '</span>' : ''} • <span class="mono text-cyan-300">${d.currency}</span>${d.dueDate ? ' • ' + (/cierre|vto/i.test(d.dueDate) ? '' : 'Vence: ') + '<span class="mono text-amber-200">' + escapeAttr(d.dueDate) + '</span>' : ''}${alreadyInCash ? ' • <span class="text-emerald-300 font-semibold">💵 En ' + escapeAttr(creditedAccObj ? creditedAccObj.name.split(' ')[0] : 'Efectivo') + '</span>' : ''}</div>
               </div>
               <span class="text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${isSettled ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : (isCard ? 'bg-violet-500/20 text-violet-200 border border-violet-400/30' : (isCredit ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/30' : 'bg-rose-500/20 text-rose-200 border border-rose-400/30'))}">${isSettled ? 'Saldado' : (isCard ? 'Tarjeta' : (isCredit ? 'Prestado' : 'Deuda'))}</span>
             </div>
@@ -7128,6 +7368,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             ${d.notes ? `<div class="text-xs text-slate-400 mb-3 break-words">${escapeAttr(d.notes)}</div>` : '<div class="mb-2"></div>'}
             <div class="flex flex-wrap gap-2 pt-3 border-t border-white/10 text-xs">
               ${!isSettled && instCount > 1 ? `<button onclick="payNextDebtInstallment('${d.id}', true)" class="spring-btn px-3 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold">💳 Pagar/Cobrar Cuota #${nextInstNum} (${formatMoney(instVal, d.currency)})</button>` : ''}
+              ${canCreditToCash ? `<button type="button" onclick="creditSingleDebtToCashPrompt('${d.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold">💵 Acreditar en Efectivo</button>` : ''}
               ${!isSettled ? `<button onclick="openPartialPayModal('${d.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 font-bold">💵 Abono parcial</button>` : ''}
               ${!isSettled ? `<button onclick="toggleDebtSettled('${d.id}', true)" class="spring-btn px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-bold">✓ Saldar Todo y Asentar</button>` : ''}
               <button onclick="toggleDebtSettled('${d.id}', false)" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">${isSettled ? 'Reabrir' : 'Marcar Saldado'}</button>
@@ -7905,6 +8146,57 @@ input[type=number]::-webkit-outer-spin-button:hover {
               ${items.length ? `<button type="button" onclick="confirmBulkImportSelected()" ${selCount === 0 ? 'disabled' : ''} class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Importar ${selCount} seleccionados</button>` : ''}
             </div>
           </div></div>`;
+        })()}
+        ${(() => {
+          if (!ui.showRetroLoanModal) return '';
+          const candidates = getUncreditedNonCardDebts();
+          const selSet = new Set(Array.isArray(ui.retroLoanSelectedIds) ? ui.retroLoanSelectedIds : []);
+          const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU');
+          const defId = defCash ? defCash.id : '';
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleRetroLoanCreditSubmit(event)" class="glass-97 w-full max-w-lg rounded-3xl p-6 border-2 border-emerald-400/50 space-y-3.5 max-h-[90dvh] flex flex-col krono-modal-card${modalAnimClass}">
+            <div class="flex items-start justify-between gap-2 shrink-0">
+              <div>
+                <h3 class="text-base font-extrabold text-white">💵 Acreditar Préstamos Anteriores en Efectivo</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Tildá los préstamos recibidos antes que quieras sumar a tu saldo disponible.</p>
+              </div>
+              <button type="button" onclick="closeTopModal(true)" class="text-slate-400">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+              <div>
+                <label class="text-[10px] text-emerald-300 block mb-1">Cuenta donde acreditar</label>
+                <select id="retro-loan-account" class="w-full bg-slate-950/85 border border-emerald-400/35 rounded-xl px-3 py-2 text-xs text-white">
+                  ${state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">Monto a acreditar</label>
+                <select id="retro-loan-mode" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="full">Monto total del préstamo</option>
+                  <option value="remaining">Solo saldo restante</option>
+                </select>
+              </div>
+            </div>
+            <div class="krono-recent-scroll krono-box-scroll flex-1 min-h-0 overflow-y-auto space-y-2 pr-1">
+              ${candidates.length ? candidates.map(d => {
+                const isChk = selSet.has(d.id);
+                const rem = getDebtRemainingAmount(d);
+                return `<label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950/55 border ${isChk ? 'border-emerald-400/45' : 'border-white/10 opacity-65'} cursor-pointer">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleRetroLoanSelection('${d.id}', this.checked)" class="accent-emerald-400 shrink-0" />
+                    <div class="min-w-0">
+                      <div class="text-xs font-extrabold text-white truncate">🤝 ${escapeAttr(d.title)}</div>
+                      <div class="text-[10px] text-slate-400 truncate">${escapeAttr(d.counterparty || 'Préstamo')} • Restante: ${formatMoney(rem, d.currency || 'UYU')}</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-extrabold mono text-emerald-300 shrink-0">+${formatMoney(d.amount, d.currency || 'UYU')}</span>
+                </label>`;
+              }).join('') : '<div class="text-xs text-slate-400 text-center py-6">No quedan préstamos pendientes por acreditar.</div>'}
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-white/10 shrink-0">
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
+              <button type="submit" ${selSet.size === 0 ? 'disabled' : ''} class="spring-btn px-5 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">💵 Acreditar ${selSet.size} seleccionados</button>
+            </div>
+          </form></div>`;
         })()}
         ${ui.showVoiceWidgetOverlay ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 text-center${modalAnimClass}"><div class="glass-97 w-full max-w-sm rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="text-4xl">${ui.isListening?'🎙️':'✨'}</div><h3 class="text-base font-extrabold text-white">${ui.isListening?'Escuchando...':'Dictado por Voz'}</h3>${ui.voiceHintMsg?`<p class="text-[11px] text-amber-200 bg-amber-500/15 rounded-xl p-2">${ui.voiceHintMsg}</p>`:''}<input id="voice-overlay-manual-input" type="text" value="${escapeAttr(ui.voiceTranscript)}" oninput="ui.voiceTranscript=this.value;" onkeydown="if(event.key==='Enter')submitVoiceOverlayInput();" placeholder="Dictá con el teclado o escribí..." class="w-full bg-slate-950/85 border border-cyan-400/50 rounded-2xl px-3.5 py-3 text-xs text-white" /><div class="grid grid-cols-2 gap-2.5 pt-1"><button onclick="submitVoiceOverlayInput()" class="spring-btn py-2.5 rounded-2xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Procesar</button><button onclick="closeTopModal(true)" class="py-2.5 rounded-2xl bg-white/10 text-slate-300 font-bold text-xs">Cerrar</button></div></div></div>` : ''}
       `;
