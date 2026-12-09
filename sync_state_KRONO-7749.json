@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790964658,
+  "updatedAt": 1796790985156,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -88,9 +88,15 @@
     "gtask_WTU1YVZvYWFncG43MnNDaA",
     "gtask_R3ZaMVNyNWhYX1RheW5pSg",
     "gtask_MFRxOUdmMTVIV3UzM19QYw",
-    "gtask_azV2blBJaUNad1BEcnVFbg"
+    "gtask_azV2blBJaUNad1BEcnVFbg",
+    "gtask_cjVNRVNnU0NYM1ZvdHNVUQ"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_cjVNRVNnU0NYM1ZvdHNVUQ",
+      "command": "Gasté 8465 pesos en pagarle la deuda a mamá",
+      "date": "01:36 a. m."
+    },
     {
       "id": "gtask_azV2blBJaUNad1BEcnVFbg",
       "command": "Gasté 550 pesos en el McDonald's con la Pauli, en efectivo",
@@ -135,11 +141,6 @@
       "id": "gtask_S09PMkdRT3JmSnM3TURHYw",
       "command": "Gasté 1300 pesos en los libros de Flor",
       "date": "01:32 a. m."
-    },
-    {
-      "id": "gtask_UzV2eUs3UVFBaTgyYnBLTw",
-      "command": "Gasté 400 pesos en el barbero",
-      "date": "01:30 a. m."
     }
   ],
   "accounts": [
@@ -147,7 +148,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 17653,
+      "balance": 9188,
       "icon": "👛"
     },
     {
@@ -225,6 +226,18 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1796790985137_849",
+      "title": "🤖 Pagar deuda a mamá",
+      "amount": 8465,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "General",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "09/12 01:36",
+      "timestamp": 1796790985137
+    },
     {
       "id": "tx_1796790964642_340",
       "title": "🤖 McDonald's",
