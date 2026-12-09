@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790791741,
+  "updatedAt": 1796790805148,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -83,9 +83,15 @@
     "gtask_S09PMkdRT3JmSnM3TURHYw",
     "gtask_NmFTTjljcElSVHNUa2YwdA",
     "gtask_cnZCbmlINkJYZGhweEVPTQ",
-    "gtask_ZTBmZ1VsMS1IRnExdjV1eA"
+    "gtask_ZTBmZ1VsMS1IRnExdjV1eA",
+    "gtask_clZRYVJhNjJPU1lmLXF2Zw"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_clZRYVJhNjJPU1lmLXF2Zw",
+      "command": "Gasté 500 pesos en comida casa del profe",
+      "date": "01:33 a. m."
+    },
     {
       "id": "gtask_ZTBmZ1VsMS1IRnExdjV1eA",
       "command": "Gasté 1101 pesos en nafta",
@@ -132,7 +138,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 19720,
+      "balance": 19220,
       "icon": "👛"
     },
     {
@@ -210,6 +216,18 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1796790805144_335",
+      "title": "🤖 comida casa del profe",
+      "amount": 500,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Comida y Súper",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "09/12 01:33",
+      "timestamp": 1796790805144
+    },
     {
       "id": "tx_1796790791706_469",
       "title": "🤖 Nafta",
