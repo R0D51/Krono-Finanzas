@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790805148,
+  "updatedAt": 1796790806020,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -84,9 +84,15 @@
     "gtask_NmFTTjljcElSVHNUa2YwdA",
     "gtask_cnZCbmlINkJYZGhweEVPTQ",
     "gtask_ZTBmZ1VsMS1IRnExdjV1eA",
-    "gtask_clZRYVJhNjJPU1lmLXF2Zw"
+    "gtask_clZRYVJhNjJPU1lmLXF2Zw",
+    "gtask_WTU1YVZvYWFncG43MnNDaA"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_WTU1YVZvYWFncG43MnNDaA",
+      "command": "Gasté 550 pesos en Mac con la Pauli",
+      "date": "01:33 a. m."
+    },
     {
       "id": "gtask_clZRYVJhNjJPU1lmLXF2Zw",
       "command": "Gasté 500 pesos en comida casa del profe",
@@ -183,6 +189,15 @@
   ],
   "creditCards": [
     {
+      "id": "card_1796790806000_4",
+      "name": "la Pauli",
+      "bank": "",
+      "brand": "Visa",
+      "currency": "UYU",
+      "closingDay": "",
+      "dueDay": ""
+    },
+    {
       "id": "card_1796239390371_880",
       "name": "Itaú Visa",
       "bank": "Itaú",
@@ -196,6 +211,22 @@
     }
   ],
   "debts": [
+    {
+      "id": "debt_1796790806000_645",
+      "title": "Mac",
+      "counterparty": "la Pauli",
+      "paymentMethod": "credit_card",
+      "cardName": "la Pauli",
+      "installmentsCount": 1,
+      "paidInstallments": 0,
+      "amount": 550,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "",
+      "status": "pending",
+      "notes": "",
+      "createdAt": 1796790806000
+    },
     {
       "id": "debt_init_1796748760851_0_104",
       "title": "Tienda Mía",
@@ -216,6 +247,18 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_ai_1796790806000_20",
+      "title": "🤖 💳 Mac (la Pauli)",
+      "amount": 550,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Tarjeta / Crédito",
+      "accountId": "card_la_pauli",
+      "accountName": "la Pauli",
+      "date": "09/12 01:33",
+      "timestamp": 1796790806000
+    },
     {
       "id": "tx_1796790805144_335",
       "title": "🤖 comida casa del profe",
