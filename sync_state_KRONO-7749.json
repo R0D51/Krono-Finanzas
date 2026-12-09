@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796790540218,
+  "updatedAt": 1796790626043,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -77,9 +77,15 @@
     "gtask_OGw1RlpwWHBQX3EzNURiag",
     "gtask_dU9NZVJiTXdJTjZNUnpSMA",
     "gtask_dnZVQjd4YXNTbW5XenVjRQ",
-    "gtask_UE9pR3NhSU5MeFh5VkpLTg"
+    "gtask_UE9pR3NhSU5MeFh5VkpLTg",
+    "gtask_WU5vcWx3TkV4NVExVGl4Sg"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_WU5vcWx3TkV4NVExVGl4Sg",
+      "command": "Gasté 265 pesos en el súper en comida",
+      "date": "01:30 a. m."
+    },
     {
       "id": "gtask_UE9pR3NhSU5MeFh5VkpLTg",
       "command": "Ingreso: $25.771 - Sueldo Me ingresaron 25.771 pesos de sueldo.",
@@ -96,7 +102,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 25771,
+      "balance": 25506,
       "icon": "👛"
     },
     {
@@ -172,6 +178,18 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1796790626038_877",
+      "title": "🤖 Super en comida",
+      "amount": 265,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Comida y Súper",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "09/12 01:30",
+      "timestamp": 1796790626038
+    },
     {
       "id": "tx_1796790540187_714",
       "title": "🤖 Sueldo",
