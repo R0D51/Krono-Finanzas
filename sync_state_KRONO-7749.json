@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796791165050,
+  "updatedAt": 1796791418994,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -302,19 +302,6 @@
       "timestamp": 1796790791706
     },
     {
-      "id": "tx_1796790781202_298",
-      "title": "🤖 Cuotas del mes con Efectivo",
-      "amount": 2985,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Tarjeta / Crédito",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "09/12 01:33",
-      "timestamp": 1796790781202,
-      "isDebtSettlement": true
-    },
-    {
       "id": "tx_1796790755063_738",
       "title": "🤖 Libros de Flor",
       "amount": 1300,
@@ -411,7 +398,8 @@
     "debt_sync_tx_ai_1796790806000_20_625": 1796790910675,
     "card_la%20pauli": 1796790922396,
     "tx_ai_1796790806000_20": 1796790940632,
-    "debt_sync_tx_ai_1796790806000_20_506": 1796790940632
+    "debt_sync_tx_ai_1796790806000_20_506": 1796790940632,
+    "tx_1796790781202_298": 1796791418993
   },
   "resetAt": 1796155879414
 }
