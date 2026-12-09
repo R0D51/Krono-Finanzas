@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796796522224,
+  "updatedAt": 1796825535848,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -92,15 +92,22 @@
     "gtask_cjVNRVNnU0NYM1ZvdHNVUQ",
     "gtask_eF9xRGltcVZ5a3JPOTRaSw",
     "gtask_UjBDTjRBNnNjN1dpX3AwQQ",
-    "gtask_aGg1dUFKMU5aTE0wSFdmVg"
+    "gtask_aGg1dUFKMU5aTE0wSFdmVg",
+    "gtask_M1B0REprX2ZNYTZWS3Y3Wg"
   ],
-  "externalCommandHistory": [],
+  "externalCommandHistory": [
+    {
+      "id": "gtask_M1B0REprX2ZNYTZWS3Y3Wg",
+      "command": "Me ingresaron 4,000 pesos en efectivo, pago del Facu",
+      "date": "09/12 11:12"
+    }
+  ],
   "accounts": [
     {
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 8559,
+      "balance": 12559,
       "icon": "👛"
     },
     {
@@ -270,6 +277,18 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1796825535825_528",
+      "title": "🤖 Pago del Facu",
+      "amount": 4000,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Ingreso",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "09/12 11:12",
+      "timestamp": 1796825531550
+    },
     {
       "id": "tx_1796792872338_581",
       "title": "Ajuste",
