@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796884805418,
+  "updatedAt": 1796884808000,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -162,7 +162,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 4800,
+      "balance": 4700,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -356,19 +356,6 @@
       "accountName": "Efectivo Dólares",
       "date": "10/12 03:40",
       "timestamp": 1796884810868,
-      "fxRate": 41.5
-    },
-    {
-      "id": "tx_1796884774495_894",
-      "title": "🤖 Ingreso",
-      "amount": 100,
-      "currency": "UYU",
-      "type": "income",
-      "category": "Ingreso",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "10/12 03:39",
-      "timestamp": 1796884767825,
       "fxRate": 41.5
     },
     {
@@ -720,7 +707,8 @@
     "tx_1796883647367_381": 1796883736060,
     "tx_1796883879030_912": 1796883919981,
     "tx_1796884638648_664": 1796884714398,
-    "tx_1796884773510_789": 1796884805417
+    "tx_1796884773510_789": 1796884805417,
+    "tx_1796884774495_894": 1796884807999
   },
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
