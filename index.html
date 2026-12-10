@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.95
+    // KRONO OTA BOOTLOADER v6.5.96
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1060,7 +1060,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.95';
+    const APP_BASE_VERSION = '6.5.96';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1073,13 +1073,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.95',
-      lastReleaseNotes: 'v6.5.95: Corrección crítica al editar y eliminar movimientos: se solucionó el error en applyTxEffectToAccounts() que impedía revertir el saldo de la cuenta original al modificar cuenta, monto o tipo de un movimiento (o al borrarlo). Además, incorpora un escáner automático del historial de sincronización en GitHub que detecta y aplica automáticamente las reversiones de saldo faltantes de tus ediciones previas sin duplicar ni distorsionar estadísticas.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.96',
+      lastReleaseNotes: 'v6.5.96: Cuentas de Ahorro y Panel de Dinero Corriente: ahora podés etiquetar cualquier cuenta como "Ahorro" (con un toque desde Cuentas o al crear/editar). El Panel principal destaca tu Dinero Corriente (disponible para usar, excluyendo ahorros) y muestra a un lado en formato compacto tus Ahorros junto al Patrimonio Total, además de calcular tu Libre Real sobre el dinero corriente.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
         { id: 'acc_uyu', name: 'Cuenta Brou / Débito', currency: 'UYU', balance: 48500, icon: '🏦' },
-        { id: 'acc_usd', name: 'Ahorro Dólares', currency: 'USD', balance: 1420, icon: '💵' },
+        { id: 'acc_usd', name: 'Ahorro Dólares', currency: 'USD', balance: 1420, icon: '💵', isSavings: true },
         { id: 'acc_cash', name: 'Efectivo / Billetera', currency: 'UYU', balance: 6200, icon: '👛' }
       ],
       budgets: [
@@ -2113,9 +2113,17 @@ input[type=number]::-webkit-outer-spin-button:hover {
     function getTotals(monthKey = null) {
       const rate = Number(state.exchangeRate) || 41.5;
       const targetMk = monthKey || ui.selectedMonth || getCurrentMonthKey();
-      let totalUYU = 0, monthIncomeUYU = 0, monthExpenseUYU = 0, monthYieldUYU = 0;
+      let totalUYU = 0, currentUYU = 0, savingsUYU = 0, savingsAccountsCount = 0;
+      let monthIncomeUYU = 0, monthExpenseUYU = 0, monthYieldUYU = 0;
       (Array.isArray(state.accounts) ? state.accounts : []).forEach(a => {
-        totalUYU += a.currency === 'USD' ? a.balance * rate : a.balance;
+        const valUYU = a.currency === 'USD' ? (Number(a.balance) || 0) * rate : (Number(a.balance) || 0);
+        totalUYU += valUYU;
+        if (a && a.isSavings) {
+          savingsUYU += valUYU;
+          savingsAccountsCount++;
+        } else {
+          currentUYU += valUYU;
+        }
       });
       const monthTxs = getTransactionsForMonth(targetMk);
       monthTxs.forEach(t => {
@@ -2131,6 +2139,11 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return {
         monthKey: targetMk,
         monthTxCount: monthTxs.length,
+        currentUYU,
+        currentUSD: currentUYU / rate,
+        savingsUYU,
+        savingsUSD: savingsUYU / rate,
+        savingsAccountsCount,
         totalUYU,
         totalUSD: totalUYU / rate,
         monthIncomeUYU,
@@ -3555,11 +3568,23 @@ input[type=number]::-webkit-outer-spin-button:hover {
       ui.showNewAccountModal = true;
       render();
     }
+    function toggleAccountSavings(id) {
+      const a = (state.accounts || []).find(x => x.id === id);
+      if (!a) return;
+      a.isSavings = !Boolean(a.isSavings);
+      a.updatedAt = Date.now();
+      spawnFloatingBurst(
+        a.isSavings ? `🐷 ${a.name} marcada como Ahorro` : `💳 ${a.name} pasada a Dinero Corriente`,
+        true
+      );
+      saveState(true, true);
+    }
     function createAccount(e) {
       if (e) e.preventDefault();
       const name = (document.getElementById('acc-name').value || '').trim(); if (!name) return;
       const currency = document.getElementById('acc-currency').value || 'UYU';
       const icon = (document.getElementById('acc-icon').value || '').trim() || '🏦';
+      const isSavings = Boolean(document.getElementById('acc-is-savings') && document.getElementById('acc-is-savings').checked);
       const yieldEnabled = Boolean(document.getElementById('acc-yield-enabled') && document.getElementById('acc-yield-enabled').checked);
       const rawRate = parseFloat(String(document.getElementById('acc-yield-rate') ? document.getElementById('acc-yield-rate').value : '5.75').replace(',', '.'));
       const yieldAnnualRate = (!isNaN(rawRate) && rawRate >= 0) ? Number(rawRate.toFixed(2)) : 5.75;
@@ -3575,6 +3600,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           existing.name = name;
           existing.currency = currency;
           existing.icon = icon;
+          existing.isSavings = isSavings;
           existing.yieldEnabled = yieldEnabled;
           existing.yieldAnnualRate = yieldAnnualRate;
           existing.yieldCutoffTime = yieldCutoffTime;
@@ -3588,7 +3614,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
           if (oldName !== name) {
             (state.transactions || []).forEach(t => { if (t.accountId === existing.id) t.accountName = name; });
           }
-          spawnFloatingBurst(yieldEnabled ? `📈 ${name} (${yieldAnnualRate}% TNA)` : `✅ ${name} actualizada`, true);
+          spawnFloatingBurst(
+            yieldEnabled ? `📈 ${name} (${yieldAnnualRate}% TNA)` : (isSavings ? `🐷 ${name} (Ahorro)` : `✅ ${name} actualizada`),
+            true
+          );
         }
       } else {
         const nowTs = Date.now();
@@ -3599,6 +3628,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           currency,
           balance: Number(bal.toFixed(2)),
           icon,
+          isSavings,
           yieldEnabled,
           yieldAnnualRate,
           yieldCutoffTime,
@@ -3607,7 +3637,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
           createdAt: nowTs,
           updatedAt: nowTs
         });
-        spawnFloatingBurst(yieldEnabled ? `📈 Cuenta ${name} (${yieldAnnualRate}% TNA)` : `🏦 Cuenta ${name} creada`, true);
+        spawnFloatingBurst(
+          yieldEnabled ? `📈 Cuenta ${name} (${yieldAnnualRate}% TNA)` : (isSavings ? `🐷 Cuenta de ahorro ${name} creada` : `🏦 Cuenta ${name} creada`),
+          true
+        );
       }
       ui.showNewAccountModal = false;
       ui.editingAccountId = null;
@@ -4309,7 +4342,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         }
       });
       const committedUYU = Number((cardCurrentClosingUYU + otherPendingDebtsUYU + unpaidRecurringUYU).toFixed(2));
-      const freeUYU = Number(((totals ? totals.totalUYU : 0) - committedUYU).toFixed(2));
+      const spendableBaseUYU = (totals && totals.currentUYU !== undefined) ? totals.currentUYU : (totals ? totals.totalUYU : 0);
+      const freeUYU = Number((spendableBaseUYU - committedUYU).toFixed(2));
       return {
         committedUYU,
         committedUSD: committedUYU / rate,
@@ -5334,6 +5368,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         monthIncomeUYU: Math.round(totals.monthIncomeUYU),
         monthExpenseUYU: Math.round(totals.monthExpenseUYU),
         savingsRatePct: totals.savingsRate,
+        currentMoneyUYU: Math.round(totals.currentUYU),
+        savingsAccountsUYU: Math.round(totals.savingsUYU),
         liquidTotalUYU: Math.round(totals.totalUYU),
         committedThisMonthUYU: Math.round(realBal.committedUYU),
         freeBalanceUYU: Math.round(realBal.freeUYU),
@@ -5791,9 +5827,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;">
             <div style="border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:#f8fafc;">
-              <div style="font-size:10px;color:#64748b;font-weight:700;text-transform:uppercase;">Patrimonio Consolidado</div>
-              <div style="font-size:17px;font-weight:800;margin-top:4px;">${formatMoney(totals.totalUYU, 'UYU')}</div>
-              <div style="font-size:10px;color:#64748b;">≈ ${formatMoney(totals.totalUSD, 'USD')}</div>
+              <div style="font-size:10px;color:#0891b2;font-weight:700;text-transform:uppercase;">Dinero Corriente</div>
+              <div style="font-size:17px;font-weight:800;margin-top:4px;">${formatMoney(totals.currentUYU, 'UYU')}</div>
+              <div style="font-size:10px;color:#64748b;">Ahorros: ${formatMoney(totals.savingsUYU, 'UYU')} · Total: ${formatMoney(totals.totalUYU, 'UYU')}</div>
             </div>
             <div style="border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;background:#ecfdf5;">
               <div style="font-size:10px;color:#047857;font-weight:700;text-transform:uppercase;">Saldo Libre Real</div>
@@ -5829,7 +5865,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;">
               <h2 style="font-size:12px;font-weight:800;margin:0 0 6px;">Cuentas Activas</h2>
               ${(state.accounts || []).map(a => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid #f1f5f9;">
-                <span>${escapeAttr(a.name)} (${a.currency})</span>
+                <span>${escapeAttr(a.name)} (${a.currency})${a.isSavings ? ' · Ahorro' : ''}</span>
                 <strong>${formatMoney(a.balance, a.currency)}</strong>
               </div>`).join('')}
             </div>
@@ -5990,26 +6026,33 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const accs = Array.isArray(state.accounts) ? state.accounts : [];
       if (!accs.length) return null;
       if (preferSavings) {
-        const sav = accs.find(a => a.currency === currency && /ahorro|saving|usd|dolares|dólares/i.test(String(a.name || '')))
+        const sav = accs.find(a => a.isSavings && a.currency === currency)
+          || accs.find(a => a.isSavings)
+          || accs.find(a => a.currency === currency && /ahorro|saving|usd|dolares|dólares/i.test(String(a.name || '')))
           || accs.find(a => /ahorro|saving/i.test(String(a.name || '')))
           || accs.find(a => a.currency === currency);
         if (sav) return sav;
       }
-      return accs.find(a => a.currency === currency) || accs[0];
+      return accs.find(a => !a.isSavings && a.currency === currency)
+        || accs.find(a => a.currency === currency)
+        || accs.find(a => !a.isSavings)
+        || accs[0];
     }
 
     function pickOriginAccountForSavings(targetSavingsAcc) {
       const accs = Array.isArray(state.accounts) ? state.accounts : [];
       if (!accs.length) return null;
       const others = accs.filter(a => !targetSavingsAcc || a.id !== targetSavingsAcc.id);
+      const nonSav = others.filter(a => !a.isSavings);
+      const pool = nonSav.length ? nonSav : others;
       if (targetSavingsAcc && targetSavingsAcc.currency === 'USD') {
-        return others.find(a => a.currency === 'UYU' && /brou|debito|débito|banco|cuenta/i.test(String(a.name || '')))
-          || others.find(a => a.currency === 'UYU')
-          || others[0]
+        return pool.find(a => a.currency === 'UYU' && /brou|debito|débito|banco|cuenta/i.test(String(a.name || '')))
+          || pool.find(a => a.currency === 'UYU')
+          || pool[0]
           || targetSavingsAcc;
       }
-      return others.find(a => /brou|debito|débito|banco|efectivo|billetera/i.test(String(a.name || '')))
-        || others[0]
+      return pool.find(a => /brou|debito|débito|banco|efectivo|billetera/i.test(String(a.name || '')))
+        || pool[0]
         || targetSavingsAcc;
     }
 
@@ -6933,7 +6976,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return {
         defaultCurrency: state.defaultCurrency || 'UYU',
         exchangeRate: Number(state.exchangeRate) || 41.5,
-        accounts: (state.accounts || []).map(a => ({ id: a.id, name: a.name, currency: a.currency, balance: a.balance })),
+        accounts: (state.accounts || []).map(a => ({ id: a.id, name: a.name, currency: a.currency, balance: a.balance, isSavings: Boolean(a.isSavings) })),
         budgets: (state.budgets || []).map(b => ({ name: b.name, limit: b.limit })),
         creditCards: (state.creditCards || []).map(c => ({ id: c.id, name: c.name, bank: c.bank, brand: c.brand, currency: c.currency, creditLimit: Number(c.creditLimit) || 0, closingDay: c.closingDay, dueDay: c.dueDay })),
         openDebts: (state.debts || []).filter(d => d.status !== 'settled').map(d => {
@@ -7067,7 +7110,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         '   - Sin decir "todo" ni "saldo total": scope="current_installments".',
         '   - Solo usá scope="full_balance" si dice explícitamente "todo" o "saldo total".',
         '4) Consulta de saldo o patrimonio: {"op":"query_balance","accountQuery":"nombre cuenta o vacío"}',
-        '5) Crear o actualizar cuenta bancaria/billetera: {"op":"create_account","name":"Nombre cuenta","currency":"UYU|USD","balance":0,"icon":"🏦|💵|👛|📱"}',
+        '5) Crear o actualizar cuenta bancaria/billetera: {"op":"create_account","name":"Nombre cuenta","currency":"UYU|USD","balance":0,"icon":"🏦|💵|👛|📱","isSavings":false}',
         '   - Usá create_account cuando el usuario diga "creá/agregá/tengo una cuenta...", "sumá la cuenta..." o quiera fijar el saldo inicial de una cuenta nueva o existente. Podés emitir varias acciones si nombra varias cuentas.',
         '6) Crear o actualizar tarjeta de crédito: {"op":"create_credit_card","name":"Itaú Visa","bank":"Itaú","brand":"Visa|Mastercard|Oca|Amex|Cabal|Comercio","currency":"UYU|USD","creditLimit":60000,"closingDay":"3","dueDay":"15"}',
         '   - Usá create_credit_card cuando el usuario diga "creá/agregá/tengo la tarjeta..." o pida configurar límite, cierre o vencimiento de una tarjeta. closingDay y dueDay deben ser solo el número de día (ej. "3", "15") o vacío si no se indica.',
@@ -7428,9 +7471,11 @@ input[type=number]::-webkit-outer-spin-button:hover {
             const icon = String(act.icon || '').trim() || inferAccIcon(accName, cur);
             const normTarget = normalizeStr(accName);
             const existing = state.accounts.find(a => normalizeStr(a.name || '') === normTarget);
+            const hasExplicitSavings = (typeof act.isSavings === 'boolean');
             if (existing) {
               if (hasExplicitCur) existing.currency = cur;
               if (hasExplicitBal) existing.balance = bal;
+              if (hasExplicitSavings) existing.isSavings = act.isSavings;
               if (act.icon && String(act.icon).trim()) existing.icon = String(act.icon).trim();
               existing.updatedAt = Date.now();
               spawnFloatingBurst(`${existing.icon || '🏦'} ${existing.name} (${formatMoney(existing.balance, existing.currency)})`, true);
@@ -7442,6 +7487,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 currency: cur,
                 balance: bal,
                 icon,
+                isSavings: hasExplicitSavings ? act.isSavings : false,
                 createdAt: Date.now(),
                 updatedAt: Date.now()
               };
@@ -7542,7 +7588,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
           }
         } else if (act.op === 'query_balance') {
           const acc = act.accountQuery ? matchAccount(act.accountQuery) : null;
-          const reply = acc ? `El saldo de ${acc.name} es de ${formatMoney(acc.balance, acc.currency)}.` : `Tu patrimonio total es de ${formatMoney(getTotals().totalUYU, 'UYU')}.`;
+          const tBal = getTotals();
+          const reply = acc ? `El saldo de ${acc.name} es de ${formatMoney(acc.balance, acc.currency)}.` : (tBal.savingsAccountsCount > 0 ? `Tu dinero corriente es de ${formatMoney(tBal.currentUYU, 'UYU')}, tus ahorros son ${formatMoney(tBal.savingsUYU, 'UYU')} y tu patrimonio total es de ${formatMoney(tBal.totalUYU, 'UYU')}.` : `Tu dinero corriente y patrimonio total es de ${formatMoney(tBal.totalUYU, 'UYU')}.`);
           ui.geminiResponse = { mode: 'query', prompt: originalText, reply, items: [] };
           speakText(reply);
           render();
@@ -7677,7 +7724,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const totals = getTotals();
           const msg = acc
             ? `El saldo de ${acc.name} es de ${formatMoney(acc.balance, acc.currency)}.`
-            : `Tu patrimonio total es de ${formatMoney(totals.totalUYU, 'UYU')}.`;
+            : (totals.savingsAccountsCount > 0
+                ? `Tu dinero corriente es de ${formatMoney(totals.currentUYU, 'UYU')}, tus ahorros son ${formatMoney(totals.savingsUYU, 'UYU')} y tu patrimonio total es de ${formatMoney(totals.totalUYU, 'UYU')}.`
+                : `Tu dinero corriente y patrimonio total es de ${formatMoney(totals.totalUYU, 'UYU')}.`);
           return { ok: true, function: cleanFn, message: msg, balance: acc ? acc.balance : totals.totalUYU, currency: acc ? acc.currency : 'UYU' };
         }
 
@@ -7814,7 +7863,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.95: Corrección crítica al editar y eliminar movimientos: se solucionó el error en applyTxEffectToAccounts() que impedía revertir el saldo de la cuenta original al modificar cuenta, monto o tipo de un movimiento (o al borrarlo). Además, incorpora un escáner automático del historial de sincronización en GitHub que detecta y aplica automáticamente las reversiones de saldo faltantes de tus ediciones previas sin duplicar ni distorsionar estadísticas.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.96: Cuentas de Ahorro y Panel de Dinero Corriente: ahora podés etiquetar cualquier cuenta como "Ahorro" (con un toque desde Cuentas o al crear/editar). El Panel principal destaca tu Dinero Corriente (disponible para usar, excluyendo ahorros) y muestra a un lado en formato compacto tus Ahorros junto al Patrimonio Total, además de calcular tu Libre Real sobre el dinero corriente.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -7858,6 +7907,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const ds = getDebtsSummary();
       const realBal = getRealAvailableBreakdown(totals, ds, activeMk);
       const dispCur = ui.displayCurrency === 'USD' ? 'USD' : 'UYU';
+      const dispCurrent = formatMoney(dispCur === 'USD' ? totals.currentUSD : totals.currentUYU, dispCur);
+      const dispSavings = formatMoney(dispCur === 'USD' ? totals.savingsUSD : totals.savingsUYU, dispCur);
       const dispFree = formatMoney(dispCur === 'USD' ? realBal.freeUSD : realBal.freeUYU, dispCur);
       const dispCommitted = formatMoney(dispCur === 'USD' ? realBal.committedUSD : realBal.committedUYU, dispCur);
       const monthTxs = getTransactionsForMonth(activeMk);
@@ -7911,12 +7962,27 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ${ui.otaStatusMsg ? `<div class="glass-97 px-4 py-3 rounded-2xl border border-cyan-400/40 text-xs text-cyan-200 flex items-center justify-between gap-2"><span class="break-words flex-1">${escapeAttr(ui.otaStatusMsg)}</span><button onclick="ui.otaStatusMsg='';render();" class="text-slate-400">✕</button></div>` : ''}
         <div onclick="ui.displayCurrency=ui.displayCurrency==='UYU'?'USD':'UYU';render();" class="spring-card glass-97 krono-hero-card rounded-3xl p-5 sm:p-6 cursor-pointer">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">✨ Patrimonio Consolidado (${ui.displayCurrency})</span>
-            <span class="text-[10px] px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 mono">Cambiar a ${ui.displayCurrency==='UYU'?'US$ USD':'$ UYU'}</span>
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">💳 Dinero Corriente (${ui.displayCurrency})</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300">Disponible para usar</span>
+            </div>
+            <span class="text-[10px] px-2.5 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-200 mono shrink-0">Cambiar a ${ui.displayCurrency==='UYU'?'US$ USD':'$ UYU'}</span>
           </div>
-          <div class="text-3xl sm:text-4xl md:text-5xl font-extrabold mono text-white my-2 break-all">${displayTotal}</div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 my-2">
+            <div class="text-3xl sm:text-4xl md:text-5xl font-extrabold mono text-white leading-tight break-words min-w-0">${dispCurrent}</div>
+            <div class="grid grid-cols-2 sm:flex sm:items-stretch gap-2 shrink-0">
+              <div class="px-3 py-2 rounded-2xl bg-violet-500/12 border border-violet-400/30 min-w-0" title="${totals.savingsAccountsCount > 0 ? totals.savingsAccountsCount + ' cuenta(s) marcada(s) como Ahorro' : 'Marcá cuentas como Ahorro desde 🏦 Cuentas'}">
+                <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-violet-300 truncate">🐷 Ahorros</div>
+                <div class="text-xs sm:text-sm md:text-base font-extrabold mono text-violet-100 mt-0.5 whitespace-nowrap truncate">${dispSavings}</div>
+              </div>
+              <div class="px-3 py-2 rounded-2xl bg-cyan-500/10 border border-cyan-400/25 min-w-0" title="Dinero Corriente + Ahorros">
+                <div class="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-cyan-300 truncate">✨ Patrimonio Total</div>
+                <div class="text-xs sm:text-sm md:text-base font-extrabold mono text-white mt-0.5 whitespace-nowrap truncate">${displayTotal}</div>
+              </div>
+            </div>
+          </div>
           <div class="flex flex-wrap items-center gap-2 mt-2.5">
-            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold mono px-2.5 py-1 rounded-xl ${realBal.freeUYU >= 0 ? 'bg-emerald-500/15 border border-emerald-400/30 text-emerald-200' : 'bg-rose-500/15 border border-rose-400/35 text-rose-200'}">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold mono px-2.5 py-1 rounded-xl ${realBal.freeUYU >= 0 ? 'bg-emerald-500/15 border border-emerald-400/30 text-emerald-200' : 'bg-rose-500/15 border border-rose-400/35 text-rose-200'}" title="Dinero Corriente menos Comprometido del mes (sin tocar Ahorros)">
               <span>${realBal.freeUYU >= 0 ? '🟢' : '🔴'}</span>
               <span>Libre real: ${dispFree}</span>
             </span>
@@ -7990,7 +8056,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">🏦 Cuentas Activas</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300 whitespace-nowrap">Ver todas →</button></div>
             <div class="krono-recent-scroll space-y-2.5 md:max-h-72 md:overflow-y-auto md:pr-1.5">${state.accounts.map(a => {
               const ys = a.yieldEnabled ? getAccountYieldStats(a, activeMk) : null;
-              return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${a.yieldEnabled ? 'border-emerald-400/25' : 'border-white/10'} flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl shrink-0">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</div><div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-400"><span>${a.currency}</span>${a.yieldEnabled ? `<span class="text-[9px] font-bold mono px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}%</span>` : ''}${a.yieldEnabled && ys ? `<span class="text-emerald-300 font-semibold whitespace-nowrap">Rend.: ${ys.totalYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.totalYield), a.currency)}</span>` : ''}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0 whitespace-nowrap">${formatAccountBalance(a)}</div></div>`;
+              return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${a.isSavings ? 'border-violet-400/30' : (a.yieldEnabled ? 'border-emerald-400/25' : 'border-white/10')} flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl shrink-0">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</div><div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-400"><span>${a.currency}</span>${a.isSavings ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-violet-500/20 border border-violet-400/35 text-violet-200">🐷 Ahorro</span>` : ''}${a.yieldEnabled ? `<span class="text-[9px] font-bold mono px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}%</span>` : ''}${a.yieldEnabled && ys ? `<span class="text-emerald-300 font-semibold whitespace-nowrap">Rend.: ${ys.totalYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.totalYield), a.currency)}</span>` : ''}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0 whitespace-nowrap">${formatAccountBalance(a)}</div></div>`;
             }).join('')}</div>
           </div>
           <div class="glass-97 rounded-3xl p-5 flex flex-col">
@@ -8199,25 +8265,50 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
     function renderAccountsTab(anim) {
       const goals = Array.isArray(state.savingsGoals) ? state.savingsGoals : [];
+      const accTotals = getTotals();
+      const dispCur = ui.displayCurrency === 'USD' ? 'USD' : 'UYU';
+      const dispCurAmt = formatMoney(dispCur === 'USD' ? accTotals.currentUSD : accTotals.currentUYU, dispCur);
+      const dispSavAmt = formatMoney(dispCur === 'USD' ? accTotals.savingsUSD : accTotals.savingsUYU, dispCur);
+      const dispTotAmt = formatMoney(dispCur === 'USD' ? accTotals.totalUSD : accTotals.totalUYU, dispCur);
       return `<div class="space-y-4 ${anim}">
-        <div class="glass-97 rounded-3xl p-5 flex flex-wrap justify-between gap-3"><h2 class="text-lg font-extrabold text-white">🏦 Cuentas y Saldos</h2><div class="flex flex-wrap gap-2"><button onclick="openNewAccountModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nueva</button><button onclick="ui.showTransferModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/30 border border-violet-400/40 text-violet-200 font-bold text-xs">⇄ Transferir</button><button onclick="resetAllAccountsToZero()" class="spring-btn px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-200 font-bold text-xs">Resetear $ 0</button></div></div>
+        <div class="glass-97 rounded-3xl p-5 space-y-3.5">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <h2 class="text-lg font-extrabold text-white">🏦 Cuentas y Saldos</h2>
+            <div class="flex flex-wrap gap-2"><button onclick="openNewAccountModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nueva</button><button onclick="ui.showTransferModal=true;render();" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/30 border border-violet-400/40 text-violet-200 font-bold text-xs">⇄ Transferir</button><button onclick="resetAllAccountsToZero()" class="spring-btn px-3.5 py-2 rounded-xl bg-rose-500/20 text-rose-200 font-bold text-xs">Resetear $ 0</button></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-950/45 border border-white/10 min-w-0">
+              <div class="text-[10px] text-cyan-300 font-bold truncate">💳 Dinero Corriente</div>
+              <div class="text-xs sm:text-sm font-extrabold mono text-white mt-0.5 whitespace-nowrap truncate">${dispCurAmt}</div>
+            </div>
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-violet-500/10 border border-violet-400/25 min-w-0">
+              <div class="text-[10px] text-violet-300 font-bold truncate">🐷 Ahorros (${accTotals.savingsAccountsCount})</div>
+              <div class="text-xs sm:text-sm font-extrabold mono text-violet-100 mt-0.5 whitespace-nowrap truncate">${dispSavAmt}</div>
+            </div>
+            <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-950/45 border border-cyan-400/20 min-w-0">
+              <div class="text-[10px] text-slate-300 font-bold truncate">✨ Patrimonio Total</div>
+              <div class="text-xs sm:text-sm font-extrabold mono text-cyan-200 mt-0.5 whitespace-nowrap truncate">${dispTotAmt}</div>
+            </div>
+          </div>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.accounts.map(a => {
           const ys = a.yieldEnabled ? getAccountYieldStats(a, ui.selectedMonth) : null;
-          return `<div class="spring-card glass-97 rounded-3xl p-5 ${a.yieldEnabled ? 'border-emerald-400/35' : ''}">
+          return `<div class="spring-card glass-97 rounded-3xl p-5 ${a.isSavings ? 'border-violet-400/40' : (a.yieldEnabled ? 'border-emerald-400/35' : '')}">
             <div class="mb-3 space-y-1.5">
               <div class="flex justify-between items-center gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="text-2xl shrink-0">${a.icon||'🏦'}</span>
                   <div class="min-w-0">
                     <div class="text-base font-extrabold text-white truncate">${escapeAttr(a.name)}</div>
-                    ${!a.yieldEnabled ? `<div class="text-xs text-cyan-300 mono">${a.currency}</div>` : ''}
+                    ${(!a.yieldEnabled && !a.isSavings) ? `<div class="text-xs text-cyan-300 mono">${a.currency}</div>` : ''}
                   </div>
                 </div>
                 <div class="text-lg sm:text-xl font-extrabold mono text-white shrink-0 whitespace-nowrap">${formatAccountBalance(a)}</div>
               </div>
-              ${a.yieldEnabled ? `<div class="flex flex-wrap items-center gap-1.5 text-[11px] mono">
-                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}% TNA</span>
-                <span class="text-cyan-300">${a.currency} • Corte ${escapeAttr(a.yieldCutoffTime || '16:00')} UYT • ${a.yieldBusinessDaysOnly !== false ? 'Días hábiles' : 'Todos los días'}</span>
+              ${(a.yieldEnabled || a.isSavings) ? `<div class="flex flex-wrap items-center gap-1.5 text-[11px] mono">
+                ${a.isSavings ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-violet-500/20 border border-violet-400/45 text-violet-200">🐷 Ahorro</span>` : ''}
+                ${a.yieldEnabled ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}% TNA</span>` : ''}
+                <span class="text-cyan-300">${a.currency}${a.yieldEnabled ? ` • Corte ${escapeAttr(a.yieldCutoffTime || '16:00')} UYT • ${a.yieldBusinessDaysOnly !== false ? 'Días hábiles' : 'Todos los días'}` : ' • No suma a Dinero Corriente'}</span>
               </div>` : ''}
             </div>
             ${a.yieldEnabled && ys ? `<div class="grid grid-cols-3 gap-2 mb-3 p-2.5 rounded-2xl bg-emerald-500/8 border border-emerald-400/20 text-[11px]">
@@ -8235,6 +8326,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               </div>
             </div>` : ''}
             <div class="flex flex-wrap gap-2 pt-3 border-t border-white/10 text-xs">
+              <button type="button" onclick="toggleAccountSavings('${a.id}')" title="${a.isSavings ? 'Pasar esta cuenta a Dinero Corriente' : 'Marcar esta cuenta como Ahorro (no suma al Dinero Corriente)'}" class="spring-btn px-3 py-1.5 rounded-xl font-bold ${a.isSavings ? 'bg-violet-500/30 border border-violet-400/55 text-violet-100' : 'bg-white/10 hover:bg-violet-500/20 border border-white/10 text-slate-200'}">${a.isSavings ? '🐷 Ahorro ✓' : '🐷 Marcar ahorro'}</button>
               ${a.yieldEnabled ? `<button onclick="openReconcileYieldModal('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold">🎯 Conciliar saldo</button>` : ''}
               <button onclick="openEditAccountModal('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-bold">${a.yieldEnabled ? '⚙️ Tasa / Editar' : '⚙️ Editar'}</button>
               <button onclick="editAccountBalance('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Ajustar</button>
@@ -8874,6 +8966,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ${(() => {
           if (!ui.showNewAccountModal) return '';
           const ea = ui.editingAccountId ? (state.accounts || []).find(a => a.id === ui.editingAccountId) : null;
+          const savOn = Boolean(ea && ea.isSavings);
           const yOn = Boolean(ea && ea.yieldEnabled);
           const yRate = (ea && ea.yieldAnnualRate !== undefined) ? ea.yieldAnnualRate : 5.75;
           const yCutoff = (ea && ea.yieldCutoffTime) ? ea.yieldCutoffTime : '16:00';
@@ -8888,6 +8981,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
               </select>
               ${ea ? '' : `<input id="acc-balance" type="number" step="0.01" placeholder="Saldo inicial" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />`}
               <input id="acc-icon" type="text" value="${escapeAttr(ea ? (ea.icon || '🏦') : '🏦')}" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" />
+            </div>
+            <div class="rounded-2xl bg-violet-500/10 border border-violet-400/30 p-3.5">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="acc-is-savings" type="checkbox" ${savOn ? 'checked' : ''} class="mt-0.5 accent-violet-400 shrink-0" />
+                <span class="text-[11px] leading-snug text-slate-200">
+                  <strong class="text-violet-200 block">🐷 Marcar como cuenta de Ahorro</strong>
+                  <span class="text-[10px] text-slate-400">Su saldo no se suma al Dinero Corriente del Panel; aparece aparte en Ahorros y dentro del Patrimonio Total.</span>
+                </span>
+              </label>
             </div>
             <div class="rounded-2xl bg-emerald-500/10 border border-emerald-400/30 p-3.5 space-y-2.5">
               <label class="flex items-start gap-2.5 cursor-pointer">
