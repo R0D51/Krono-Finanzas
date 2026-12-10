@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="es"><head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#040711" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.99
+    // KRONO OTA BOOTLOADER v6.6.0
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -47,8 +47,9 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Plus Jakarta Sans', sans-serif; }
-    html, body { margin: 0; padding: 0; width: 100%; max-width: 100vw; height: 100dvh; max-height: 100dvh; background: #040711; color: #f8fafc; overflow: hidden; overscroll-behavior: none; user-select: none; text-rendering: optimizeLegibility; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    html, body { margin: 0; padding: 0; width: 100%; max-width: 100vw; height: 100dvh; max-height: 100dvh; background: #040711; color: #f8fafc; overflow: hidden; overscroll-behavior: none; text-rendering: optimizeLegibility; }
+    button, nav, aside nav button { user-select: none; }
+    .mono { font-family: 'JetBrains Mono', monospace; user-select: text; }
     @keyframes auroraFloat1 { 0%, 100% { transform: translate3d(0,0,0) scale(1) rotate(0deg); } 50% { transform: translate3d(65px,-45px,0) scale(1.22) rotate(12deg); } }
     @keyframes auroraFloat2 { 0%, 100% { transform: translate3d(0,0,0) scale(1) rotate(0deg); } 50% { transform: translate3d(-55px,50px,0) scale(1.18) rotate(-10deg); } }
     @keyframes auroraFloat3 { 0%, 100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(40px,35px,0) scale(1.15); } }
@@ -226,75 +227,62 @@ main .glass-97:hover {
   background: linear-gradient(128deg, rgba(34, 211, 238, 0.09) 0%, rgba(15, 23, 42, 0.36) 48%, rgba(139, 92, 246, 0.10) 100%) !important;
 }
 
-/* === SPRING CARDS (.spring-card) — Crisp relative top lift === */
+/* === SPRING CARDS (.spring-card) — GPU translate3d lift === */
 .spring-card {
-  position: relative !important;
-  top: 0 !important;
-  left: 0 !important;
-  transform: none !important;
-  overflow: hidden !important;
-  filter: none !important;
-  cursor: pointer !important;
-  transition: top 0.36s cubic-bezier(0.22, 1.48, 0.36, 1), box-shadow 0.3s ease, border-color 0.22s ease, background-color 0.22s ease !important;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  will-change: transform;
+  transition: transform 0.32s cubic-bezier(0.22, 1.42, 0.36, 1), box-shadow 0.28s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
 .spring-card:hover {
-  top: -6px !important;
-  transform: none !important;
+  transform: translate3d(0, -5px, 0);
   background-color: rgba(255, 255, 255, 0.065) !important;
   border-color: rgba(34, 211, 238, 0.58) !important;
   box-shadow: 0 18px 34px -12px rgba(6, 182, 212, 0.38), 0 0 20px -8px rgba(139, 92, 246, 0.24), 0 1px 0 0 rgba(255, 255, 255, 0.42) inset !important;
 }
 .spring-card:active {
-  top: -1px !important;
-  transform: none !important;
+  transform: translate3d(0, -1px, 0);
   border-color: rgba(103, 232, 249, 0.88) !important;
   box-shadow: 0 10px 26px -8px rgba(6, 182, 212, 0.34), 0 1px 0 0 rgba(255, 255, 255, 0.32) inset !important;
 }
 .spring-card .rounded-full.mono {
-  position: relative;
-  top: 0;
-  transition: top 0.28s cubic-bezier(0.22, 1.45, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  transition: transform 0.26s cubic-bezier(0.22, 1.45, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 .spring-card:hover .rounded-full.mono {
-  top: -1px;
+  transform: translate3d(0, -1px, 0);
   background-color: rgba(34, 211, 238, 0.28);
   border-color: rgba(103, 232, 249, 0.72);
   box-shadow: 0 0 20px rgba(34, 211, 238, 0.42);
 }
 
-/* === SPRING BUTTONS (.spring-btn) — Crisp relative top lift === */
+/* === SPRING BUTTONS (.spring-btn) — GPU translate3d lift === */
 .spring-btn {
-  position: relative !important;
-  top: 0 !important;
-  left: 0 !important;
-  transform: none !important;
-  overflow: hidden !important;
-  filter: none !important;
-  transition: top 0.3s cubic-bezier(0.22, 1.52, 0.36, 1), box-shadow 0.24s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+  position: relative;
+  overflow: hidden;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1.48, 0.36, 1), box-shadow 0.24s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 .spring-btn:hover {
-  top: -3px !important;
-  transform: none !important;
-  box-shadow: 0 7px 16px -5px rgba(6, 182, 212, 0.42), 0 0 12px -4px rgba(34, 211, 238, 0.20), 0 0 0 1px rgba(255, 255, 255, 0.24) inset !important;
+  transform: translate3d(0, -2.5px, 0);
+  box-shadow: 0 7px 16px -5px rgba(6, 182, 212, 0.42), 0 0 12px -4px rgba(34, 211, 238, 0.20), 0 0 0 1px rgba(255, 255, 255, 0.24) inset;
 }
 .spring-btn:active {
-  top: 1px !important;
-  transform: none !important;
-  box-shadow: 0 4px 12px -2px rgba(6, 182, 212, 0.32) !important;
+  transform: translate3d(0, 0.5px, 0);
+  box-shadow: 0 4px 12px -2px rgba(6, 182, 212, 0.32);
 }
 
 /* === SEMANTIC KPI TILES IN PENDIENTES WIDGET === */
 .krono-kpi-tile {
-  position: relative !important;
-  top: 0 !important;
-  transform: none !important;
-  transition: top 0.32s cubic-bezier(0.22, 1.5, 0.36, 1), box-shadow 0.26s ease, border-color 0.22s ease, background-color 0.22s ease !important;
+  position: relative;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1.48, 0.36, 1), box-shadow 0.26s ease, border-color 0.22s ease, background-color 0.22s ease;
 }
 .krono-kpi-tile:hover {
-  top: -3px !important;
+  transform: translate3d(0, -3px, 0);
 }
 .krono-kpi-tile:active {
-  top: 0px !important;
+  transform: translate3d(0, 0, 0);
 }
 .krono-kpi-tile .krono-kpi-arrow {
   display: inline-block;
@@ -321,13 +309,11 @@ main .glass-97:hover {
 
 /* === QUICK ACTION CARDS (MOVIMIENTO & TRANSFERIR) === */
 .krono-quick-btn:hover {
-  top: -4px !important;
-  transform: none !important;
+  transform: translate3d(0, -3.5px, 0);
   border-color: rgba(103, 232, 249, 0.58) !important;
 }
 .krono-quick-btn:active {
-  top: 0px !important;
-  transform: none !important;
+  transform: translate3d(0, 0, 0);
 }
 .krono-quick-badge {
   transition: transform 0.36s cubic-bezier(0.34, 1.7, 0.64, 1), background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease !important;
@@ -569,11 +555,9 @@ nav.md\:hidden button:active {
 .glass-97 .bg-slate-950\/40:not(.krono-kpi-tile),
 .glass-97 .bg-slate-950\/50:not(.krono-sync-box) {
   position: relative;
-  top: 0;
-  left: 0;
-  transform: none !important;
   overflow: hidden;
-  transition: left 0.32s cubic-bezier(0.22, 1.45, 0.36, 1), top 0.32s cubic-bezier(0.22, 1.45, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.26s ease !important;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1.42, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.26s ease;
 }
 .glass-97 .bg-slate-950\/40:not(.krono-kpi-tile)::before,
 .glass-97 .bg-slate-950\/50:not(.krono-sync-box)::before {
@@ -598,18 +582,14 @@ nav.md\:hidden button:active {
 }
 .glass-97 .bg-slate-950\/40:not(.krono-kpi-tile):hover,
 .glass-97 .bg-slate-950\/50:not(.krono-sync-box):hover {
-  left: 4px !important;
-  top: -1px !important;
-  transform: none !important;
+  transform: translate3d(4px, -1px, 0);
   background-color: rgba(15, 23, 42, 0.78) !important;
   border-color: rgba(34, 211, 238, 0.50) !important;
-  box-shadow: 0 6px 16px -6px rgba(6, 182, 212, 0.38), 0 0 14px -4px rgba(34, 211, 238, 0.22), 0 1px 0 0 rgba(255, 255, 255, 0.18) inset !important;
+  box-shadow: 0 6px 16px -6px rgba(6, 182, 212, 0.38), 0 0 14px -4px rgba(34, 211, 238, 0.22), 0 1px 0 0 rgba(255, 255, 255, 0.18) inset;
 }
 .glass-97 .bg-slate-950\/40:not(.krono-kpi-tile):active,
 .glass-97 .bg-slate-950\/50:not(.krono-sync-box):active {
-  left: 2px !important;
-  top: 0px !important;
-  transform: none !important;
+  transform: translate3d(2px, 0, 0);
   border-color: rgba(103, 232, 249, 0.78) !important;
 }
 main .glass-97:has(button[onclick*="accounts"]) .bg-slate-950\/40,
@@ -840,6 +820,7 @@ main .krono-tab-stage {
   nav.md\:hidden button:hover,
   .glass-97 .bg-slate-950\/40:not(.krono-kpi-tile):hover,
   .glass-97 .bg-slate-950\/50:not(.krono-sync-box):hover {
+    transform: none !important;
     top: 0 !important;
     left: 0 !important;
   }
@@ -1080,22 +1061,34 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.99';
+    const APP_BASE_VERSION = '6.6.0';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
     const DEFAULT_GH_REPO = 'R0D51/Krono-Finanzas';
-    const DEFAULT_GH_TOKEN = ['ghp_', 'QvsuFE2J5rMXd0', 'tnOrAudlHjShqWOs', '14AnDf'].join('');
+    const DEFAULT_GH_TOKEN = '';
     const DEFAULT_CLOUD_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec';
 
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(String(str ?? ''));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function base64ToUtf8(b64) {
+      const bin = atob(String(b64 || '').replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
     const DEMO_STATE = {
-      userName: 'Rodrigo', syncCode: 'KRONO-7749', updatedAt: 0, geminiApiKey: '',
-      cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
+      syncCode: 'KRONO-7749', updatedAt: 0, geminiApiKey: '',
+      cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL,
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
-      githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.99',
-      lastReleaseNotes: 'v6.5.99: Filtros rápidos interactivos en Movimientos: ahora al tocar las tarjetas de Ingresos, Gastos o Rendimientos se aplica automáticamente el filtro de tipo correspondiente (y al volver a tocar la tarjeta activa se quita el filtro), manteniendo visibles los totales del período para cambiar entre etiquetas al instante.',
-      lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
+      githubToken: '',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.0',
+      autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
         { id: 'acc_uyu', name: 'Cuenta Brou / Débito', currency: 'UYU', balance: 48500, icon: '🏦' },
@@ -1133,8 +1126,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
     const NAV_TAB_ORDER = ['dashboard', 'movements', 'accounts', 'budgets', 'debts', 'settings'];
     let pendingInputModalCallback = null;
     let ui = {
-      activeTab: 'dashboard', displayCurrency: state.defaultCurrency || 'UYU', voiceTargetAccountId: 'auto',
-      showNewTxModal: false, showNewAccountModal: false, editingAccountId: null, showReconcileYieldModal: false, reconcileYieldAccId: null, showTransferModal: false, showNewBudgetModal: false, showNewDebtModal: false, showNewCardModal: false, newCardDraft: null, newCardInitialExpenses: [], showEditDebtModal: false, editingDebtId: null, showEditCardModal: false, editingCardId: null, editCardDraft: null, editCardAddedExpenses: [], debtFilterKind: 'all', debtFilterStatus: 'pending', debtFilterCard: 'all',
+      activeTab: 'dashboard', displayCurrency: state.defaultCurrency || 'UYU',
+      showNewTxModal: false, editingTxId: null, showNewAccountModal: false, editingAccountId: null, showReconcileYieldModal: false, reconcileYieldAccId: null, showTransferModal: false, showNewBudgetModal: false, showNewDebtModal: false, showNewCardModal: false, newCardDraft: null, newCardInitialExpenses: [], showEditDebtModal: false, editingDebtId: null, showEditCardModal: false, editingCardId: null, editCardDraft: null, editCardAddedExpenses: [], debtFilterKind: 'all', debtFilterStatus: 'pending', debtFilterCard: 'all',
       showVoiceWidgetOverlay: false, showOtaModal: false, inputModal: null, confirmModal: null, otaStatusMsg: '', otaChecking: false,
       githubPushing: false, releaseNotesInput: '', txSearch: '', txFilterType: 'all', txFilterAccount: 'all',
       txFilterCurrency: 'all', isListening: false, voiceTranscript: '', voiceHintMsg: '',
@@ -1310,7 +1303,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             geminiApiKey: (parsed.geminiApiKey && String(parsed.geminiApiKey).trim()) ? String(parsed.geminiApiKey).trim() : (localStorage.getItem('KRONO_GEMINI_API_KEY') || ''),
             cloudWebhookUrl: (parsed.cloudWebhookUrl && parsed.cloudWebhookUrl.trim()) ? parsed.cloudWebhookUrl.trim() : DEFAULT_CLOUD_WEBHOOK_URL,
             githubRepo: (parsed.githubRepo && parsed.githubRepo.trim()) ? parsed.githubRepo.trim() : DEFAULT_GH_REPO,
-            githubToken: (parsed.githubToken && parsed.githubToken.trim()) ? parsed.githubToken.trim() : DEFAULT_GH_TOKEN,
+            githubToken: (parsed.githubToken && String(parsed.githubToken).trim()) ? String(parsed.githubToken).trim() : (localStorage.getItem('KRONO_GH_TOKEN') || ''),
             processedCommandIds: Array.isArray(parsed.processedCommandIds) ? parsed.processedCommandIds : [],
             externalCommandHistory: Array.isArray(parsed.externalCommandHistory) ? parsed.externalCommandHistory : [],
             accounts: Array.isArray(parsed.accounts) ? parsed.accounts : DEMO_STATE.accounts,
@@ -1349,11 +1342,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
         return true;
       });
       if (!Array.isArray(state.transactions)) return;
+      const delMap = (state.deletedIds && typeof state.deletedIds === 'object') ? state.deletedIds : {};
       for (const tx of state.transactions) {
         if (!tx || tx.type !== 'expense') continue;
         if (tx.isDebtSettlement || tx.isLoanPrincipal) continue;
         const txIdStr = String(tx.id || '');
         if (txIdStr.startsWith('tx_pcc_') || txIdStr.startsWith('tx_cc_rec_') || txIdStr.startsWith('tx_loan_')) continue;
+        if (tx.linkedDebtId && delMap[String(tx.linkedDebtId)]) continue;
+        if (delMap['debt_tx_' + txIdStr] || delMap['debt_sync_' + txIdStr]) continue;
         const titleStr = String(tx.title || '');
         if (isSettlementTransactionTitle(titleStr)) continue;
         const isCardOrFinanced = (tx.category === 'Tarjeta / Crédito') || /💳|cuotas?/i.test(titleStr);
@@ -1418,6 +1414,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       reconcileFinancedTransactionsWithDebts();
       if (markDataUpdated) state.updatedAt = Date.now();
       if (state.geminiApiKey && String(state.geminiApiKey).trim()) localStorage.setItem('KRONO_GEMINI_API_KEY', String(state.geminiApiKey).trim());
+      if (state.githubToken && String(state.githubToken).trim()) localStorage.setItem('KRONO_GH_TOKEN', String(state.githubToken).trim());
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (broadcast && syncChannel) syncChannel.postMessage({ type: 'SYNC_STATE', state });
       if (broadcast && markDataUpdated) {
@@ -1445,16 +1442,16 @@ input[type=number]::-webkit-outer-spin-button:hover {
         setTimeout(() => { d.classList.remove('bg-cyan-400'); d.classList.add('bg-emerald-400'); }, 700);
       });
     }
-    function copyAppsScriptBridgeV6593() {
+    function copyAppsScriptBridgeV660() {
       try {
-        const code = decodeURIComponent(escape(atob('Ly8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQovLyBQVUVOVEUgS1JPTk8gRklOQU5aQVMgdjYuNS45MyAoZ29vZ2xlX2FwcHNfc2NyaXB0X2JyaWRnZS5ncykKLy8gMS4gQ29zZWNoYSBHb29nbGUgVGFza3MgY29uc2VydmFuZG8gZWwgaG9yYXJpbyByZWFsIChldmVudFRpbWVzdGFtcCkKLy8gMi4gQWNyZWRpdGEgaW50ZXJlc2VzIGRpYXJpb3MgZGUgY3VlbnRhcyByZW11bmVyYWRhcyAoTWVyY2FkbyBQYWdvIFVydWd1YXkpCi8vICAgIGVuIHNlZ3VuZG8gcGxhbm8gYXVucXVlIG5vIGFicmFzIGxhIGFwcCBuaSBjYXJndWVzIHRhcmVhcyAoVHJpZ2dlciBkaWFyaW8pCi8vIDMuIFNpbmNyb25pemEgZXN0YWRvIHkgZGlzdHJpYnV5ZSBPVEEgZW50cmUgUEMgeSBBbmRyb2lkCi8vID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KCnZhciBLUk9OT19VWVRfT0ZGU0VUX01TID0gLTMgKiAzNjAwICogMTAwMDsKCmZ1bmN0aW9uIGtyb25vVG9VeXRQYXJ0cyh0c01zKSB7CiAgdmFyIGQgPSBuZXcgRGF0ZShOdW1iZXIodHNNcykgKyBLUk9OT19VWVRfT0ZGU0VUX01TKTsKICByZXR1cm4gewogICAgeWVhcjogZC5nZXRVVENGdWxsWWVhcigpLCBtb250aDA6IGQuZ2V0VVRDTW9udGgoKSwgZGF5OiBkLmdldFVUQ0RhdGUoKSwKICAgIGRvdzogZC5nZXRVVENEYXkoKSwgaG91cjogZC5nZXRVVENIb3VycygpLCBtaW51dGU6IGQuZ2V0VVRDTWludXRlcygpCiAgfTsKfQpmdW5jdGlvbiBrcm9ub0Zvcm1hdFV5dERhdGVLZXkodHNNcykgewogIHZhciBwID0ga3Jvbm9Ub1V5dFBhcnRzKHRzTXMpOwogIHJldHVybiBwLnllYXIgKyAnLScgKyAoJzAnICsgKHAubW9udGgwICsgMSkpLnNsaWNlKC0yKSArICctJyArICgnMCcgKyBwLmRheSkuc2xpY2UoLTIpOwp9CmZ1bmN0aW9uIGtyb25vVXl0V2FsbFRvVXRjTXMoeSwgbTAsIGQsIGhoLCBtbSwgc3MpIHsKICByZXR1cm4gRGF0ZS5VVEMoeSwgbTAsIGQsIGhoIHx8IDAsIG1tIHx8IDAsIHNzIHx8IDApIC0gS1JPTk9fVVlUX09GRlNFVF9NUzsKfQpmdW5jdGlvbiBrcm9ub1BhcnNlRGF0ZUtleShkaykgewogIHZhciBtID0gU3RyaW5nKGRrIHx8ICcnKS5tYXRjaCgvXihcZHs0fSktKFxkezJ9KS0oXGR7Mn0pJC8pOwogIGlmICghbSkgcmV0dXJuIG51bGw7CiAgcmV0dXJuIHsgeTogcGFyc2VJbnQobVsxXSwgMTApLCBtMDogcGFyc2VJbnQobVsyXSwgMTApIC0gMSwgZDogcGFyc2VJbnQobVszXSwgMTApIH07Cn0KZnVuY3Rpb24ga3Jvbm9BZGREYXlzKGRrLCBkZWx0YSkgewogIHZhciBwID0ga3Jvbm9QYXJzZURhdGVLZXkoZGspOwogIGlmICghcCkgcmV0dXJuIGRrOwogIHZhciBkdCA9IG5ldyBEYXRlKERhdGUuVVRDKHAueSwgcC5tMCwgcC5kICsgZGVsdGEpKTsKICByZXR1cm4gZHQuZ2V0VVRDRnVsbFllYXIoKSArICctJyArICgnMCcgKyAoZHQuZ2V0VVRDTW9udGgoKSArIDEpKS5zbGljZSgtMikgKyAnLScgKyAoJzAnICsgZHQuZ2V0VVRDRGF0ZSgpKS5zbGljZSgtMik7Cn0KZnVuY3Rpb24ga3Jvbm9EaWZmRGF5cyhka0EsIGRrQikgewogIHZhciBhID0ga3Jvbm9QYXJzZURhdGVLZXkoZGtBKSwgYiA9IGtyb25vUGFyc2VEYXRlS2V5KGRrQik7CiAgaWYgKCFhIHx8ICFiKSByZXR1cm4gMDsKICByZXR1cm4gTWF0aC5yb3VuZCgoRGF0ZS5VVEMoYi55LCBiLm0wLCBiLmQpIC0gRGF0ZS5VVEMoYS55LCBhLm0wLCBhLmQpKSAvIDg2NDAwMDAwKTsKfQpmdW5jdGlvbiBrcm9ub1VydWd1YXlFYXN0ZXIoeWVhcikgewogIHZhciBhID0geWVhciAlIDE5LCBiID0gTWF0aC5mbG9vcih5ZWFyIC8gMTAwKSwgYyA9IHllYXIgJSAxMDA7CiAgdmFyIGQgPSBNYXRoLmZsb29yKGIgLyA0KSwgZSA9IGIgJSA0LCBmID0gTWF0aC5mbG9vcigoYiArIDgpIC8gMjUpOwogIHZhciBnID0gTWF0aC5mbG9vcigoYiAtIGYgKyAxKSAvIDMpLCBoID0gKDE5ICogYSArIGIgLSBkIC0gZyArIDE1KSAlIDMwOwogIHZhciBpID0gTWF0aC5mbG9vcihjIC8gNCksIGsgPSBjICUgNCwgbCA9ICgzMiArIDIgKiBlICsgMiAqIGkgLSBoIC0gaykgJSA3OwogIHZhciBtID0gTWF0aC5mbG9vcigoYSArIDExICogaCArIDIyICogbCkgLyA0NTEpOwogIHZhciBtbyA9IE1hdGguZmxvb3IoKGggKyBsIC0gNyAqIG0gKyAxMTQpIC8gMzEpOwogIHZhciBkYXkgPSAoKGggKyBsIC0gNyAqIG0gKyAxMTQpICUgMzEpICsgMTsKICByZXR1cm4geWVhciArICctJyArICgnMCcgKyBtbykuc2xpY2UoLTIpICsgJy0nICsgKCcwJyArIGRheSkuc2xpY2UoLTIpOwp9CmZ1bmN0aW9uIGtyb25vSXNVcnVndWF5QnVzaW5lc3NEYXkoZGspIHsKICB2YXIgcCA9IGtyb25vUGFyc2VEYXRlS2V5KGRrKTsKICBpZiAoIXApIHJldHVybiBmYWxzZTsKICB2YXIgZG93ID0gbmV3IERhdGUoRGF0ZS5VVEMocC55LCBwLm0wLCBwLmQpKS5nZXRVVENEYXkoKTsKICBpZiAoZG93ID09PSAwIHx8IGRvdyA9PT0gNikgcmV0dXJuIGZhbHNlOwogIHZhciBlYXN0ZXIgPSBrcm9ub1VydWd1YXlFYXN0ZXIocC55KTsKICB2YXIgaG9saWRheXMgPSBbCiAgICBwLnkgKyAnLTAxLTAxJywgcC55ICsgJy0wMS0wNicsIHAueSArICctMDQtMTknLCBwLnkgKyAnLTA1LTAxJywKICAgIHAueSArICctMDUtMTgnLCBwLnkgKyAnLTA2LTE5JywgcC55ICsgJy0wNy0xOCcsIHAueSArICctMDgtMjUnLAogICAgcC55ICsgJy0xMC0xMicsIHAueSArICctMTEtMDInLCBwLnkgKyAnLTEyLTI1JywKICAgIGtyb25vQWRkRGF5cyhlYXN0ZXIsIC00OCksIGtyb25vQWRkRGF5cyhlYXN0ZXIsIC00NyksCiAgICBrcm9ub0FkZERheXMoZWFzdGVyLCAtMyksIGtyb25vQWRkRGF5cyhlYXN0ZXIsIC0yKQogIF07CiAgcmV0dXJuIGhvbGlkYXlzLmluZGV4T2YoZGspID09PSAtMTsKfQpmdW5jdGlvbiBrcm9ub05leHRDcmVkaXREYXRlKGZyb21EaywgYml6T25seSkgewogIHZhciBjdXIgPSBrcm9ub0FkZERheXMoZnJvbURrLCAxKTsKICBmb3IgKHZhciBpID0gMDsgaSA8IDMwOyBpKyspIHsKICAgIGlmICghYml6T25seSB8fCBrcm9ub0lzVXJ1Z3VheUJ1c2luZXNzRGF5KGN1cikpIHJldHVybiBjdXI7CiAgICBjdXIgPSBrcm9ub0FkZERheXMoY3VyLCAxKTsKICB9CiAgcmV0dXJuIGN1cjsKfQpmdW5jdGlvbiBrcm9ub0FwcGx5WWllbGRzVG9TdGF0ZShzdCwgbm93TXMpIHsKICBpZiAoIXN0IHx8ICFBcnJheS5pc0FycmF5KHN0LmFjY291bnRzKSkgcmV0dXJuIGZhbHNlOwogIGlmICghQXJyYXkuaXNBcnJheShzdC50cmFuc2FjdGlvbnMpKSBzdC50cmFuc2FjdGlvbnMgPSBbXTsKICB2YXIgdXBUb01zID0gbm93TXMgfHwgbmV3IERhdGUoKS5nZXRUaW1lKCk7CiAgdmFyIHVwVG9EayA9IGtyb25vRm9ybWF0VXl0RGF0ZUtleSh1cFRvTXMpOwogIHZhciByYXRlRlggPSBOdW1iZXIoc3QuZXhjaGFuZ2VSYXRlKSB8fCA0MS41OwogIHZhciBkZWxNYXAgPSAoc3QuZGVsZXRlZElkcyAmJiB0eXBlb2Ygc3QuZGVsZXRlZElkcyA9PT0gJ29iamVjdCcpID8gc3QuZGVsZXRlZElkcyA6IHt9OwogIHZhciBjaGFuZ2VkID0gZmFsc2U7CgogIGZvciAodmFyIGFJZHggPSAwOyBhSWR4IDwgc3QuYWNjb3VudHMubGVuZ3RoOyBhSWR4KyspIHsKICAgIHZhciBhY2MgPSBzdC5hY2NvdW50c1thSWR4XTsKICAgIGlmICghYWNjIHx8ICFhY2MueWllbGRFbmFibGVkKSBjb250aW51ZTsKICAgIHZhciBhbm51YWxSYXRlID0gTWF0aC5tYXgoMCwgTnVtYmVyKGFjYy55aWVsZEFubnVhbFJhdGUpIHx8IDApOwogICAgaWYgKGFubnVhbFJhdGUgPD0gMCkgY29udGludWU7CiAgICB2YXIgYml6T25seSA9IGFjYy55aWVsZEJ1c2luZXNzRGF5c09ubHkgIT09IGZhbHNlOwogICAgdmFyIGN1dG9mZlN0ciA9IGFjYy55aWVsZEN1dG9mZlRpbWUgfHwgJzE2OjAwJzsKICAgIHZhciBjbSA9IFN0cmluZyhjdXRvZmZTdHIpLm1hdGNoKC9eKFxkezEsMn0pOihcZHsyfSkkLyk7CiAgICB2YXIgY0ggPSBjbSA/IHBhcnNlSW50KGNtWzFdLCAxMCkgOiAxNjsKICAgIHZhciBjTSA9IGNtID8gcGFyc2VJbnQoY21bMl0sIDEwKSA6IDA7CiAgICB2YXIgc3RhcnRUcyA9IE51bWJlcihhY2MueWllbGRTdGFydFRzKSB8fCB1cFRvTXM7CiAgICB2YXIgc3RhcnREayA9IGFjYy55aWVsZFN0YXJ0RGF0ZSB8fCBrcm9ub0Zvcm1hdFV5dERhdGVLZXkoc3RhcnRUcyk7CiAgICB2YXIgY3V0b2ZmRGsgPSAoYWNjLnlpZWxkTGFzdFByb2Nlc3NlZERhdGUgJiYgYWNjLnlpZWxkTGFzdFByb2Nlc3NlZERhdGUgPj0gc3RhcnREaykgPyBhY2MueWllbGRMYXN0UHJvY2Vzc2VkRGF0ZSA6IHN0YXJ0RGs7CiAgICB2YXIgZGFpbHlSYXRlID0gKGFubnVhbFJhdGUgLyAxMDApIC8gMzY1OwogICAgdmFyIHN0ZXBzID0gMDsKCiAgICB3aGlsZSAoY3V0b2ZmRGsgPD0gdXBUb0RrICYmIHN0ZXBzIDwgNDAwKSB7CiAgICAgIHN0ZXBzKys7CiAgICAgIGlmIChiaXpPbmx5ICYmICFrcm9ub0lzVXJ1Z3VheUJ1c2luZXNzRGF5KGN1dG9mZkRrKSkgewogICAgICAgIGN1dG9mZkRrID0ga3Jvbm9BZGREYXlzKGN1dG9mZkRrLCAxKTsKICAgICAgICBjb250aW51ZTsKICAgICAgfQogICAgICB2YXIgY3AgPSBrcm9ub1BhcnNlRGF0ZUtleShjdXRvZmZEayk7CiAgICAgIHZhciBjdXRvZmZUcyA9IGtyb25vVXl0V2FsbFRvVXRjTXMoY3AueSwgY3AubTAsIGNwLmQsIGNILCBjTSwgMCk7CiAgICAgIGlmIChjdXRvZmZUcyA8IHN0YXJ0VHMpIHsKICAgICAgICBjdXRvZmZEayA9IGtyb25vQWRkRGF5cyhjdXRvZmZEaywgMSk7CiAgICAgICAgY29udGludWU7CiAgICAgIH0KICAgICAgdmFyIGNyZWRpdERrID0ga3Jvbm9OZXh0Q3JlZGl0RGF0ZShjdXRvZmZEaywgYml6T25seSk7CiAgICAgIHZhciBjcnAgPSBrcm9ub1BhcnNlRGF0ZUtleShjcmVkaXREayk7CiAgICAgIHZhciBjcmVkaXRUcyA9IGtyb25vVXl0V2FsbFRvVXRjTXMoY3JwLnksIGNycC5tMCwgY3JwLmQsIDAsIDEsIDApOwogICAgICBpZiAoY3JlZGl0VHMgPiB1cFRvTXMpIGJyZWFrOwoKICAgICAgdmFyIHlpZWxkSWQgPSAndHhfeWllbGRfJyArIGFjYy5pZCArICdfJyArIGNyZWRpdERrOwogICAgICB2YXIgZXhpc3RzID0gc3QudHJhbnNhY3Rpb25zLnNvbWUoZnVuY3Rpb24odCkgeyByZXR1cm4gdCAmJiB0LmlkID09PSB5aWVsZElkOyB9KTsKICAgICAgdmFyIGRlbGV0ZWQgPSBCb29sZWFuKGRlbE1hcFt5aWVsZElkXSAmJiBkZWxNYXBbeWllbGRJZF0gPj0gY3JlZGl0VHMpOwoKICAgICAgaWYgKCFleGlzdHMgJiYgIWRlbGV0ZWQpIHsKICAgICAgICB2YXIgYmFsQXRDdXRvZmYgPSBOdW1iZXIoYWNjLmJhbGFuY2UpIHx8IDA7CiAgICAgICAgZm9yICh2YXIgaiA9IDA7IGogPCBzdC50cmFuc2FjdGlvbnMubGVuZ3RoOyBqKyspIHsKICAgICAgICAgIHZhciB0eCA9IHN0LnRyYW5zYWN0aW9uc1tqXTsKICAgICAgICAgIGlmICghdHggfHwgKE51bWJlcih0eC50aW1lc3RhbXApIHx8IDApIDw9IGN1dG9mZlRzKSBjb250aW51ZTsKICAgICAgICAgIHZhciBhbXQgPSBNYXRoLmFicyhOdW1iZXIodHguYW1vdW50KSB8fCAwKTsKICAgICAgICAgIGlmIChhbXQgPD0gMCkgY29udGludWU7CiAgICAgICAgICB2YXIgZGVsdGEgPSAwOwogICAgICAgICAgaWYgKHR4LnR5cGUgPT09ICd0cmFuc2ZlcicpIHsKICAgICAgICAgICAgaWYgKFN0cmluZyh0eC5mcm9tQWNjb3VudElkKSA9PT0gU3RyaW5nKGFjYy5pZCkpIGRlbHRhID0gLU1hdGguYWJzKE51bWJlcih0eC5mcm9tQW1vdW50IHx8IGFtdCkpOwogICAgICAgICAgICBlbHNlIGlmIChTdHJpbmcodHgudG9BY2NvdW50SWQpID09PSBTdHJpbmcoYWNjLmlkKSkgZGVsdGEgPSBNYXRoLmFicyhOdW1iZXIodHgudG9BbW91bnQgfHwgYW10KSk7CiAgICAgICAgICB9IGVsc2UgaWYgKFN0cmluZyh0eC5hY2NvdW50SWQpID09PSBTdHJpbmcoYWNjLmlkKSkgewogICAgICAgICAgICB2YXIgY3VyID0gdHguY3VycmVuY3kgfHwgJ1VZVSc7CiAgICAgICAgICAgIHZhciBjb252ID0gKGFjYy5jdXJyZW5jeSA9PT0gY3VyKSA/IGFtdCA6IChjdXIgPT09ICdVU0QnICYmIGFjYy5jdXJyZW5jeSA9PT0gJ1VZVScgPyBhbXQgKiByYXRlRlggOiBhbXQgLyByYXRlRlgpOwogICAgICAgICAgICBpZiAodHgudHlwZSA9PT0gJ3lpZWxkJykgZGVsdGEgPSAodHgueWllbGRTaWduID09PSAtMSA/IC0xIDogMSkgKiBjb252OwogICAgICAgICAgICBlbHNlIGlmICh0eC50eXBlID09PSAnaW5jb21lJykgZGVsdGEgPSBjb252OwogICAgICAgICAgICBlbHNlIGlmICh0eC50eXBlID09PSAnZXhwZW5zZScpIGRlbHRhID0gLWNvbnY7CiAgICAgICAgICB9CiAgICAgICAgICBiYWxBdEN1dG9mZiAtPSBkZWx0YTsKICAgICAgICB9CiAgICAgICAgdmFyIGRheXNDb3VudCA9IE1hdGgubWF4KDEsIGtyb25vRGlmZkRheXMoY3V0b2ZmRGssIGNyZWRpdERrKSk7CiAgICAgICAgdmFyIGludGVyZXN0ID0gYmFsQXRDdXRvZmYgPiAwID8gTnVtYmVyKChiYWxBdEN1dG9mZiAqIChNYXRoLnBvdygxICsgZGFpbHlSYXRlLCBkYXlzQ291bnQpIC0gMSkpLnRvRml4ZWQoMikpIDogMDsKICAgICAgICBpZiAoaW50ZXJlc3QgPj0gMC4wMSkgewogICAgICAgICAgYWNjLmJhbGFuY2UgPSBOdW1iZXIoKE51bWJlcihhY2MuYmFsYW5jZSB8fCAwKSArIGludGVyZXN0KS50b0ZpeGVkKDIpKTsKICAgICAgICAgIHZhciBkdFBhcnRzID0ga3Jvbm9Ub1V5dFBhcnRzKGNyZWRpdFRzKTsKICAgICAgICAgIHZhciBkYXRlTGJsID0gKCcwJyArIGR0UGFydHMuZGF5KS5zbGljZSgtMikgKyAnLycgKyAoJzAnICsgKGR0UGFydHMubW9udGgwICsgMSkpLnNsaWNlKC0yKSArICcgMDA6MDEnOwogICAgICAgICAgc3QudHJhbnNhY3Rpb25zLnVuc2hpZnQoewogICAgICAgICAgICBpZDogeWllbGRJZCwKICAgICAgICAgICAgdGl0bGU6IGRheXNDb3VudCA+IDEKICAgICAgICAgICAgICA/ICgn8J+TiCBSZW5kaW1pZW50byAnICsgYWNjLm5hbWUgKyAnICgnICsgZGF5c0NvdW50ICsgJyBkw61hcyDigKIgJyArIGFubnVhbFJhdGUgKyAnJSBUTkEpJykKICAgICAgICAgICAgICA6ICgn8J+TiCBSZW5kaW1pZW50byBkaWFyaW8gJyArIGFjYy5uYW1lICsgJyAoJyArIGFubnVhbFJhdGUgKyAnJSBUTkEpJyksCiAgICAgICAgICAgIGFtb3VudDogaW50ZXJlc3QsCiAgICAgICAgICAgIGN1cnJlbmN5OiBhY2MuY3VycmVuY3kgfHwgJ1VZVScsCiAgICAgICAgICAgIHR5cGU6ICd5aWVsZCcsCiAgICAgICAgICAgIHlpZWxkU2lnbjogMSwKICAgICAgICAgICAgaXNBdXRvWWllbGQ6IHRydWUsCiAgICAgICAgICAgIGNhdGVnb3J5OiAnUmVuZGltaWVudG9zJywKICAgICAgICAgICAgYWNjb3VudElkOiBhY2MuaWQsCiAgICAgICAgICAgIGFjY291bnROYW1lOiBhY2MubmFtZSwKICAgICAgICAgICAgZGF0ZTogZGF0ZUxibCwKICAgICAgICAgICAgdGltZXN0YW1wOiBjcmVkaXRUcywKICAgICAgICAgICAgeWllbGRDdXRvZmZEYXRlOiBjdXRvZmZEaywKICAgICAgICAgICAgeWllbGRDcmVkaXREYXRlOiBjcmVkaXREaywKICAgICAgICAgICAgeWllbGRDdXRvZmZUczogY3V0b2ZmVHMsCiAgICAgICAgICAgIHlpZWxkRGF5czogZGF5c0NvdW50LAogICAgICAgICAgICB5aWVsZFJhdGU6IGFubnVhbFJhdGUsCiAgICAgICAgICAgIHlpZWxkQmFzZUJhbGFuY2U6IE51bWJlcihiYWxBdEN1dG9mZi50b0ZpeGVkKDIpKSwKICAgICAgICAgICAgdXBkYXRlZEF0OiB1cFRvTXMKICAgICAgICAgIH0pOwogICAgICAgICAgY2hhbmdlZCA9IHRydWU7CiAgICAgICAgfQogICAgICB9CiAgICAgIGFjYy55aWVsZExhc3RQcm9jZXNzZWREYXRlID0gY3JlZGl0RGs7CiAgICAgIGFjYy51cGRhdGVkQXQgPSB1cFRvTXM7CiAgICAgIGN1dG9mZkRrID0gY3JlZGl0RGs7CiAgICB9CiAgfQogIGlmIChjaGFuZ2VkKSB7CiAgICBzdC51cGRhdGVkQXQgPSB1cFRvTXM7CiAgfQogIHJldHVybiBjaGFuZ2VkOwp9CgovLyBDb25maWd1csOhIHVuIEFjdGl2YWRvciAoVHJpZ2dlcikgZGlhcmlvIGVuIEFwcHMgU2NyaXB0IHBhcmEgZXN0YSBmdW5jacOzbiAoZWouIDA5OjAwIGhvcmEgVXJ1Z3VheSkKZnVuY3Rpb24gcnVuRGFpbHlZaWVsZEJhY2tncm91bmRKb2IoKSB7CiAgdmFyIHByb3BzID0gUHJvcGVydGllc1NlcnZpY2UuZ2V0U2NyaXB0UHJvcGVydGllcygpOwogIHZhciBhbGwgPSBwcm9wcy5nZXRQcm9wZXJ0aWVzKCk7CiAgdmFyIG5vd01zID0gbmV3IERhdGUoKS5nZXRUaW1lKCk7CiAgZm9yICh2YXIga2V5IGluIGFsbCkgewogICAgaWYgKGtleS5pbmRleE9mKCdTVEFURV8nKSAhPT0gMCkgY29udGludWU7CiAgICB0cnkgewogICAgICB2YXIgc3QgPSBKU09OLnBhcnNlKGFsbFtrZXldKTsKICAgICAgaWYgKGtyb25vQXBwbHlZaWVsZHNUb1N0YXRlKHN0LCBub3dNcykpIHsKICAgICAgICBwcm9wcy5zZXRQcm9wZXJ0eShrZXksIEpTT04uc3RyaW5naWZ5KHN0KSk7CiAgICAgIH0KICAgIH0gY2F0Y2ggKGUpIHt9CiAgfQp9CgpmdW5jdGlvbiBoYXJ2ZXN0QWxsR29vZ2xlVGFza3Moc3luY0NvZGUsIHByb3BzKSB7CiAgdmFyIHF1ZXVlS2V5ID0gJ1BFTkRJTkdfQ01EU18nICsgc3luY0NvZGU7CiAgdmFyIHF1ZXVlID0gW107CiAgdHJ5IHsKICAgIHZhciByYXdRID0gcHJvcHMuZ2V0UHJvcGVydHkocXVldWVLZXkpOwogICAgaWYgKHJhd1EpIHF1ZXVlID0gSlNPTi5wYXJzZShyYXdRKTsKICB9IGNhdGNoIChlKSB7IHF1ZXVlID0gW107IH0KCiAgdHJ5IHsKICAgIGlmICh0eXBlb2YgVGFza3MgIT09ICd1bmRlZmluZWQnICYmIFRhc2tzLlRhc2tsaXN0cykgewogICAgICB2YXIgbGlzdHMgPSBUYXNrcy5UYXNrbGlzdHMubGlzdCgpLml0ZW1zOwogICAgICBpZiAobGlzdHMgJiYgbGlzdHMubGVuZ3RoID4gMCkgewogICAgICAgIGZvciAodmFyIGwgPSAwOyBsIDwgbGlzdHMubGVuZ3RoOyBsKyspIHsKICAgICAgICAgIHZhciB0YXNrcyA9IFRhc2tzLlRhc2tzLmxpc3QobGlzdHNbbF0uaWQsIHsgc2hvd0NvbXBsZXRlZDogZmFsc2UgfSkuaXRlbXM7CiAgICAgICAgICBpZiAoIXRhc2tzKSBjb250aW51ZTsKICAgICAgICAgIGZvciAodmFyIHQgPSAwOyB0IDwgdGFza3MubGVuZ3RoOyB0KyspIHsKICAgICAgICAgICAgdmFyIHRpdGxlID0gKHRhc2tzW3RdLnRpdGxlIHx8ICcnKS50cmltKCk7CiAgICAgICAgICAgIHZhciBub3RlcyA9ICh0YXNrc1t0XS5ub3RlcyB8fCAnJykudHJpbSgpOwogICAgICAgICAgICB2YXIgZnVsbFRleHQgPSAodGl0bGUgKyAnICcgKyBub3RlcykudHJpbSgpOwogICAgICAgICAgICBpZiAoIWZ1bGxUZXh0KSBjb250aW51ZTsKCiAgICAgICAgICAgIHZhciBjbGVhbkNvbW1hbmQgPSBmdWxsVGV4dC5yZXBsYWNlKC9eKD86dGFyZWFccyt8ZW5ccytrcm9ub1xzK3xrcm9ub1s6XHMsLV0qKSsvaSwgJycpLnRyaW0oKTsKICAgICAgICAgICAgdmFyIGhhc0ZpbmFuY2VTaWduYWwgPSAvKFxkK3xtaWx8cXVpbmllbnRvc3xjaWVufGdhc3RbZcOpXXxwYWd1W2XDqV18Y29tcHJbZcOpXXxjb2JyW2XDqV18aW5ncmVzW2XDqV18cmVjaWJbacOtXXxwYXNbZcOpXXx0cmFuc2Zlcltpw61dfHNhcXVbZcOpXXxzYWxkb3xjdWFudG8pL2kudGVzdChjbGVhbkNvbW1hbmQpOwoKICAgICAgICAgICAgaWYgKGNsZWFuQ29tbWFuZCAmJiBoYXNGaW5hbmNlU2lnbmFsKSB7CiAgICAgICAgICAgICAgdmFyIHJlYWxUcyA9IHRhc2tzW3RdLnVwZGF0ZWQgPyBuZXcgRGF0ZSh0YXNrc1t0XS51cGRhdGVkKS5nZXRUaW1lKCkgOiBuZXcgRGF0ZSgpLmdldFRpbWUoKTsKICAgICAgICAgICAgICBpZiAoaXNOYU4ocmVhbFRzKSB8fCByZWFsVHMgPCAxMDAwMDAwMDAwKSByZWFsVHMgPSBuZXcgRGF0ZSgpLmdldFRpbWUoKTsKICAgICAgICAgICAgICBxdWV1ZS5wdXNoKHsKICAgICAgICAgICAgICAgIGlkOiAnZ3Rhc2tfJyArIHRhc2tzW3RdLmlkLAogICAgICAgICAgICAgICAgY29tbWFuZDogY2xlYW5Db21tYW5kLAogICAgICAgICAgICAgICAgc291cmNlOiAnYW5kcm9pZF90YXNrcycsCiAgICAgICAgICAgICAgICBldmVudFRpbWVzdGFtcDogcmVhbFRzLAogICAgICAgICAgICAgICAgdGltZXN0YW1wOiByZWFsVHMsCiAgICAgICAgICAgICAgICB1cGRhdGVkOiB0YXNrc1t0XS51cGRhdGVkIHx8IG51bGwsCiAgICAgICAgICAgICAgICBoYXJ2ZXN0ZWRBdDogbmV3IERhdGUoKS5nZXRUaW1lKCkKICAgICAgICAgICAgICB9KTsKICAgICAgICAgICAgICBUYXNrcy5UYXNrcy5yZW1vdmUobGlzdHNbbF0uaWQsIHRhc2tzW3RdLmlkKTsKICAgICAgICAgICAgfQogICAgICAgICAgfQogICAgICAgIH0KICAgICAgfQogICAgfQogIH0gY2F0Y2ggKGVycikge30KCiAgcHJvcHMuc2V0UHJvcGVydHkocXVldWVLZXksIEpTT04uc3RyaW5naWZ5KHF1ZXVlKSk7CiAgcmV0dXJuIHF1ZXVlOwp9CgpmdW5jdGlvbiBkb0dldChlKSB7CiAgdmFyIHN5bmNDb2RlID0gKGUgJiYgZS5wYXJhbWV0ZXIgJiYgZS5wYXJhbWV0ZXIuc3luY0NvZGUpID8gZS5wYXJhbWV0ZXIuc3luY0NvZGUgOiAnS1JPTk8tNzc0OSc7CiAgdmFyIHByb3BzID0gUHJvcGVydGllc1NlcnZpY2UuZ2V0U2NyaXB0UHJvcGVydGllcygpOwoKICBpZiAoZSAmJiBlLnBhcmFtZXRlciAmJiBlLnBhcmFtZXRlci5jbWQpIHsKICAgIHZhciBxS2V5ID0gJ1BFTkRJTkdfQ01EU18nICsgc3luY0NvZGU7CiAgICB2YXIgY3VyUSA9IEpTT04ucGFyc2UocHJvcHMuZ2V0UHJvcGVydHkocUtleSkgfHwgJ1tdJyk7CiAgICB2YXIgbm93TXMgPSBuZXcgRGF0ZSgpLmdldFRpbWUoKTsKICAgIGN1clEucHVzaCh7IGlkOiAndXJsXycgKyBub3dNcywgY29tbWFuZDogZS5wYXJhbWV0ZXIuY21kLCBldmVudFRpbWVzdGFtcDogbm93TXMsIHRpbWVzdGFtcDogbm93TXMgfSk7CiAgICBwcm9wcy5zZXRQcm9wZXJ0eShxS2V5LCBKU09OLnN0cmluZ2lmeShjdXJRKSk7CiAgfQoKICB2YXIgcGVuZGluZ0NvbW1hbmRzID0gaGFydmVzdEFsbEdvb2dsZVRhc2tzKHN5bmNDb2RlLCBwcm9wcyk7CiAgdmFyIHJhd1N0YXRlID0gcHJvcHMuZ2V0UHJvcGVydHkoJ1NUQVRFXycgKyBzeW5jQ29kZSk7CiAgdmFyIHBhcnNlZFN0YXRlID0gcmF3U3RhdGUgPyBKU09OLnBhcnNlKHJhd1N0YXRlKSA6IG51bGw7CiAgaWYgKHBhcnNlZFN0YXRlICYmIHBlbmRpbmdDb21tYW5kcy5sZW5ndGggPT09IDApIHsKICAgIGlmIChrcm9ub0FwcGx5WWllbGRzVG9TdGF0ZShwYXJzZWRTdGF0ZSwgbmV3IERhdGUoKS5nZXRUaW1lKCkpKSB7CiAgICAgIHByb3BzLnNldFByb3BlcnR5KCdTVEFURV8nICsgc3luY0NvZGUsIEpTT04uc3RyaW5naWZ5KHBhcnNlZFN0YXRlKSk7CiAgICB9CiAgfQogIHZhciBvdGFQYXlsb2FkID0gcHJvcHMuZ2V0UHJvcGVydHkoJ09UQV9QQVlMT0FEXycgKyBzeW5jQ29kZSk7CiAgdmFyIG90YVZlcnNpb24gPSBwcm9wcy5nZXRQcm9wZXJ0eSgnT1RBX1ZFUlNJT05fJyArIHN5bmNDb2RlKTsKCiAgcmV0dXJuIENvbnRlbnRTZXJ2aWNlLmNyZWF0ZVRleHRPdXRwdXQoSlNPTi5zdHJpbmdpZnkoewogICAgYnJpZGdlVmVyc2lvbjogJzYuNS45MycsCiAgICBzeW5jQ29kZTogc3luY0NvZGUsCiAgICBzdGF0ZTogcGFyc2VkU3RhdGUsCiAgICBvdGFWZXJzaW9uOiBvdGFWZXJzaW9uIHx8IG51bGwsCiAgICBvdGFQYXlsb2FkOiBvdGFQYXlsb2FkIHx8IG51bGwsCiAgICBwZW5kaW5nQ29tbWFuZHM6IHBlbmRpbmdDb21tYW5kcwogIH0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKfQoKZnVuY3Rpb24gZG9Qb3N0KGUpIHsKICB2YXIgYm9keSA9IEpTT04ucGFyc2UoZS5wb3N0RGF0YS5jb250ZW50cyk7CiAgdmFyIHN5bmNDb2RlID0gYm9keS5zeW5jQ29kZSB8fCAnS1JPTk8tNzc0OSc7CiAgdmFyIHByb3BzID0gUHJvcGVydGllc1NlcnZpY2UuZ2V0U2NyaXB0UHJvcGVydGllcygpOwogIHZhciBxS2V5ID0gJ1BFTkRJTkdfQ01EU18nICsgc3luY0NvZGU7CgogIGlmIChib2R5LmFjdGlvbiA9PT0gJ2Fja19jb21tYW5kcycgJiYgQXJyYXkuaXNBcnJheShib2R5LmNvbW1hbmRJZHMpKSB7CiAgICB2YXIgY3VycmVudFEgPSBKU09OLnBhcnNlKHByb3BzLmdldFByb3BlcnR5KHFLZXkpIHx8ICdbXScpOwogICAgdmFyIHJlbWFpbmluZyA9IGN1cnJlbnRRLmZpbHRlcihmdW5jdGlvbihpdGVtKSB7IHJldHVybiBib2R5LmNvbW1hbmRJZHMuaW5kZXhPZihpdGVtLmlkKSA9PT0gLTE7IH0pOwogICAgcHJvcHMuc2V0UHJvcGVydHkocUtleSwgSlNPTi5zdHJpbmdpZnkocmVtYWluaW5nKSk7CiAgICByZXR1cm4gQ29udGVudFNlcnZpY2UuY3JlYXRlVGV4dE91dHB1dChKU09OLnN0cmluZ2lmeSh7IG9rOiB0cnVlIH0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKICB9CgogIGlmIChib2R5LmFjdGlvbiA9PT0gJ3B1Ymxpc2hfb3RhJyAmJiBib2R5Lm90YVBheWxvYWQpIHsKICAgIHByb3BzLnNldFByb3BlcnR5KCdPVEFfUEFZTE9BRF8nICsgc3luY0NvZGUsIGJvZHkub3RhUGF5bG9hZCk7CiAgICBwcm9wcy5zZXRQcm9wZXJ0eSgnT1RBX1ZFUlNJT05fJyArIHN5bmNDb2RlLCBib2R5Lm90YVZlcnNpb24gfHwgJ09UQS1MaXZlJyk7CiAgICByZXR1cm4gQ29udGVudFNlcnZpY2UuY3JlYXRlVGV4dE91dHB1dChKU09OLnN0cmluZ2lmeSh7IG9rOiB0cnVlLCBvdGFQdWJsaXNoZWQ6IHRydWUgfSkpLnNldE1pbWVUeXBlKENvbnRlbnRTZXJ2aWNlLk1pbWVUeXBlLkpTT04pOwogIH0KCiAgaWYgKGJvZHkuc3RhdGUpIHsKICAgIHByb3BzLnNldFByb3BlcnR5KCdTVEFURV8nICsgc3luY0NvZGUsIEpTT04uc3RyaW5naWZ5KGJvZHkuc3RhdGUpKTsKICB9CiAgcmV0dXJuIENvbnRlbnRTZXJ2aWNlLmNyZWF0ZVRleHRPdXRwdXQoSlNPTi5zdHJpbmdpZnkoeyBvazogdHJ1ZSB9KSkuc2V0TWltZVR5cGUoQ29udGVudFNlcnZpY2UuTWltZVR5cGUuSlNPTik7Cn0K')));
+        const code = base64ToUtf8('Ly8gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQovLyBQVUVOVEUgS1JPTk8gRklOQU5aQVMgdjYuNi4wIChnb29nbGVfYXBwc19zY3JpcHRfYnJpZGdlX3Y2LjYuMC5ncykKLy8gMS4gQWxtYWNlbmEgZWwgZXN0YWRvIGVuIEdvb2dsZSBEcml2ZSAoY2FycGV0YSAiS3Jvbm8gRmluYW56YXMgQ2xvdWQiKSBwYXJhCi8vICAgIGVsaW1pbmFyIGVsIGzDrW1pdGUgZGUgOSBLQiBkZSBQcm9wZXJ0aWVzU2VydmljZSAobWlncmEgZGF0b3MgcHJldmlvcyBhdXRvKQovLyAyLiBDb3NlY2hhIEdvb2dsZSBUYXNrcyBjb25zZXJ2YW5kbyBlbCBob3JhcmlvIHJlYWwgKGV2ZW50VGltZXN0YW1wKQovLyAzLiBBY3JlZGl0YSBpbnRlcmVzZXMgZGlhcmlvcyBkZSBjdWVudGFzIHJlbXVuZXJhZGFzIChNZXJjYWRvIFBhZ28gVXJ1Z3VheSkKLy8gICAgZW4gc2VndW5kbyBwbGFubyBjb24gVHJpZ2dlciBkaWFyaW8gKHJ1bkRhaWx5WWllbGRCYWNrZ3JvdW5kSm9iKQovLyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09Cgp2YXIgS1JPTk9fVVlUX09GRlNFVF9NUyA9IC0zICogMzYwMCAqIDEwMDA7CnZhciBLUk9OT19EUklWRV9GT0xERVJfTkFNRSA9ICdLcm9ubyBGaW5hbnphcyBDbG91ZCc7CgpmdW5jdGlvbiBrcm9ub0dldERyaXZlRm9sZGVyKCkgewogIHRyeSB7CiAgICBpZiAodHlwZW9mIERyaXZlQXBwID09PSAndW5kZWZpbmVkJykgcmV0dXJuIG51bGw7CiAgICB2YXIgZm9sZGVycyA9IERyaXZlQXBwLmdldEZvbGRlcnNCeU5hbWUoS1JPTk9fRFJJVkVfRk9MREVSX05BTUUpOwogICAgaWYgKGZvbGRlcnMuaGFzTmV4dCgpKSByZXR1cm4gZm9sZGVycy5uZXh0KCk7CiAgICByZXR1cm4gRHJpdmVBcHAuY3JlYXRlRm9sZGVyKEtST05PX0RSSVZFX0ZPTERFUl9OQU1FKTsKICB9IGNhdGNoIChlKSB7CiAgICByZXR1cm4gbnVsbDsKICB9Cn0KCmZ1bmN0aW9uIGtyb25vQ2xlYW5TeW5jQ29kZShzeW5jQ29kZSkgewogIHJldHVybiBTdHJpbmcoc3luY0NvZGUgfHwgJ0tST05PLTc3NDknKS50cmltKCkudG9VcHBlckNhc2UoKS5yZXBsYWNlKC9bXkEtWjAtOV8tXS9nLCAnJykgfHwgJ0tST05PLTc3NDknOwp9CgpmdW5jdGlvbiBrcm9ub1JlYWRTdGF0ZShzeW5jQ29kZSwgcHJvcHMpIHsKICB2YXIgY29kZSA9IGtyb25vQ2xlYW5TeW5jQ29kZShzeW5jQ29kZSk7CiAgdmFyIGZpbGVOYW1lID0gJ0tyb25vX1N0YXRlXycgKyBjb2RlICsgJy5qc29uJzsKICB0cnkgewogICAgdmFyIGZvbGRlciA9IGtyb25vR2V0RHJpdmVGb2xkZXIoKTsKICAgIGlmIChmb2xkZXIpIHsKICAgICAgdmFyIGZpbGVzID0gZm9sZGVyLmdldEZpbGVzQnlOYW1lKGZpbGVOYW1lKTsKICAgICAgaWYgKGZpbGVzLmhhc05leHQoKSkgewogICAgICAgIHZhciB0eHQgPSBmaWxlcy5uZXh0KCkuZ2V0QmxvYigpLmdldERhdGFBc1N0cmluZygnVVRGLTgnKTsKICAgICAgICBpZiAodHh0KSByZXR1cm4gSlNPTi5wYXJzZSh0eHQpOwogICAgICB9CiAgICB9CiAgfSBjYXRjaCAoZSkge30KCiAgLy8gRmFsbGJhY2sgLyBtaWdyYWNpw7NuIGF1dG9tw6F0aWNhIGRlc2RlIFByb3BlcnRpZXNTZXJ2aWNlICh2Ni41LjkzIHkgYW50ZXJpb3JlcykKICB0cnkgewogICAgdmFyIHJhdyA9IHByb3BzLmdldFByb3BlcnR5KCdTVEFURV8nICsgY29kZSk7CiAgICBpZiAocmF3KSB7CiAgICAgIHZhciBwYXJzZWQgPSBKU09OLnBhcnNlKHJhdyk7CiAgICAgIGtyb25vV3JpdGVTdGF0ZShjb2RlLCBwYXJzZWQsIHByb3BzKTsKICAgICAgcmV0dXJuIHBhcnNlZDsKICAgIH0KICB9IGNhdGNoIChlKSB7fQogIHJldHVybiBudWxsOwp9CgpmdW5jdGlvbiBrcm9ub1dyaXRlU3RhdGUoc3luY0NvZGUsIHN0YXRlT2JqLCBwcm9wcykgewogIGlmICghc3RhdGVPYmopIHJldHVybiBmYWxzZTsKICB2YXIgY29kZSA9IGtyb25vQ2xlYW5TeW5jQ29kZShzeW5jQ29kZSk7CiAgdmFyIGpzb25TdHIgPSBKU09OLnN0cmluZ2lmeShzdGF0ZU9iaik7CiAgdmFyIGZpbGVOYW1lID0gJ0tyb25vX1N0YXRlXycgKyBjb2RlICsgJy5qc29uJzsKICB2YXIgc2F2ZWRJbkRyaXZlID0gZmFsc2U7CgogIHRyeSB7CiAgICB2YXIgZm9sZGVyID0ga3Jvbm9HZXREcml2ZUZvbGRlcigpOwogICAgaWYgKGZvbGRlcikgewogICAgICB2YXIgZmlsZXMgPSBmb2xkZXIuZ2V0RmlsZXNCeU5hbWUoZmlsZU5hbWUpOwogICAgICBpZiAoZmlsZXMuaGFzTmV4dCgpKSB7CiAgICAgICAgZmlsZXMubmV4dCgpLnNldENvbnRlbnQoanNvblN0cik7CiAgICAgIH0gZWxzZSB7CiAgICAgICAgZm9sZGVyLmNyZWF0ZUZpbGUoZmlsZU5hbWUsIGpzb25TdHIsIE1pbWVUeXBlLlBMQUlOX1RFWFQpOwogICAgICB9CiAgICAgIHNhdmVkSW5Ecml2ZSA9IHRydWU7CiAgICAgIHRyeSB7IHByb3BzLmRlbGV0ZVByb3BlcnR5KCdTVEFURV8nICsgY29kZSk7IH0gY2F0Y2ggKGUyKSB7fQogICAgfQogIH0gY2F0Y2ggKGUpIHt9CgogIGlmICghc2F2ZWRJbkRyaXZlICYmIGpzb25TdHIubGVuZ3RoIDwgODUwMCkgewogICAgdHJ5IHsgcHJvcHMuc2V0UHJvcGVydHkoJ1NUQVRFXycgKyBjb2RlLCBqc29uU3RyKTsgcmV0dXJuIHRydWU7IH0gY2F0Y2ggKGUzKSB7fQogIH0KICByZXR1cm4gc2F2ZWRJbkRyaXZlOwp9CgpmdW5jdGlvbiBrcm9ub1RvVXl0UGFydHModHNNcykgewogIHZhciBkID0gbmV3IERhdGUoTnVtYmVyKHRzTXMpICsgS1JPTk9fVVlUX09GRlNFVF9NUyk7CiAgcmV0dXJuIHsKICAgIHllYXI6IGQuZ2V0VVRDRnVsbFllYXIoKSwgbW9udGgwOiBkLmdldFVUQ01vbnRoKCksIGRheTogZC5nZXRVVENEYXRlKCksCiAgICBkb3c6IGQuZ2V0VVRDRGF5KCksIGhvdXI6IGQuZ2V0VVRDSG91cnMoKSwgbWludXRlOiBkLmdldFVUQ01pbnV0ZXMoKQogIH07Cn0KZnVuY3Rpb24ga3Jvbm9Gb3JtYXRVeXREYXRlS2V5KHRzTXMpIHsKICB2YXIgcCA9IGtyb25vVG9VeXRQYXJ0cyh0c01zKTsKICByZXR1cm4gcC55ZWFyICsgJy0nICsgKCcwJyArIChwLm1vbnRoMCArIDEpKS5zbGljZSgtMikgKyAnLScgKyAoJzAnICsgcC5kYXkpLnNsaWNlKC0yKTsKfQpmdW5jdGlvbiBrcm9ub1V5dFdhbGxUb1V0Y01zKHksIG0wLCBkLCBoaCwgbW0sIHNzKSB7CiAgcmV0dXJuIERhdGUuVVRDKHksIG0wLCBkLCBoaCB8fCAwLCBtbSB8fCAwLCBzcyB8fCAwKSAtIEtST05PX1VZVF9PRkZTRVRfTVM7Cn0KZnVuY3Rpb24ga3Jvbm9QYXJzZURhdGVLZXkoZGspIHsKICB2YXIgbSA9IFN0cmluZyhkayB8fCAnJykubWF0Y2goL14oXGR7NH0pLShcZHsyfSktKFxkezJ9KSQvKTsKICBpZiAoIW0pIHJldHVybiBudWxsOwogIHJldHVybiB7IHk6IHBhcnNlSW50KG1bMV0sIDEwKSwgbTA6IHBhcnNlSW50KG1bMl0sIDEwKSAtIDEsIGQ6IHBhcnNlSW50KG1bM10sIDEwKSB9Owp9CmZ1bmN0aW9uIGtyb25vQWRkRGF5cyhkaywgZGVsdGEpIHsKICB2YXIgcCA9IGtyb25vUGFyc2VEYXRlS2V5KGRrKTsKICBpZiAoIXApIHJldHVybiBkazsKICB2YXIgZHQgPSBuZXcgRGF0ZShEYXRlLlVUQyhwLnksIHAubTAsIHAuZCArIGRlbHRhKSk7CiAgcmV0dXJuIGR0LmdldFVUQ0Z1bGxZZWFyKCkgKyAnLScgKyAoJzAnICsgKGR0LmdldFVUQ01vbnRoKCkgKyAxKSkuc2xpY2UoLTIpICsgJy0nICsgKCcwJyArIGR0LmdldFVUQ0RhdGUoKSkuc2xpY2UoLTIpOwp9CmZ1bmN0aW9uIGtyb25vRGlmZkRheXMoZGtBLCBka0IpIHsKICB2YXIgYSA9IGtyb25vUGFyc2VEYXRlS2V5KGRrQSksIGIgPSBrcm9ub1BhcnNlRGF0ZUtleShka0IpOwogIGlmICghYSB8fCAhYikgcmV0dXJuIDA7CiAgcmV0dXJuIE1hdGgucm91bmQoKERhdGUuVVRDKGIueSwgYi5tMCwgYi5kKSAtIERhdGUuVVRDKGEueSwgYS5tMCwgYS5kKSkgLyA4NjQwMDAwMCk7Cn0KZnVuY3Rpb24ga3Jvbm9VcnVndWF5RWFzdGVyKHllYXIpIHsKICB2YXIgYSA9IHllYXIgJSAxOSwgYiA9IE1hdGguZmxvb3IoeWVhciAvIDEwMCksIGMgPSB5ZWFyICUgMTAwOwogIHZhciBkID0gTWF0aC5mbG9vcihiIC8gNCksIGUgPSBiICUgNCwgZiA9IE1hdGguZmxvb3IoKGIgKyA4KSAvIDI1KTsKICB2YXIgZyA9IE1hdGguZmxvb3IoKGIgLSBmICsgMSkgLyAzKSwgaCA9ICgxOSAqIGEgKyBiIC0gZCAtIGcgKyAxNSkgJSAzMDsKICB2YXIgaSA9IE1hdGguZmxvb3IoYyAvIDQpLCBrID0gYyAlIDQsIGwgPSAoMzIgKyAyICogZSArIDIgKiBpIC0gaCAtIGspICUgNzsKICB2YXIgbSA9IE1hdGguZmxvb3IoKGEgKyAxMSAqIGggKyAyMiAqIGwpIC8gNDUxKTsKICB2YXIgbW8gPSBNYXRoLmZsb29yKChoICsgbCAtIDcgKiBtICsgMTE0KSAvIDMxKTsKICB2YXIgZGF5ID0gKChoICsgbCAtIDcgKiBtICsgMTE0KSAlIDMxKSArIDE7CiAgcmV0dXJuIHllYXIgKyAnLScgKyAoJzAnICsgbW8pLnNsaWNlKC0yKSArICctJyArICgnMCcgKyBkYXkpLnNsaWNlKC0yKTsKfQpmdW5jdGlvbiBrcm9ub0lzVXJ1Z3VheUJ1c2luZXNzRGF5KGRrKSB7CiAgdmFyIHAgPSBrcm9ub1BhcnNlRGF0ZUtleShkayk7CiAgaWYgKCFwKSByZXR1cm4gZmFsc2U7CiAgdmFyIGRvdyA9IG5ldyBEYXRlKERhdGUuVVRDKHAueSwgcC5tMCwgcC5kKSkuZ2V0VVRDRGF5KCk7CiAgaWYgKGRvdyA9PT0gMCB8fCBkb3cgPT09IDYpIHJldHVybiBmYWxzZTsKICB2YXIgZWFzdGVyID0ga3Jvbm9VcnVndWF5RWFzdGVyKHAueSk7CiAgdmFyIGhvbGlkYXlzID0gWwogICAgcC55ICsgJy0wMS0wMScsIHAueSArICctMDEtMDYnLCBwLnkgKyAnLTA0LTE5JywgcC55ICsgJy0wNS0wMScsCiAgICBwLnkgKyAnLTA1LTE4JywgcC55ICsgJy0wNi0xOScsIHAueSArICctMDctMTgnLCBwLnkgKyAnLTA4LTI1JywKICAgIHAueSArICctMTAtMTInLCBwLnkgKyAnLTExLTAyJywgcC55ICsgJy0xMi0yNScsCiAgICBrcm9ub0FkZERheXMoZWFzdGVyLCAtNDgpLCBrcm9ub0FkZERheXMoZWFzdGVyLCAtNDcpLAogICAga3Jvbm9BZGREYXlzKGVhc3RlciwgLTMpLCBrcm9ub0FkZERheXMoZWFzdGVyLCAtMikKICBdOwogIHJldHVybiBob2xpZGF5cy5pbmRleE9mKGRrKSA9PT0gLTE7Cn0KZnVuY3Rpb24ga3Jvbm9OZXh0Q3JlZGl0RGF0ZShmcm9tRGssIGJpek9ubHkpIHsKICB2YXIgY3VyID0ga3Jvbm9BZGREYXlzKGZyb21EaywgMSk7CiAgZm9yICh2YXIgaSA9IDA7IGkgPCAzMDsgaSsrKSB7CiAgICBpZiAoIWJpek9ubHkgfHwga3Jvbm9Jc1VydWd1YXlCdXNpbmVzc0RheShjdXIpKSByZXR1cm4gY3VyOwogICAgY3VyID0ga3Jvbm9BZGREYXlzKGN1ciwgMSk7CiAgfQogIHJldHVybiBjdXI7Cn0KZnVuY3Rpb24ga3Jvbm9Ob3JtKHMpIHsKICByZXR1cm4gU3RyaW5nKHMgfHwgJycpLnRvTG93ZXJDYXNlKCkucmVwbGFjZSgvW8Ohw6DDpF0vZywnYScpLnJlcGxhY2UoL1vDqcOow6tdL2csJ2UnKS5yZXBsYWNlKC9bw63DrMOvXS9nLCdpJykucmVwbGFjZSgvW8Ozw7LDtl0vZywnbycpLnJlcGxhY2UoL1vDusO5w7xdL2csJ3UnKTsKfQpmdW5jdGlvbiBrcm9ub0FwcGx5WWllbGRzVG9TdGF0ZShzdCwgbm93TXMpIHsKICBpZiAoIXN0IHx8ICFBcnJheS5pc0FycmF5KHN0LmFjY291bnRzKSkgcmV0dXJuIGZhbHNlOwogIGlmICghQXJyYXkuaXNBcnJheShzdC50cmFuc2FjdGlvbnMpKSBzdC50cmFuc2FjdGlvbnMgPSBbXTsKICB2YXIgdXBUb01zID0gbm93TXMgfHwgbmV3IERhdGUoKS5nZXRUaW1lKCk7CiAgdmFyIHVwVG9EayA9IGtyb25vRm9ybWF0VXl0RGF0ZUtleSh1cFRvTXMpOwogIHZhciByYXRlRlggPSBOdW1iZXIoc3QuZXhjaGFuZ2VSYXRlKSB8fCA0MS41OwogIHZhciBkZWxNYXAgPSAoc3QuZGVsZXRlZElkcyAmJiB0eXBlb2Ygc3QuZGVsZXRlZElkcyA9PT0gJ29iamVjdCcpID8gc3QuZGVsZXRlZElkcyA6IHt9OwogIHZhciBjaGFuZ2VkID0gZmFsc2U7CgogIGZvciAodmFyIGFJZHggPSAwOyBhSWR4IDwgc3QuYWNjb3VudHMubGVuZ3RoOyBhSWR4KyspIHsKICAgIHZhciBhY2MgPSBzdC5hY2NvdW50c1thSWR4XTsKICAgIGlmICghYWNjIHx8ICFhY2MueWllbGRFbmFibGVkKSBjb250aW51ZTsKICAgIHZhciBhbm51YWxSYXRlID0gTWF0aC5tYXgoMCwgTnVtYmVyKGFjYy55aWVsZEFubnVhbFJhdGUpIHx8IDApOwogICAgaWYgKGFubnVhbFJhdGUgPD0gMCkgY29udGludWU7CiAgICB2YXIgYml6T25seSA9IGFjYy55aWVsZEJ1c2luZXNzRGF5c09ubHkgIT09IGZhbHNlOwogICAgdmFyIGN1dG9mZlN0ciA9IGFjYy55aWVsZEN1dG9mZlRpbWUgfHwgJzE2OjAwJzsKICAgIHZhciBjbSA9IFN0cmluZyhjdXRvZmZTdHIpLm1hdGNoKC9eKFxkezEsMn0pOihcZHsyfSkkLyk7CiAgICB2YXIgY0ggPSBjbSA/IHBhcnNlSW50KGNtWzFdLCAxMCkgOiAxNjsKICAgIHZhciBjTSA9IGNtID8gcGFyc2VJbnQoY21bMl0sIDEwKSA6IDA7CiAgICB2YXIgc3RhcnRUcyA9IE51bWJlcihhY2MueWllbGRTdGFydFRzKSB8fCB1cFRvTXM7CiAgICB2YXIgc3RhcnREayA9IGFjYy55aWVsZFN0YXJ0RGF0ZSB8fCBrcm9ub0Zvcm1hdFV5dERhdGVLZXkoc3RhcnRUcyk7CiAgICB2YXIgY3V0b2ZmRGsgPSAoYWNjLnlpZWxkTGFzdFByb2Nlc3NlZERhdGUgJiYgYWNjLnlpZWxkTGFzdFByb2Nlc3NlZERhdGUgPj0gc3RhcnREaykgPyBhY2MueWllbGRMYXN0UHJvY2Vzc2VkRGF0ZSA6IHN0YXJ0RGs7CiAgICB2YXIgZGFpbHlSYXRlID0gKGFubnVhbFJhdGUgLyAxMDApIC8gMzY1OwogICAgdmFyIHN0ZXBzID0gMDsKCiAgICB3aGlsZSAoY3V0b2ZmRGsgPD0gdXBUb0RrICYmIHN0ZXBzIDwgNDAwKSB7CiAgICAgIHN0ZXBzKys7CiAgICAgIGlmIChiaXpPbmx5ICYmICFrcm9ub0lzVXJ1Z3VheUJ1c2luZXNzRGF5KGN1dG9mZkRrKSkgewogICAgICAgIGN1dG9mZkRrID0ga3Jvbm9BZGREYXlzKGN1dG9mZkRrLCAxKTsKICAgICAgICBjb250aW51ZTsKICAgICAgfQogICAgICB2YXIgY3AgPSBrcm9ub1BhcnNlRGF0ZUtleShjdXRvZmZEayk7CiAgICAgIHZhciBjdXRvZmZUcyA9IGtyb25vVXl0V2FsbFRvVXRjTXMoY3AueSwgY3AubTAsIGNwLmQsIGNILCBjTSwgMCk7CiAgICAgIGlmIChjdXRvZmZUcyA8IHN0YXJ0VHMpIHsKICAgICAgICBjdXRvZmZEayA9IGtyb25vQWRkRGF5cyhjdXRvZmZEaywgMSk7CiAgICAgICAgY29udGludWU7CiAgICAgIH0KICAgICAgdmFyIGNyZWRpdERrID0ga3Jvbm9OZXh0Q3JlZGl0RGF0ZShjdXRvZmZEaywgYml6T25seSk7CiAgICAgIHZhciBjcnAgPSBrcm9ub1BhcnNlRGF0ZUtleShjcmVkaXREayk7CiAgICAgIHZhciBjcmVkaXRUcyA9IGtyb25vVXl0V2FsbFRvVXRjTXMoY3JwLnksIGNycC5tMCwgY3JwLmQsIDAsIDEsIDApOwogICAgICBpZiAoY3JlZGl0VHMgPiB1cFRvTXMpIGJyZWFrOwoKICAgICAgdmFyIHlpZWxkSWQgPSAndHhfeWllbGRfJyArIGFjYy5pZCArICdfJyArIGNyZWRpdERrOwogICAgICB2YXIgZXhpc3RzID0gc3QudHJhbnNhY3Rpb25zLnNvbWUoZnVuY3Rpb24odCkgeyByZXR1cm4gdCAmJiB0LmlkID09PSB5aWVsZElkOyB9KTsKICAgICAgdmFyIGRlbGV0ZWQgPSBCb29sZWFuKGRlbE1hcFt5aWVsZElkXSAmJiBkZWxNYXBbeWllbGRJZF0gPj0gY3JlZGl0VHMpOwoKICAgICAgaWYgKCFleGlzdHMgJiYgIWRlbGV0ZWQpIHsKICAgICAgICB2YXIgYmFsQXRDdXRvZmYgPSBOdW1iZXIoYWNjLmJhbGFuY2UpIHx8IDA7CiAgICAgICAgZm9yICh2YXIgaiA9IDA7IGogPCBzdC50cmFuc2FjdGlvbnMubGVuZ3RoOyBqKyspIHsKICAgICAgICAgIHZhciB0eCA9IHN0LnRyYW5zYWN0aW9uc1tqXTsKICAgICAgICAgIGlmICghdHggfHwgKE51bWJlcih0eC50aW1lc3RhbXApIHx8IDApIDw9IGN1dG9mZlRzKSBjb250aW51ZTsKICAgICAgICAgIHZhciBhbXQgPSBNYXRoLmFicyhOdW1iZXIodHguYW1vdW50KSB8fCAwKTsKICAgICAgICAgIGlmIChhbXQgPD0gMCkgY29udGludWU7CiAgICAgICAgICB2YXIgdHhSYXRlID0gTnVtYmVyKHR4LmZ4UmF0ZSkgfHwgcmF0ZUZYOwogICAgICAgICAgdmFyIGN1ciA9IHR4LmN1cnJlbmN5IHx8ICdVWVUnOwogICAgICAgICAgdmFyIGNvbnYgPSAoYWNjLmN1cnJlbmN5ID09PSBjdXIpID8gYW10IDogKGN1ciA9PT0gJ1VTRCcgJiYgYWNjLmN1cnJlbmN5ID09PSAnVVlVJyA/IGFtdCAqIHR4UmF0ZSA6IGFtdCAvIHR4UmF0ZSk7CiAgICAgICAgICB2YXIgZGVsdGEgPSAwOwogICAgICAgICAgaWYgKHR4LnR5cGUgPT09ICd0cmFuc2ZlcicpIHsKICAgICAgICAgICAgaWYgKFN0cmluZyh0eC5mcm9tQWNjb3VudElkKSA9PT0gU3RyaW5nKGFjYy5pZCkpIGRlbHRhID0gLU1hdGguYWJzKE51bWJlcih0eC5mcm9tQW1vdW50IHx8IGFtdCkpOwogICAgICAgICAgICBlbHNlIGlmIChTdHJpbmcodHgudG9BY2NvdW50SWQpID09PSBTdHJpbmcoYWNjLmlkKSkgZGVsdGEgPSBNYXRoLmFicyhOdW1iZXIodHgudG9BbW91bnQgfHwgYW10KSk7CiAgICAgICAgICB9IGVsc2UgaWYgKHR4LmNhdGVnb3J5ID09PSAnQWhvcnJvJyAmJiB0eXBlb2YgdHguYWNjb3VudE5hbWUgPT09ICdzdHJpbmcnICYmIHR4LmFjY291bnROYW1lLmluZGV4T2YoJyDihpIgJykgIT09IC0xKSB7CiAgICAgICAgICAgIHZhciBwYXJ0cyA9IHR4LmFjY291bnROYW1lLnNwbGl0KCcg4oaSICcpOwogICAgICAgICAgICB2YXIgb3JpZ05vcm0gPSBrcm9ub05vcm0ocGFydHNbMF0pOwogICAgICAgICAgICB2YXIgb3JpZ0FjYyA9IG51bGw7CiAgICAgICAgICAgIGZvciAodmFyIGsgPSAwOyBrIDwgc3QuYWNjb3VudHMubGVuZ3RoOyBrKyspIHsKICAgICAgICAgICAgICBpZiAoa3Jvbm9Ob3JtKHN0LmFjY291bnRzW2tdLm5hbWUpID09PSBvcmlnTm9ybSkgeyBvcmlnQWNjID0gc3QuYWNjb3VudHNba107IGJyZWFrOyB9CiAgICAgICAgICAgIH0KICAgICAgICAgICAgaWYgKG9yaWdBY2MgJiYgU3RyaW5nKG9yaWdBY2MuaWQpICE9PSBTdHJpbmcodHguYWNjb3VudElkKSkgewogICAgICAgICAgICAgIGlmIChTdHJpbmcodHguYWNjb3VudElkKSA9PT0gU3RyaW5nKGFjYy5pZCkpIGRlbHRhID0gY29udjsKICAgICAgICAgICAgICBlbHNlIGlmIChTdHJpbmcob3JpZ0FjYy5pZCkgPT09IFN0cmluZyhhY2MuaWQpKSBkZWx0YSA9IC1jb252OwogICAgICAgICAgICB9CiAgICAgICAgICB9IGVsc2UgaWYgKFN0cmluZyh0eC5hY2NvdW50SWQpID09PSBTdHJpbmcoYWNjLmlkKSkgewogICAgICAgICAgICBpZiAodHgudHlwZSA9PT0gJ3lpZWxkJykgZGVsdGEgPSAodHgueWllbGRTaWduID09PSAtMSA/IC0xIDogMSkgKiBjb252OwogICAgICAgICAgICBlbHNlIGlmICh0eC50eXBlID09PSAnaW5jb21lJykgZGVsdGEgPSBjb252OwogICAgICAgICAgICBlbHNlIGlmICh0eC50eXBlID09PSAnZXhwZW5zZScpIGRlbHRhID0gLWNvbnY7CiAgICAgICAgICB9CiAgICAgICAgICBiYWxBdEN1dG9mZiAtPSBkZWx0YTsKICAgICAgICB9CiAgICAgICAgdmFyIGRheXNDb3VudCA9IE1hdGgubWF4KDEsIGtyb25vRGlmZkRheXMoY3V0b2ZmRGssIGNyZWRpdERrKSk7CiAgICAgICAgdmFyIGludGVyZXN0ID0gYmFsQXRDdXRvZmYgPiAwID8gTnVtYmVyKChiYWxBdEN1dG9mZiAqIChNYXRoLnBvdygxICsgZGFpbHlSYXRlLCBkYXlzQ291bnQpIC0gMSkpLnRvRml4ZWQoMikpIDogMDsKICAgICAgICBpZiAoaW50ZXJlc3QgPj0gMC4wMSkgewogICAgICAgICAgYWNjLmJhbGFuY2UgPSBOdW1iZXIoKE51bWJlcihhY2MuYmFsYW5jZSB8fCAwKSArIGludGVyZXN0KS50b0ZpeGVkKDIpKTsKICAgICAgICAgIHZhciBkdFBhcnRzID0ga3Jvbm9Ub1V5dFBhcnRzKGNyZWRpdFRzKTsKICAgICAgICAgIHZhciBkYXRlTGJsID0gKCcwJyArIGR0UGFydHMuZGF5KS5zbGljZSgtMikgKyAnLycgKyAoJzAnICsgKGR0UGFydHMubW9udGgwICsgMSkpLnNsaWNlKC0yKSArICcgMDA6MDEnOwogICAgICAgICAgc3QudHJhbnNhY3Rpb25zLnVuc2hpZnQoewogICAgICAgICAgICBpZDogeWllbGRJZCwKICAgICAgICAgICAgdGl0bGU6IGRheXNDb3VudCA+IDEKICAgICAgICAgICAgICA/ICgn8J+TiCBSZW5kaW1pZW50byAnICsgYWNjLm5hbWUgKyAnICgnICsgZGF5c0NvdW50ICsgJyBkw61hcyDigKIgJyArIGFubnVhbFJhdGUgKyAnJSBUTkEpJykKICAgICAgICAgICAgICA6ICgn8J+TiCBSZW5kaW1pZW50byBkaWFyaW8gJyArIGFjYy5uYW1lICsgJyAoJyArIGFubnVhbFJhdGUgKyAnJSBUTkEpJyksCiAgICAgICAgICAgIGFtb3VudDogaW50ZXJlc3QsCiAgICAgICAgICAgIGN1cnJlbmN5OiBhY2MuY3VycmVuY3kgfHwgJ1VZVScsCiAgICAgICAgICAgIHR5cGU6ICd5aWVsZCcsCiAgICAgICAgICAgIHlpZWxkU2lnbjogMSwKICAgICAgICAgICAgaXNBdXRvWWllbGQ6IHRydWUsCiAgICAgICAgICAgIGNhdGVnb3J5OiAnUmVuZGltaWVudG9zJywKICAgICAgICAgICAgYWNjb3VudElkOiBhY2MuaWQsCiAgICAgICAgICAgIGFjY291bnROYW1lOiBhY2MubmFtZSwKICAgICAgICAgICAgZGF0ZTogZGF0ZUxibCwKICAgICAgICAgICAgdGltZXN0YW1wOiBjcmVkaXRUcywKICAgICAgICAgICAgZnhSYXRlOiByYXRlRlgsCiAgICAgICAgICAgIHlpZWxkQ3V0b2ZmRGF0ZTogY3V0b2ZmRGssCiAgICAgICAgICAgIHlpZWxkQ3JlZGl0RGF0ZTogY3JlZGl0RGssCiAgICAgICAgICAgIHlpZWxkQ3V0b2ZmVHM6IGN1dG9mZlRzLAogICAgICAgICAgICB5aWVsZERheXM6IGRheXNDb3VudCwKICAgICAgICAgICAgeWllbGRSYXRlOiBhbm51YWxSYXRlLAogICAgICAgICAgICB5aWVsZEJhc2VCYWxhbmNlOiBOdW1iZXIoYmFsQXRDdXRvZmYudG9GaXhlZCgyKSksCiAgICAgICAgICAgIHVwZGF0ZWRBdDogdXBUb01zCiAgICAgICAgICB9KTsKICAgICAgICAgIGNoYW5nZWQgPSB0cnVlOwogICAgICAgIH0KICAgICAgfQogICAgICBhY2MueWllbGRMYXN0UHJvY2Vzc2VkRGF0ZSA9IGNyZWRpdERrOwogICAgICBhY2MudXBkYXRlZEF0ID0gdXBUb01zOwogICAgICBjdXRvZmZEayA9IGNyZWRpdERrOwogICAgfQogIH0KICBpZiAoY2hhbmdlZCkgewogICAgc3QudXBkYXRlZEF0ID0gdXBUb01zOwogIH0KICByZXR1cm4gY2hhbmdlZDsKfQoKLy8gQ29uZmlndXLDoSB1biBBY3RpdmFkb3IgKFRyaWdnZXIpIGRpYXJpbyBlbiBBcHBzIFNjcmlwdCBwYXJhIGVzdGEgZnVuY2nDs24gKGVqLiAwODowMC0wOTowMCBob3JhIFVydWd1YXkpCmZ1bmN0aW9uIHJ1bkRhaWx5WWllbGRCYWNrZ3JvdW5kSm9iKCkgewogIHZhciBwcm9wcyA9IFByb3BlcnRpZXNTZXJ2aWNlLmdldFNjcmlwdFByb3BlcnRpZXMoKTsKICB2YXIgbm93TXMgPSBuZXcgRGF0ZSgpLmdldFRpbWUoKTsKICB2YXIgc2VlbkNvZGVzID0ge307CgogIHRyeSB7CiAgICB2YXIgZm9sZGVyID0ga3Jvbm9HZXREcml2ZUZvbGRlcigpOwogICAgaWYgKGZvbGRlcikgewogICAgICB2YXIgZmlsZXMgPSBmb2xkZXIuZ2V0RmlsZXMoKTsKICAgICAgd2hpbGUgKGZpbGVzLmhhc05leHQoKSkgewogICAgICAgIHZhciBmID0gZmlsZXMubmV4dCgpOwogICAgICAgIHZhciBtID0gU3RyaW5nKGYuZ2V0TmFtZSgpIHx8ICcnKS5tYXRjaCgvXktyb25vX1N0YXRlXyhbQS1aMC05Xy1dKylcLmpzb24kLyk7CiAgICAgICAgaWYgKCFtKSBjb250aW51ZTsKICAgICAgICB2YXIgY29kZSA9IG1bMV07CiAgICAgICAgc2VlbkNvZGVzW2NvZGVdID0gdHJ1ZTsKICAgICAgICB0cnkgewogICAgICAgICAgdmFyIHN0ID0gSlNPTi5wYXJzZShmLmdldEJsb2IoKS5nZXREYXRhQXNTdHJpbmcoJ1VURi04JykpOwogICAgICAgICAgaWYgKGtyb25vQXBwbHlZaWVsZHNUb1N0YXRlKHN0LCBub3dNcykpIHsKICAgICAgICAgICAgZi5zZXRDb250ZW50KEpTT04uc3RyaW5naWZ5KHN0KSk7CiAgICAgICAgICB9CiAgICAgICAgfSBjYXRjaCAoZSkge30KICAgICAgfQogICAgfQogIH0gY2F0Y2ggKGVEcml2ZSkge30KCiAgdmFyIGFsbCA9IHByb3BzLmdldFByb3BlcnRpZXMoKTsKICBmb3IgKHZhciBrZXkgaW4gYWxsKSB7CiAgICBpZiAoa2V5LmluZGV4T2YoJ1NUQVRFXycpICE9PSAwKSBjb250aW51ZTsKICAgIHZhciBwQ29kZSA9IGtleS5zdWJzdHJpbmcoNik7CiAgICBpZiAoc2VlbkNvZGVzW3BDb2RlXSkgY29udGludWU7CiAgICB0cnkgewogICAgICB2YXIgc3RQID0gSlNPTi5wYXJzZShhbGxba2V5XSk7CiAgICAgIGlmIChrcm9ub0FwcGx5WWllbGRzVG9TdGF0ZShzdFAsIG5vd01zKSkgewogICAgICAgIGtyb25vV3JpdGVTdGF0ZShwQ29kZSwgc3RQLCBwcm9wcyk7CiAgICAgIH0KICAgIH0gY2F0Y2ggKGUyKSB7fQogIH0KfQoKZnVuY3Rpb24gaGFydmVzdEFsbEdvb2dsZVRhc2tzKHN5bmNDb2RlLCBwcm9wcykgewogIHZhciBjb2RlID0ga3Jvbm9DbGVhblN5bmNDb2RlKHN5bmNDb2RlKTsKICB2YXIgcXVldWVLZXkgPSAnUEVORElOR19DTURTXycgKyBjb2RlOwogIHZhciBxdWV1ZSA9IFtdOwogIHRyeSB7CiAgICB2YXIgcmF3USA9IHByb3BzLmdldFByb3BlcnR5KHF1ZXVlS2V5KTsKICAgIGlmIChyYXdRKSBxdWV1ZSA9IEpTT04ucGFyc2UocmF3USk7CiAgfSBjYXRjaCAoZSkgeyBxdWV1ZSA9IFtdOyB9CgogIHRyeSB7CiAgICBpZiAodHlwZW9mIFRhc2tzICE9PSAndW5kZWZpbmVkJyAmJiBUYXNrcy5UYXNrbGlzdHMpIHsKICAgICAgdmFyIGxpc3RzID0gVGFza3MuVGFza2xpc3RzLmxpc3QoKS5pdGVtczsKICAgICAgaWYgKGxpc3RzICYmIGxpc3RzLmxlbmd0aCA+IDApIHsKICAgICAgICBmb3IgKHZhciBsID0gMDsgbCA8IGxpc3RzLmxlbmd0aDsgbCsrKSB7CiAgICAgICAgICB2YXIgdGFza3MgPSBUYXNrcy5UYXNrcy5saXN0KGxpc3RzW2xdLmlkLCB7IHNob3dDb21wbGV0ZWQ6IGZhbHNlIH0pLml0ZW1zOwogICAgICAgICAgaWYgKCF0YXNrcykgY29udGludWU7CiAgICAgICAgICBmb3IgKHZhciB0ID0gMDsgdCA8IHRhc2tzLmxlbmd0aDsgdCsrKSB7CiAgICAgICAgICAgIHZhciB0aXRsZSA9ICh0YXNrc1t0XS50aXRsZSB8fCAnJykudHJpbSgpOwogICAgICAgICAgICB2YXIgbm90ZXMgPSAodGFza3NbdF0ubm90ZXMgfHwgJycpLnRyaW0oKTsKICAgICAgICAgICAgdmFyIGZ1bGxUZXh0ID0gKHRpdGxlICsgJyAnICsgbm90ZXMpLnRyaW0oKTsKICAgICAgICAgICAgaWYgKCFmdWxsVGV4dCkgY29udGludWU7CgogICAgICAgICAgICB2YXIgY2xlYW5Db21tYW5kID0gZnVsbFRleHQucmVwbGFjZSgvXig/OnRhcmVhXHMrfGVuXHMra3Jvbm9ccyt8a3Jvbm9bOlxzLC1dKikrL2ksICcnKS50cmltKCk7CiAgICAgICAgICAgIHZhciBoYXNGaW5hbmNlU2lnbmFsID0gLyhcZCt8bWlsfHF1aW5pZW50b3N8Y2llbnxnYXN0W2XDqV18cGFndVtlw6ldfGNvbXByW2XDqV18Y29icltlw6ldfGluZ3Jlc1tlw6ldfHJlY2liW2nDrV18cGFzW2XDqV18dHJhbnNmZXJbacOtXXxzYXF1W2XDqV18c2FsZG98Y3VhbnRvKS9pLnRlc3QoY2xlYW5Db21tYW5kKTsKCiAgICAgICAgICAgIGlmIChjbGVhbkNvbW1hbmQgJiYgaGFzRmluYW5jZVNpZ25hbCkgewogICAgICAgICAgICAgIHZhciByZWFsVHMgPSB0YXNrc1t0XS51cGRhdGVkID8gbmV3IERhdGUodGFza3NbdF0udXBkYXRlZCkuZ2V0VGltZSgpIDogbmV3IERhdGUoKS5nZXRUaW1lKCk7CiAgICAgICAgICAgICAgaWYgKGlzTmFOKHJlYWxUcykgfHwgcmVhbFRzIDwgMTAwMDAwMDAwMCkgcmVhbFRzID0gbmV3IERhdGUoKS5nZXRUaW1lKCk7CiAgICAgICAgICAgICAgcXVldWUucHVzaCh7CiAgICAgICAgICAgICAgICBpZDogJ2d0YXNrXycgKyB0YXNrc1t0XS5pZCwKICAgICAgICAgICAgICAgIGNvbW1hbmQ6IGNsZWFuQ29tbWFuZCwKICAgICAgICAgICAgICAgIHNvdXJjZTogJ2FuZHJvaWRfdGFza3MnLAogICAgICAgICAgICAgICAgZXZlbnRUaW1lc3RhbXA6IHJlYWxUcywKICAgICAgICAgICAgICAgIHRpbWVzdGFtcDogcmVhbFRzLAogICAgICAgICAgICAgICAgdXBkYXRlZDogdGFza3NbdF0udXBkYXRlZCB8fCBudWxsLAogICAgICAgICAgICAgICAgaGFydmVzdGVkQXQ6IG5ldyBEYXRlKCkuZ2V0VGltZSgpCiAgICAgICAgICAgICAgfSk7CiAgICAgICAgICAgICAgVGFza3MuVGFza3MucmVtb3ZlKGxpc3RzW2xdLmlkLCB0YXNrc1t0XS5pZCk7CiAgICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICB9CiAgICAgIH0KICAgIH0KICB9IGNhdGNoIChlcnIpIHt9CgogIHByb3BzLnNldFByb3BlcnR5KHF1ZXVlS2V5LCBKU09OLnN0cmluZ2lmeShxdWV1ZSkpOwogIHJldHVybiBxdWV1ZTsKfQoKZnVuY3Rpb24gZG9HZXQoZSkgewogIHZhciBzeW5jQ29kZSA9IGtyb25vQ2xlYW5TeW5jQ29kZSgoZSAmJiBlLnBhcmFtZXRlciAmJiBlLnBhcmFtZXRlci5zeW5jQ29kZSkgPyBlLnBhcmFtZXRlci5zeW5jQ29kZSA6ICdLUk9OTy03NzQ5Jyk7CiAgdmFyIHByb3BzID0gUHJvcGVydGllc1NlcnZpY2UuZ2V0U2NyaXB0UHJvcGVydGllcygpOwoKICBpZiAoZSAmJiBlLnBhcmFtZXRlciAmJiBlLnBhcmFtZXRlci5jbWQpIHsKICAgIHZhciBxS2V5ID0gJ1BFTkRJTkdfQ01EU18nICsgc3luY0NvZGU7CiAgICB2YXIgY3VyUSA9IEpTT04ucGFyc2UocHJvcHMuZ2V0UHJvcGVydHkocUtleSkgfHwgJ1tdJyk7CiAgICB2YXIgbm93TXMgPSBuZXcgRGF0ZSgpLmdldFRpbWUoKTsKICAgIGN1clEucHVzaCh7IGlkOiAndXJsXycgKyBub3dNcywgY29tbWFuZDogZS5wYXJhbWV0ZXIuY21kLCBldmVudFRpbWVzdGFtcDogbm93TXMsIHRpbWVzdGFtcDogbm93TXMgfSk7CiAgICBwcm9wcy5zZXRQcm9wZXJ0eShxS2V5LCBKU09OLnN0cmluZ2lmeShjdXJRKSk7CiAgfQoKICB2YXIgcGVuZGluZ0NvbW1hbmRzID0gaGFydmVzdEFsbEdvb2dsZVRhc2tzKHN5bmNDb2RlLCBwcm9wcyk7CiAgdmFyIHBhcnNlZFN0YXRlID0ga3Jvbm9SZWFkU3RhdGUoc3luY0NvZGUsIHByb3BzKTsKICBpZiAocGFyc2VkU3RhdGUgJiYgcGVuZGluZ0NvbW1hbmRzLmxlbmd0aCA9PT0gMCkgewogICAgaWYgKGtyb25vQXBwbHlZaWVsZHNUb1N0YXRlKHBhcnNlZFN0YXRlLCBuZXcgRGF0ZSgpLmdldFRpbWUoKSkpIHsKICAgICAga3Jvbm9Xcml0ZVN0YXRlKHN5bmNDb2RlLCBwYXJzZWRTdGF0ZSwgcHJvcHMpOwogICAgfQogIH0KCiAgcmV0dXJuIENvbnRlbnRTZXJ2aWNlLmNyZWF0ZVRleHRPdXRwdXQoSlNPTi5zdHJpbmdpZnkoewogICAgYnJpZGdlVmVyc2lvbjogJzYuNi4wJywKICAgIHN0b3JhZ2VCYWNrZW5kOiBrcm9ub0dldERyaXZlRm9sZGVyKCkgPyAnZ29vZ2xlX2RyaXZlJyA6ICdzY3JpcHRfcHJvcGVydGllcycsCiAgICBzeW5jQ29kZTogc3luY0NvZGUsCiAgICBzdGF0ZTogcGFyc2VkU3RhdGUsCiAgICBwZW5kaW5nQ29tbWFuZHM6IHBlbmRpbmdDb21tYW5kcwogIH0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKfQoKZnVuY3Rpb24gZG9Qb3N0KGUpIHsKICB2YXIgYm9keSA9IEpTT04ucGFyc2UoZS5wb3N0RGF0YS5jb250ZW50cyk7CiAgdmFyIHN5bmNDb2RlID0ga3Jvbm9DbGVhblN5bmNDb2RlKGJvZHkuc3luY0NvZGUgfHwgJ0tST05PLTc3NDknKTsKICB2YXIgcHJvcHMgPSBQcm9wZXJ0aWVzU2VydmljZS5nZXRTY3JpcHRQcm9wZXJ0aWVzKCk7CiAgdmFyIHFLZXkgPSAnUEVORElOR19DTURTXycgKyBzeW5jQ29kZTsKCiAgaWYgKGJvZHkuYWN0aW9uID09PSAnYWNrX2NvbW1hbmRzJyAmJiBBcnJheS5pc0FycmF5KGJvZHkuY29tbWFuZElkcykpIHsKICAgIHZhciBjdXJyZW50USA9IEpTT04ucGFyc2UocHJvcHMuZ2V0UHJvcGVydHkocUtleSkgfHwgJ1tdJyk7CiAgICB2YXIgcmVtYWluaW5nID0gY3VycmVudFEuZmlsdGVyKGZ1bmN0aW9uKGl0ZW0pIHsgcmV0dXJuIGJvZHkuY29tbWFuZElkcy5pbmRleE9mKGl0ZW0uaWQpID09PSAtMTsgfSk7CiAgICBwcm9wcy5zZXRQcm9wZXJ0eShxS2V5LCBKU09OLnN0cmluZ2lmeShyZW1haW5pbmcpKTsKICAgIHJldHVybiBDb250ZW50U2VydmljZS5jcmVhdGVUZXh0T3V0cHV0KEpTT04uc3RyaW5naWZ5KHsgb2s6IHRydWUgfSkpLnNldE1pbWVUeXBlKENvbnRlbnRTZXJ2aWNlLk1pbWVUeXBlLkpTT04pOwogIH0KCiAgaWYgKGJvZHkuc3RhdGUpIHsKICAgIGtyb25vV3JpdGVTdGF0ZShzeW5jQ29kZSwgYm9keS5zdGF0ZSwgcHJvcHMpOwogIH0KICByZXR1cm4gQ29udGVudFNlcnZpY2UuY3JlYXRlVGV4dE91dHB1dChKU09OLnN0cmluZ2lmeSh7IG9rOiB0cnVlIH0pKS5zZXRNaW1lVHlwZShDb250ZW50U2VydmljZS5NaW1lVHlwZS5KU09OKTsKfQo=');
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(() => spawnFloatingBurst('📋 Script Apps Script v6.5.93 copiado', true));
+          navigator.clipboard.writeText(code).then(() => spawnFloatingBurst('📋 Script Apps Script v6.6.0 copiado', true));
         } else {
           const ta = document.createElement('textarea');
           ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
           document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-          spawnFloatingBurst('📋 Script Apps Script v6.5.93 copiado', true);
+          spawnFloatingBurst('📋 Script Apps Script v6.6.0 copiado', true);
         }
       } catch (e) {
         spawnFloatingBurst('⚠️ No se pudo copiar el script', false);
@@ -1522,15 +1519,22 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return cleanR !== cleanC;
     }
     function cleanRepoSlug() { return (state.githubRepo || DEFAULT_GH_REPO).trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\/+$/, ''); }
-    function getActiveGitHubToken() { return (state.githubToken && state.githubToken.trim()) ? state.githubToken.trim() : DEFAULT_GH_TOKEN; }
+    function getActiveGitHubToken() {
+      return (state.githubToken && String(state.githubToken).trim())
+        || (localStorage.getItem('KRONO_GH_TOKEN') || '').trim()
+        || DEFAULT_GH_TOKEN;
+    }
     function getGitHubHeaders(acceptType = 'application/vnd.github.v3+json') {
       const h = { 'Accept': acceptType }, tk = getActiveGitHubToken();
       if (tk) h['Authorization'] = `Bearer ${tk}`; return h;
     }
     function sanitizeHtmlForGitHubUpload(htmlStr) {
+      let out = String(htmlStr || '');
       const tk = getActiveGitHubToken();
-      if (!tk || !htmlStr.includes(tk)) return htmlStr;
-      return htmlStr.split(tk).join("' + ['ghp_','QvsuFE2J5rMXd0','tnOrAudlHjShqWOs','14AnDf'].join('') + '");
+      if (tk && out.includes(tk)) out = out.split(tk).join('');
+      const gem = (state.geminiApiKey && String(state.geminiApiKey).trim()) || '';
+      if (gem && out.includes(gem)) out = out.split(gem).join('');
+      return out;
     }
 
     function getSyncStateFilePath() { return `sync_state_${(state.syncCode || 'KRONO-7749').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '')}.json`; }
@@ -1761,7 +1765,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         if (!res.ok) { isSyncingState = false; return false; }
         const meta = await res.json();
         if (!meta || !meta.content) { isSyncingState = false; return false; }
-        const remote = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\s/g, '')))));
+        const remote = JSON.parse(base64ToUtf8(meta.content));
         const rTime = Number(remote.updatedAt) || 0, lTime = Number(state.updatedAt) || 0;
         const rReset = Number(remote.resetAt) || 0, lReset = Number(state.resetAt) || 0;
         if ((rTime !== lTime || rReset > lReset) && Array.isArray(remote.accounts)) {
@@ -1822,7 +1826,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (!Array.isArray(state.externalCommandHistory)) state.externalCommandHistory = [];
       const normalizedItems = pendingList.map(item => {
         const isObj = (typeof item === 'object' && item !== null);
-        const cmdId = isObj ? (item.id || ('cmd_' + (item.eventTimestamp || item.timestamp || Date.now()))) : ('raw_' + btoa(unescape(encodeURIComponent(String(item)))).slice(0, 16));
+        const cmdId = isObj ? (item.id || ('cmd_' + (item.eventTimestamp || item.timestamp || Date.now()))) : ('raw_' + utf8ToBase64(String(item)).slice(0, 16));
         const rawCmd = isObj ? (item.command || item.text || item.title || '') : String(item || '');
         const parsedTs = isObj ? (Number(item.eventTimestamp || item.createdTimestamp || item.timestamp) || (item.updated ? Date.parse(item.updated) : 0) || Date.now()) : Date.now();
         return { cmdId, rawCmd, cmdTs: (parsedTs > 1000000000 ? parsedTs : Date.now()) };
@@ -1835,12 +1839,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
         if (cleanCmd) {
           // Cálculo previo obligatorio de intereses pendientes hasta el horario real del movimiento
           processAllYieldAccounts(entry.cmdTs, true, true);
-          await processGeminiCommand(cleanCmd, true, entry.cmdTs);
-          state.processedCommandIds.push(entry.cmdId);
-          if (state.processedCommandIds.length > 200) state.processedCommandIds.shift();
-          state.externalCommandHistory.unshift({ id: entry.cmdId, command: cleanCmd, date: formatTxDateDisplay(new Date(entry.cmdTs)) });
-          if (state.externalCommandHistory.length > 10) state.externalCommandHistory.pop();
-          newlyProcessedIds.push(entry.cmdId); executedCount++;
+          const okCmd = await processGeminiCommand(cleanCmd, true, entry.cmdTs);
+          if (okCmd) {
+            state.processedCommandIds.push(entry.cmdId);
+            if (state.processedCommandIds.length > 200) state.processedCommandIds.shift();
+            state.externalCommandHistory.unshift({ id: entry.cmdId, command: cleanCmd, date: formatTxDateDisplay(new Date(entry.cmdTs)) });
+            if (state.externalCommandHistory.length > 10) state.externalCommandHistory.pop();
+            newlyProcessedIds.push(entry.cmdId); executedCount++;
+          }
         }
       }
       if (executedCount > 0) {
@@ -1957,7 +1963,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       for (const file of candidates) {
         try {
           const res = await fetch(`https://api.github.com/repos/${repo}/contents/${file}?ref=${encodeURIComponent(tag)}&t=${Date.now()}`, { headers: getGitHubHeaders(), cache: 'no-store' });
-          if (res.ok) { const m = await res.json(); if (m && m.content) return decodeURIComponent(escape(atob(m.content.replace(/\s/g, '')))); }
+          if (res.ok) { const m = await res.json(); if (m && m.content) return base64ToUtf8(m.content); }
         } catch (e) {}
         try {
           const raw = await fetch(`https://raw.githubusercontent.com/${repo}/${encodeURIComponent(tag)}/${file}?t=${Date.now()}`, { cache: 'no-store' });
@@ -1996,7 +2002,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const headers = { 'Accept': 'application/vnd.github.v3+json', 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
       let sha = null;
       try { const g = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers, cache: 'no-store' }); if (g.ok) { const j = await g.json(); if (j && j.sha) sha = j.sha; } } catch (e) {}
-      const body = { message: commitMsg, content: btoa(unescape(encodeURIComponent(sanitizeHtmlForGitHubUpload(contentStr)))), branch };
+      const body = { message: commitMsg, content: utf8ToBase64(sanitizeHtmlForGitHubUpload(contentStr)), branch };
       if (sha) body.sha = sha;
       const p = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
       if (!p.ok) throw new Error('HTTP ' + p.status);
@@ -2146,6 +2152,27 @@ input[type=number]::-webkit-outer-spin-button:hover {
         : `${dd}/${mm} ${hh}:${mi}`;
     }
 
+    function getTxAmountUYU(tx) {
+      if (!tx) return 0;
+      const amt = Math.abs(Number(tx.amount) || 0);
+      if (tx.currency === 'USD') {
+        const fx = Number(tx.fxRate) || Number(state.exchangeRate) || 41.5;
+        return amt * fx;
+      }
+      return amt;
+    }
+
+    function isFlowExcludedTx(tx) {
+      if (!tx) return true;
+      if (tx.type === 'transfer' || tx.type === 'yield') return true;
+      if (tx.isDebtSettlement || tx.isLoanPrincipal) return true;
+      const idStr = String(tx.id || '');
+      if (idStr.startsWith('tx_pcc_') || idStr.startsWith('tx_goal_') || idStr.startsWith('tx_loan_')) return true;
+      if (tx.category === 'Ahorro' || tx.category === 'Préstamo') return true;
+      if (isSettlementTransactionTitle(tx.title || '')) return true;
+      return false;
+    }
+
     function getTotals(monthKey = null) {
       const rate = Number(state.exchangeRate) || 41.5;
       const targetMk = monthKey || ui.selectedMonth || getCurrentMonthKey();
@@ -2164,11 +2191,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const monthTxs = getTransactionsForMonth(targetMk);
       monthTxs.forEach(t => {
         if (t.type === 'transfer') return;
-        const v = t.currency === 'USD' ? t.amount * rate : t.amount;
+        const v = getTxAmountUYU(t);
         if (t.type === 'yield') {
           monthYieldUYU += (t.yieldSign === -1 ? -v : v);
           return;
         }
+        if (isFlowExcludedTx(t)) return;
         if (t.type === 'income') monthIncomeUYU += v;
         else monthExpenseUYU += v;
       });
@@ -2572,6 +2600,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         accountName: accDisplay,
         date: formatTxDateDisplay(txDateObj),
         timestamp: txDateObj.getTime(),
+        fxRate: rate,
         ...(isDebtSettlement ? { isDebtSettlement: true } : {})
       };
       const recentDupMatch = findRecentExactDuplicateTx(tx, DUPLICATE_TX_WINDOW_MS);
@@ -3017,8 +3046,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
               });
             }
           }
+          const ccDebtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
           state.debts.unshift({
-            id: 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            id: ccDebtId,
             title,
             counterparty: cardName,
             paymentMethod: 'credit_card',
@@ -3043,7 +3073,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
             accountId: ccAccId,
             accountName: cardName,
             date: formatTxDateDisplay(txDateObj),
-            timestamp: txTs
+            timestamp: txTs,
+            fxRate: Number(state.exchangeRate) || 41.5,
+            linkedDebtId: ccDebtId
           });
           ui.showNewTxModal = false;
           spawnFloatingBurst(`💳 ${title} (${formatMoney(totalAmount, currency)})`, type === 'income');
@@ -3228,8 +3260,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const newCurrency = document.getElementById('etx-currency').value || 'UYU';
       const newType = document.getElementById('etx-type').value || 'expense';
       const newCategory = document.getElementById('etx-category').value || 'General';
-      const newAccId = document.getElementById('etx-account').value;
-      const targetAcc = state.accounts.find(a => a.id === newAccId) || state.accounts[0];
+      const isLedgerTx = /^card_|^debt_ledger|^loan_ledger/i.test(String(oldTx.accountId || ''));
+      const accEl = document.getElementById('etx-account');
+      const newAccId = accEl ? accEl.value : oldTx.accountId;
+      const targetAcc = isLedgerTx ? null : (state.accounts.find(a => a.id === newAccId) || state.accounts[0]);
       const newDateStr = document.getElementById('etx-date') ? document.getElementById('etx-date').value : '';
       let newTs = Number(oldTx.timestamp) || Date.now();
       let newDateDisplay = oldTx.date;
@@ -3239,9 +3273,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
         newDateDisplay = formatTxDateDisplay(dtObj);
       }
 
-      const oldAccRef = resolveMatchingAccountForTx(oldTx);
-      // Revert old effect from original account(s)
-      applyTxEffectToAccounts(oldTx, -1);
+      const oldAccRef = isLedgerTx ? null : resolveMatchingAccountForTx(oldTx);
+      if (!isLedgerTx) {
+        applyTxEffectToAccounts(oldTx, -1);
+      }
 
       const updatedTx = {
         ...oldTx,
@@ -3250,15 +3285,25 @@ input[type=number]::-webkit-outer-spin-button:hover {
         currency: newCurrency,
         type: newType,
         category: newCategory,
-        accountId: targetAcc ? targetAcc.id : oldTx.accountId,
-        accountName: targetAcc ? targetAcc.name : oldTx.accountName,
+        accountId: isLedgerTx ? oldTx.accountId : (targetAcc ? targetAcc.id : oldTx.accountId),
+        accountName: isLedgerTx ? oldTx.accountName : (targetAcc ? targetAcc.name : oldTx.accountName),
+        fxRate: oldTx.fxRate || (Number(state.exchangeRate) || 41.5),
         timestamp: newTs,
         date: newDateDisplay,
         updatedAt: Date.now()
       };
 
-      // Apply new effect to target account
-      applyTxEffectToAccounts(updatedTx, 1);
+      if (!isLedgerTx) {
+        applyTxEffectToAccounts(updatedTx, 1);
+      } else if (oldTx.linkedDebtId && Array.isArray(state.debts)) {
+        const linked = state.debts.find(d => d && d.id === oldTx.linkedDebtId);
+        if (linked) {
+          linked.amount = newAmount;
+          linked.currency = newCurrency;
+          linked.updatedAt = Date.now();
+        }
+      }
+
       state.transactions[idx] = updatedTx;
       const minAffectedTs = Math.min(Number(oldTx.timestamp) || Date.now(), Number(updatedTx.timestamp) || Date.now());
       if (oldAccRef && oldAccRef.yieldEnabled) recalculateYieldsForAccountFrom(oldAccRef, minAffectedTs, Date.now());
@@ -3466,7 +3511,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             if (!cr.ok) return null;
             const meta = await cr.json();
             if (!meta || !meta.content) return null;
-            const parsed = JSON.parse(decodeURIComponent(escape(atob(meta.content.replace(/\s/g, '')))));
+            const parsed = JSON.parse(base64ToUtf8(meta.content));
             return { sha: c.sha, state: parsed };
           } catch (e) { return null; }
         }));
@@ -3688,8 +3733,33 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return `${min} min`;
     }
 
+    const NEAR_DUPLICATE_TX_WINDOW_MS = 3 * 60 * 1000;
+
+    function getTxCoreKey(tx) {
+      if (!tx || tx.type === 'yield') return '';
+      const amt = Math.abs(Number(tx.amount) || 0);
+      if (amt <= 0) return '';
+      const cur = String(tx.currency || 'UYU').toUpperCase();
+      const typ = String(tx.type || 'expense');
+      if (typ === 'transfer') {
+        return `transfer|${amt.toFixed(2)}|${cur}|${tx.fromAccountId || tx.accountId || ''}|${tx.toAccountId || ''}`;
+      }
+      return `${typ}|${amt.toFixed(2)}|${cur}|${String(tx.accountId || normalizeStr(tx.accountName || '')).trim()}`;
+    }
+
+    function areNearDuplicateTitles(titleA, titleB) {
+      const a = normalizeStr(String(titleA || '').replace(/^🤖\s*/, '').trim());
+      const b = normalizeStr(String(titleB || '').replace(/^🤖\s*/, '').trim());
+      if (!a || !b) return false;
+      if (a === b || a.includes(b) || b.includes(a)) return true;
+      const tokA = a.split(/[^a-z0-9]+/).filter(w => w.length >= 3);
+      const tokB = new Set(b.split(/[^a-z0-9]+/).filter(w => w.length >= 3));
+      return tokA.some(w => tokB.has(w));
+    }
+
     function findRecentExactDuplicateTx(candidateTx, windowMs = DUPLICATE_TX_WINDOW_MS) {
       const sig = getTxExactDuplicateSignature(candidateTx);
+      const core = getTxCoreKey(candidateTx);
       if (!sig) return null;
       const candTs = Number(candidateTx.timestamp) || Date.now();
       const candId = candidateTx.id ? String(candidateTx.id) : '';
@@ -3699,8 +3769,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
         if (!t || (candId && String(t.id) === candId)) continue;
         const ts = Number(t.timestamp) || 0;
         if (ts <= 1000000000) continue;
-        if (Math.abs(candTs - ts) > windowMs) continue;
+        const diff = Math.abs(candTs - ts);
+        if (diff > windowMs) continue;
         if (getTxExactDuplicateSignature(t) === sig) return t;
+        if (diff <= NEAR_DUPLICATE_TX_WINDOW_MS && getTxCoreKey(t) === core && areNearDuplicateTitles(candidateTx.title, t.title)) return t;
       }
       return null;
     }
@@ -3917,14 +3989,26 @@ input[type=number]::-webkit-outer-spin-button:hover {
           recordDeletedId(removedTx.id);
           const touchedAcc = applyTxEffectToAccounts(removedTx, -1);
           if (!isTransfer && Array.isArray(state.debts)) {
-            const cleanTitle = normalizeStr(String(removedTx.title || '').replace(/^🤖\s*/, ''));
-            state.debts = state.debts.filter(d => {
-              const dTitleNorm = normalizeStr(d.title || '');
-              const matchesLinked = Boolean(removedTx.linkedDebtId && d.id === removedTx.linkedDebtId);
-              const matchesDebtTitle = matchesLinked || (dTitleNorm && cleanTitle.includes(dTitleNorm) && Math.abs(Number(d.amount || 0) - Number(removedTx.amount || 0)) < 0.01);
-              if (matchesDebtTitle) recordDeletedId(d.id);
-              return !matchesDebtTitle;
-            });
+            if (removedTx.linkedDebtId) {
+              state.debts = state.debts.filter(d => {
+                if (d && String(d.id) === String(removedTx.linkedDebtId)) {
+                  recordDeletedId(d.id);
+                  return false;
+                }
+                return true;
+              });
+            }
+          }
+          if (!isTransfer && Array.isArray(state.savingsGoals) && (removedTx.linkedGoalId || String(removedTx.id || '').startsWith('tx_goal_'))) {
+            const gMatch = state.savingsGoals.find(g => g && (
+              (removedTx.linkedGoalId && String(g.id) === String(removedTx.linkedGoalId)) ||
+              normalizeStr(removedTx.title || '').includes(normalizeStr(g.name || ''))
+            ));
+            if (gMatch) {
+              const gAmt = Math.abs(Number(removedTx.amount) || 0);
+              if (removedTx.type === 'expense') gMatch.currentAmount = Number(Math.max(0, (Number(gMatch.currentAmount) || 0) - gAmt).toFixed(2));
+              else if (removedTx.type === 'income') gMatch.currentAmount = Number(((Number(gMatch.currentAmount) || 0) + gAmt).toFixed(2));
+            }
           }
           state.transactions.splice(curIdx, 1);
           if (removedTx && removedTx.type !== 'yield') {
@@ -4221,31 +4305,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
         placeholder: '0',
         onConfirm: (v) => {
           const parsed = parseFloat(String(v).replace(',', '.'));
-          if (!isNaN(parsed)) { a.balance = parsed; saveState(true, true); spawnFloatingBurst(`✅ Saldo actualizado`, true); }
-        }
-      });
-    }
-    function renameAccount(id) {
-      const a = state.accounts.find(x => x.id === id); if (!a) return;
-      openInputModal({
-        title: `✏️ Renombrar Cuenta`,
-        label: `Nuevo nombre para ${a.name}:`,
-        value: a.name,
-        inputType: 'text',
-        placeholder: 'Nombre de la cuenta',
-        onConfirm: (v) => {
-          if (v && v.trim()) {
-            const newName = v.trim();
-            a.name = newName;
-            state.transactions.forEach(t => { if (t.accountId === a.id) t.accountName = newName; });
-            saveState(true, true);
-            spawnFloatingBurst(`✅ Cuenta renombrada`, true);
-          }
+          if (!isNaN(parsed)) { if (a.yieldEnabled) processYieldForAccount(a, Date.now()); a.balance = Number(parsed.toFixed(2)); a.updatedAt = Date.now(); saveState(true, true); spawnFloatingBurst(`✅ Saldo actualizado`, true); }
         }
       });
     }
     function resetSingleAccount(id) { const a = state.accounts.find(x => x.id === id); if (a) { openConfirmModal({ title: '💰 Resetear Cuenta', message: `¿Querés poner el saldo de "${a.name}" en $ 0?`, confirmText: 'Poner en $ 0', danger: true, onConfirm: () => { a.balance = 0; saveState(true, true); spawnFloatingBurst('✅ Cuenta en $ 0', true); } }); } }
-    function deleteAccount(id) { if (state.accounts.length <= 1) { spawnFloatingBurst('⚠️ Debés mantener al menos 1 cuenta', false); return; } openConfirmModal({ title: '🏦 Eliminar Cuenta', message: '¿Querés eliminar esta cuenta de tu panel?', confirmText: 'Eliminar Cuenta', danger: true, onConfirm: () => { recordDeletedId(id); state.accounts = state.accounts.filter(x => x.id !== id); if (ui.voiceTargetAccountId === id) ui.voiceTargetAccountId = 'auto'; saveState(true, true); spawnFloatingBurst('🗑️ Cuenta eliminada', false); } }); }
+    function deleteAccount(id) { if (state.accounts.length <= 1) { spawnFloatingBurst('⚠️ Debés mantener al menos 1 cuenta', false); return; } openConfirmModal({ title: '🏦 Eliminar Cuenta', message: '¿Querés eliminar esta cuenta de tu panel?', confirmText: 'Eliminar Cuenta', danger: true, onConfirm: () => { recordDeletedId(id); state.accounts = state.accounts.filter(x => x.id !== id); saveState(true, true); spawnFloatingBurst('🗑️ Cuenta eliminada', false); } }); }
     function resetAllAccountsToZero() { openConfirmModal({ title: '⚠️ Resetear Todas las Cuentas', message: '¿Querés poner el saldo de TODAS las cuentas en $ 0?', confirmText: 'Resetear a $ 0', danger: true, onConfirm: () => { state.accounts.forEach(a => a.balance = 0); saveState(true, true); spawnFloatingBurst('✅ Cuentas en $ 0', true); } }); }
 
     function getDebtRemainingAmount(d) {
@@ -4945,18 +5010,20 @@ input[type=number]::-webkit-outer-spin-button:hover {
         return;
       }
 
+      const now = new Date();
+      const nowTs = now.getTime();
+      if (sourceAcc && sourceAcc.yieldEnabled) processYieldForAccount(sourceAcc, nowTs);
       const accCur = sourceAcc ? sourceAcc.currency : 'UYU';
       const deductAmt = accCur === 'USD' ? Number((totalPaidUYU / rate).toFixed(2)) : Math.round(totalPaidUYU);
       if (sourceAcc) {
         sourceAcc.balance = Number((sourceAcc.balance - deductAmt).toFixed(2));
       }
-      const now = new Date();
       const dateTag = info.dateLabel ? ` ${info.dateLabel}` : '';
       const labelTitle = scope === 'full'
         ? `Pago saldo total ${info.cardName} (${countTouched} ${countTouched === 1 ? 'ítem' : 'ítems'})`
         : `Pago ${info.label}${dateTag} ${info.cardName} (${countTouched} ${countTouched === 1 ? 'cuota' : 'cuotas'})`;
       state.transactions.unshift({
-        id: 'tx_pcc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        id: 'tx_pcc_' + nowTs + '_' + Math.floor(Math.random() * 1000),
         title: labelTitle,
         amount: deductAmt,
         currency: accCur,
@@ -4964,10 +5031,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
         category: 'Tarjeta / Crédito',
         accountId: sourceAcc ? sourceAcc.id : 'acc_uyu',
         accountName: sourceAcc ? sourceAcc.name : 'Cuenta Principal',
-        date: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
-        timestamp: Date.now(),
+        date: formatTxDateDisplay(now),
+        timestamp: nowTs,
+        fxRate: rate,
         isDebtSettlement: true
       });
+      if (sourceAcc && sourceAcc.yieldEnabled) recalculateYieldsForAccountFrom(sourceAcc, nowTs, Date.now());
 
       ui.showPayCardClosingModal = false;
       ui.payCardClosingName = null;
@@ -5415,15 +5484,17 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ? amt
         : (goalCur === 'USD' && accCur === 'UYU' ? amt * rate : amt / rate);
 
+      const now = new Date();
+      const nowTs = now.getTime();
+      if (acc && acc.yieldEnabled) processYieldForAccount(acc, nowTs);
       if (isWithdraw) {
         const actualAmt = Math.min(amt, Math.max(0, Number(goal.currentAmount) || 0));
         if (actualAmt <= 0) return;
         const creditInAcc = (accCur === goalCur) ? actualAmt : (goalCur === 'USD' && accCur === 'UYU' ? actualAmt * rate : actualAmt / rate);
         goal.currentAmount = Number(Math.max(0, (Number(goal.currentAmount) || 0) - actualAmt).toFixed(2));
         if (acc) acc.balance = Number((acc.balance + creditInAcc).toFixed(2));
-        const now = new Date();
         state.transactions.unshift({
-          id: 'tx_goal_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          id: 'tx_goal_' + nowTs + '_' + Math.floor(Math.random() * 1000),
           title: `${goal.icon || '🐷'} Retiro meta: ${goal.name}`,
           amount: actualAmt,
           currency: goalCur,
@@ -5431,16 +5502,17 @@ input[type=number]::-webkit-outer-spin-button:hover {
           category: 'Ahorro',
           accountId: acc ? acc.id : 'acc_uyu',
           accountName: acc ? acc.name : 'Cuenta Principal',
-          date: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
-          timestamp: Date.now()
+          date: formatTxDateDisplay(now),
+          timestamp: nowTs,
+          fxRate: rate,
+          linkedGoalId: goal.id
         });
         spawnFloatingBurst(`+${formatMoney(actualAmt, goalCur)} devuelto desde ${goal.name}`, true);
       } else {
         goal.currentAmount = Number(((Number(goal.currentAmount) || 0) + amt).toFixed(2));
         if (acc) acc.balance = Number((acc.balance - deltaInAcc).toFixed(2));
-        const now = new Date();
         state.transactions.unshift({
-          id: 'tx_goal_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          id: 'tx_goal_' + nowTs + '_' + Math.floor(Math.random() * 1000),
           title: `${goal.icon || '🐷'} Aporte meta: ${goal.name}`,
           amount: amt,
           currency: goalCur,
@@ -5448,11 +5520,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
           category: 'Ahorro',
           accountId: acc ? acc.id : 'acc_uyu',
           accountName: acc ? acc.name : 'Cuenta Principal',
-          date: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
-          timestamp: Date.now()
+          date: formatTxDateDisplay(now),
+          timestamp: nowTs,
+          fxRate: rate,
+          linkedGoalId: goal.id
         });
         spawnFloatingBurst(`🐷 +${formatMoney(amt, goalCur)} a ${goal.name}`, true);
       }
+      if (acc && acc.yieldEnabled) recalculateYieldsForAccountFrom(acc, nowTs, Date.now());
       ui.showGoalContribModal = false;
       ui.contribGoalId = null;
       saveState(true, true);
@@ -5478,8 +5553,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const catMap = new Map();
       let totalExp = 0;
       monthTxs.forEach(t => {
-        if (t.type !== 'expense') return;
-        const val = t.currency === 'USD' ? t.amount * rate : t.amount;
+        if (t.type !== 'expense' || isFlowExcludedTx(t)) return;
+        const val = getTxAmountUYU(t);
         if (val <= 0) return;
         const cat = (t.category || 'General').trim();
         catMap.set(cat, (catMap.get(cat) || 0) + val);
@@ -5512,8 +5587,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         const txs = getTransactionsForMonth(mk);
         let inc = 0, exp = 0;
         txs.forEach(t => {
-          if (t.type === 'transfer' || t.type === 'yield') return;
-          const v = t.currency === 'USD' ? t.amount * rate : t.amount;
+          if (isFlowExcludedTx(t)) return;
+          const v = getTxAmountUYU(t);
           if (t.type === 'income') inc += v;
           else exp += v;
         });
@@ -5783,8 +5858,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const monthTxs = getTransactionsForMonth(mk);
 
       const budgetSummary = (state.budgets || []).map(bg => {
-        const sp = monthTxs.filter(t => t.type === 'expense' && t.category === bg.name)
-          .reduce((s, t) => s + (t.currency === 'USD' ? t.amount * rate : t.amount), 0);
+        const sp = monthTxs.filter(t => t.type === 'expense' && !isFlowExcludedTx(t) && t.category === bg.name)
+          .reduce((s, t) => s + getTxAmountUYU(t), 0);
         return { category: bg.name, spentUYU: Math.round(sp), limitUYU: Math.round(bg.limit), pct: bg.limit > 0 ? Math.round((sp / bg.limit) * 100) : 0 };
       });
       const goalsSummary = (state.savingsGoals || []).map(g => ({
@@ -5900,7 +5975,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
     function hasCardBeenPaidInCurrentCycle(cardName, currentClosingDate, currentClosingUYU, rate = 41.5) {
       if (!cardName || !currentClosingDate || isNaN(currentClosingDate.getTime())) return false;
       const cNorm = normalizeStr(cardName);
-      const sinceMs = currentClosingDate.getTime();
+      const sinceMs = new Date(currentClosingDate.getFullYear(), currentClosingDate.getMonth(), currentClosingDate.getDate(), 0, 0, 0, 0).getTime();
       const txs = Array.isArray(state.transactions) ? state.transactions : [];
       let paidSinceCloseUYU = 0;
       for (const tx of txs) {
@@ -6076,8 +6151,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const curMonthTxs = getTransactionsForMonth(curMk);
       (Array.isArray(state.budgets) ? state.budgets : []).forEach(bg => {
         if (!bg.limit || bg.limit <= 0) return;
-        const sp = curMonthTxs.filter(t => t.type === 'expense' && t.category === bg.name)
-          .reduce((s, t) => s + (t.currency === 'USD' ? t.amount * rate : t.amount), 0);
+        const sp = curMonthTxs.filter(t => t.type === 'expense' && !isFlowExcludedTx(t) && t.category === bg.name)
+          .reduce((s, t) => s + getTxAmountUYU(t), 0);
         const pct = Math.round((sp / bg.limit) * 100);
         if (pct >= 85) {
           const tier = pct >= 100 ? '100' : '85';
@@ -6374,8 +6449,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const catMap = new Map();
       let totalExp = 0;
       monthTxs.forEach(t => {
-        if (t.type !== 'expense') return;
-        const v = t.currency === 'USD' ? t.amount * rate : t.amount;
+        if (t.type !== 'expense' || isFlowExcludedTx(t)) return;
+        const v = getTxAmountUYU(t);
         const c = (t.category || 'General').trim();
         catMap.set(c, (catMap.get(c) || 0) + v);
         totalExp += v;
@@ -6714,14 +6789,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const list = Array.isArray(state.debts) ? state.debts : [];
       const d = list.find(x => x.id === id); if (!d) return;
       const instCount = Math.max(1, parseInt(d.installmentsCount, 10) || 1);
-      const firstAccName = (state.accounts && state.accounts[0]) ? state.accounts[0].name : 'cuenta principal';
+      const targetSettleAcc = pickBestAccountForCurrency(d.currency || 'UYU', false);
+      const targetAccName = targetSettleAcc ? targetSettleAcc.name : 'cuenta principal';
 
       if (d.status !== 'settled') {
         const remVal = getDebtRemainingAmount(d);
         openConfirmModal({
           title: settleAndRecordTx ? '✓ Saldar Todo y Asentar' : '✓ Marcar como Saldado',
           message: settleAndRecordTx
-            ? `¿Querés saldar el saldo restante de "${escapeAttr(d.title)}" por ${formatMoney(remVal, d.currency)} y registrar el movimiento en "${escapeAttr(firstAccName)}"?`
+            ? `¿Querés saldar el saldo restante de "${escapeAttr(d.title)}" por ${formatMoney(remVal, d.currency)} y registrar el movimiento en "${escapeAttr(targetAccName)}"?`
             : `¿Querés marcar "${escapeAttr(d.title)}" como saldado sin registrar movimiento en cuenta?`,
           confirmText: settleAndRecordTx ? 'Saldar y Asentar' : 'Marcar Saldado',
           danger: false,
@@ -6738,7 +6814,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 currency: d.currency,
                 type: d.kind === 'credit' ? 'income' : 'expense',
                 category: d.kind === 'credit' ? 'Ingreso' : (d.paymentMethod === 'credit_card' ? 'Tarjeta de Crédito' : 'General'),
-                accountId: state.accounts[0] ? state.accounts[0].id : null,
+                accountId: targetSettleAcc ? targetSettleAcc.id : null,
                 isDebtSettlement: true
               });
               spawnFloatingBurst('✅ Liquidado y asentado en cuenta', true);
@@ -6773,7 +6849,25 @@ input[type=number]::-webkit-outer-spin-button:hover {
         confirmText: 'Eliminar',
         danger: true,
         onConfirm: () => {
+          const targetDebt = (Array.isArray(state.debts) ? state.debts : []).find(x => x && x.id === id);
           recordDeletedId(id);
+          if (targetDebt && Array.isArray(state.transactions)) {
+            const dAmt = Math.abs(Number(targetDebt.amount) || 0);
+            const dCur = targetDebt.currency || 'UYU';
+            const dTitle = normalizeStr(targetDebt.title || '');
+            state.transactions.forEach(t => {
+              if (!t || !t.id) return;
+              const linked = t.linkedDebtId && String(t.linkedDebtId) === String(id);
+              const matchedSync = String(id).includes(String(t.id));
+              const matchedCardTx = !linked && /^card_/.test(String(t.accountId || '')) &&
+                Math.abs((Number(t.amount) || 0) - dAmt) < 0.05 &&
+                (t.currency || 'UYU') === dCur &&
+                dTitle && normalizeStr(t.title || '').includes(dTitle);
+              if (linked || matchedSync || matchedCardTx) {
+                recordDeletedId('debt_tx_' + t.id);
+              }
+            });
+          }
           state.debts = (Array.isArray(state.debts) ? state.debts : []).filter(x => x.id !== id);
           if (ui.editingDebtId === id) { ui.showEditDebtModal = false; ui.editingDebtId = null; }
           saveState(true, true);
@@ -7464,7 +7558,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
           state.externalCommandHistory = [];
           state.resetAt = resetTs;
 
-          ui.voiceTargetAccountId = 'auto';
           ui.txSearch = '';
           ui.txFilterType = 'all';
           ui.txFilterAccount = 'all';
@@ -7499,7 +7592,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
     function restoreDemoData() { openConfirmModal({ title: '🔄 Restaurar Datos Demo', message: '¿Querés restaurar los datos de demostración iniciales?', confirmText: 'Restaurar Demo', danger: false, onConfirm: () => { const keep = { githubRepo: state.githubRepo, githubToken: state.githubToken, cloudWebhookUrl: state.cloudWebhookUrl }; state = { ...JSON.parse(JSON.stringify(DEMO_STATE)), ...keep, updatedAt: Date.now() }; saveState(true, true); spawnFloatingBurst('🔄 Demo restaurada', true); } }); }
     function exportBackupJSON() {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      const safeExport = { ...state, githubToken: '', geminiApiKey: '' };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(safeExport, null, 2)], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = `Krono_Respaldo_${state.syncCode}.json`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
       spawnFloatingBurst('📤 Respaldo exportado', true);
@@ -7970,15 +8064,16 @@ input[type=number]::-webkit-outer-spin-button:hover {
               dueDate: act.dueDate || '',
               status: 'pending',
               notes: '',
-              createdAt: Date.now()
+              createdAt: effTs
             });
 
-            const now = new Date();
+            const evtDate = new Date(effTs);
             const cuotaTag = instC > 1 ? ` • ${instC} cuotas` : '';
 
             if (payMethod === 'personal') {
               const loanAcc = act.accountQuery ? matchAccount(act.accountQuery, cur) : pickDefaultCashAccount(cur);
               const isIncomingLoan = (kind === 'debt');
+              if (loanAcc && loanAcc.yieldEnabled) processYieldForAccount(loanAcc, effTs);
               if (loanAcc) {
                 applyAmountToAccount(loanAcc, totalAmt, cur, isIncomingLoan ? 1 : -1);
                 const createdDebt = state.debts[0];
@@ -7998,12 +8093,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 category: 'Préstamo',
                 accountId: loanAcc ? loanAcc.id : 'loan_ledger',
                 accountName: loanAcc ? loanAcc.name : `Préstamo (${partyName})`,
-                date: formatTxDateDisplay(now),
-                timestamp: now.getTime(),
+                date: formatTxDateDisplay(evtDate),
+                timestamp: effTs,
+                fxRate: rate,
                 isLoanPrincipal: true,
                 linkedDebtId: debtId
               };
               state.transactions.unshift(tx);
+              if (loanAcc && loanAcc.yieldEnabled) recalculateYieldsForAccountFrom(loanAcc, effTs, Date.now());
               const accTxt = loanAcc ? ` en ${loanAcc.name}` : '';
               spawnFloatingBurst(`🤝 ${isIncomingLoan ? '+' : '-'}${formatMoney(totalAmt, cur)}${loanAcc ? ' (' + loanAcc.name.split(' ')[0] + ')' : ''}`, isIncomingLoan);
               summaryParts.push(`Préstamo ${isIncomingLoan ? 'recibido' : 'otorgado'}: ${act.title || partyName} (${isIncomingLoan ? '+' : '-'}${formatMoney(totalAmt, cur)}${accTxt}${cuotaTag})`);
@@ -8018,8 +8115,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 category: 'Tarjeta / Crédito',
                 accountId: 'card_' + cardName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
                 accountName: cardName,
-                date: formatTxDateDisplay(now),
-                timestamp: now.getTime(),
+                date: formatTxDateDisplay(evtDate),
+                timestamp: effTs,
+                fxRate: rate,
                 linkedDebtId: debtId
               };
               state.transactions.unshift(tx);
@@ -8200,7 +8298,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           items: []
         };
         render();
-        return;
+        return false;
       }
 
       ui.lastInterpreterMode = '🧠 IA Gemini (procesando...)';
@@ -8213,7 +8311,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             ui.geminiResponse.reply = `[🧠 ${modelName}] ` + ui.geminiResponse.reply;
             render();
           }
-          return;
+          return true;
         }
         ui.lastInterpreterMode = `🧠 IA Gemini (${modelName} • sin acción)`;
         ui.geminiResponse = {
@@ -8223,6 +8321,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           items: []
         };
         render();
+        return false;
       } catch (err) {
         const reason = (err && err.message) ? err.message : 'error de conexión con la API de Gemini';
         ui.lastInterpreterMode = '❌ Error IA Gemini';
@@ -8233,6 +8332,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           items: []
         };
         render();
+        return false;
       }
     }
 
@@ -8275,8 +8375,23 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
     });
 
-    window.addEventListener('focus', async () => { await pullFromCloudBridge(false); await pullStateFromGitHubCloud(false); processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); });
-    document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible') { await pullFromCloudBridge(false); await pullStateFromGitHubCloud(false); processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); } });
+    let lastFocusSyncAt = 0;
+    async function triggerForegroundSync() {
+      const now = Date.now();
+      if (now - lastFocusSyncAt < 15000) return;
+      lastFocusSyncAt = now;
+      await pullFromCloudBridge(false);
+      await pullStateFromGitHubCloud(false);
+      processAllYieldAccounts(Date.now(), false);
+      processAutoRecurringExpenses(false);
+    }
+    window.addEventListener('focus', triggerForegroundSync);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') triggerForegroundSync(); });
+    let resizeRenderTimer = null;
+    window.addEventListener('resize', () => {
+      if (resizeRenderTimer) clearTimeout(resizeRenderTimer);
+      resizeRenderTimer = setTimeout(() => { if (ui.activeTab === 'dashboard') render(); }, 180);
+    }, { passive: true });
 
     window.KronoAppFunctions = {
       schemaVersion: '1.0',
@@ -8392,17 +8507,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
     };
 
-    window.addEventListener('DOMContentLoaded', () => { if ((localStorage.getItem('KRONO_GEMINI_MODEL') || '').includes('3.8')) localStorage.removeItem('KRONO_GEMINI_MODEL');
-      if (localStorage.getItem('KRONO_FX_MIGRATED_6576') !== '1') {
-        localStorage.removeItem('KRONO_OTA_LIVE_CSS');
-        localStorage.removeItem('KRONO_OTA_LIVE_JS');
-        localStorage.setItem('KRONO_FX_MIGRATED_6576', '1');
-      }
+    window.addEventListener('DOMContentLoaded', () => {
+      if ((localStorage.getItem('KRONO_GEMINI_MODEL') || '').includes('3.8')) localStorage.removeItem('KRONO_GEMINI_MODEL');
       loadLivePatches();
       let upd = false;
       if (!state.githubRepo) { state.githubRepo = DEFAULT_GH_REPO; upd = true; }
-      if (!state.githubToken) { state.githubToken = DEFAULT_GH_TOKEN; upd = true; }
-      if (!state.cloudWebhookUrl || state.cloudWebhookUrl !== DEFAULT_CLOUD_WEBHOOK_URL) { state.cloudWebhookUrl = DEFAULT_CLOUD_WEBHOOK_URL; upd = true; }
+      if (!state.cloudWebhookUrl || !String(state.cloudWebhookUrl).trim()) { state.cloudWebhookUrl = DEFAULT_CLOUD_WEBHOOK_URL; upd = true; }
+      if (state.githubToken && String(state.githubToken).trim()) localStorage.setItem('KRONO_GH_TOKEN', String(state.githubToken).trim());
       if (upd) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       const params = new URLSearchParams(window.location.search);
       if (params.get('sync')) { state.syncCode = params.get('sync').toUpperCase(); saveState(false, false); }
@@ -8434,20 +8545,21 @@ input[type=number]::-webkit-outer-spin-button:hover {
           await pullStateFromGitHubCloud(false);
           await pullFromCloudBridge(false);
           autoCreditLegacyReceivedLoans(false);
-          await repairMissedTransactionEditsFromGitHub(true);
+          if (localStorage.getItem('KRONO_EDIT_SCAN_DONE_V660') !== '1') {
+            await repairMissedTransactionEditsFromGitHub(true);
+            localStorage.setItem('KRONO_EDIT_SCAN_DONE_V660', '1');
+          }
           processAllYieldAccounts(Date.now(), false);
           processAutoRecurringExpenses(false);
         }, 450);
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
-      if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.99: Filtros rápidos interactivos en Movimientos: ahora al tocar las tarjetas de Ingresos, Gastos o Rendimientos se aplica automáticamente el filtro de tipo correspondiente (y al volver a tocar la tarjeta activa se quita el filtro), manteniendo visibles los totales del período para cambiar entre etiquetas al instante.'), 1200);
-      } else if (state.autoCheckOta && cleanRepoSlug()) {
-        setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
+      if (state.autoCheckOta && cleanRepoSlug()) {
+        setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2500);
       }
-      setInterval(() => { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); }, 10000);
-      setInterval(() => { if (state.autoCheckOta && cleanRepoSlug()) checkGitHubReleaseOtaUpdate(false); }, 60000);
-      setInterval(() => { processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); }, 300000);
+      setInterval(() => { if (!document.hidden) { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); } }, 45000);
+      setInterval(() => { if (!document.hidden && state.autoCheckOta && cleanRepoSlug()) checkGitHubReleaseOtaUpdate(false); }, 180000);
+      setInterval(() => { if (!document.hidden) { processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); } }, 300000);
       if (window.KronoAppFunctions && typeof window.KronoAppFunctions.flushQueuedCalls === 'function') { window.KronoAppFunctions.flushQueuedCalls(); }
       if (!window.__KRONO_PASTE_SCAN_V6580__) {
         window.__KRONO_PASTE_SCAN_V6580__ = true;
@@ -8547,7 +8659,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
         </div>` : ''}
         ${ui.otaStatusMsg ? `<div class="glass-97 px-4 py-3 rounded-2xl border border-cyan-400/40 text-xs text-cyan-200 flex items-center justify-between gap-2"><span class="break-words flex-1">${escapeAttr(ui.otaStatusMsg)}</span><button onclick="ui.otaStatusMsg='';render();" class="text-slate-400">✕</button></div>` : ''}
-        <div onclick="ui.displayCurrency=ui.displayCurrency==='UYU'?'USD':'UYU';render();" class="spring-card glass-97 krono-hero-card rounded-3xl p-5 sm:p-6 cursor-pointer">
+        <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="ui.displayCurrency=ui.displayCurrency==='UYU'?'USD':'UYU';render();" class="spring-card glass-97 krono-hero-card rounded-3xl p-5 sm:p-6 cursor-pointer">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
               <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">💳 Dinero Corriente (${ui.displayCurrency})</span>
@@ -8643,7 +8755,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <div class="flex justify-between items-center mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white">🏦 Cuentas Activas</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300 whitespace-nowrap">Ver todas →</button></div>
             <div class="krono-recent-scroll space-y-2.5 md:max-h-72 md:overflow-y-auto md:pr-1.5">${state.accounts.map(a => {
               const ys = a.yieldEnabled ? getAccountYieldStats(a, activeMk) : null;
-              return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${a.isSavings ? 'border-violet-400/30' : (a.yieldEnabled ? 'border-emerald-400/25' : 'border-white/10')} flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl shrink-0">${a.icon||'🏦'}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</div><div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-400"><span>${a.currency}</span>${a.isSavings ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-violet-500/20 border border-violet-400/35 text-violet-200">🐷 Ahorro</span>` : ''}${a.yieldEnabled ? `<span class="text-[9px] font-bold mono px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}%</span>` : ''}${a.yieldEnabled && ys ? `<span class="text-emerald-300 font-semibold whitespace-nowrap">Rend.: ${ys.totalYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.totalYield), a.currency)}</span>` : ''}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0 whitespace-nowrap">${formatAccountBalance(a)}</div></div>`;
+              return `<div class="p-3 rounded-2xl bg-slate-950/40 border ${a.isSavings ? 'border-violet-400/30' : (a.yieldEnabled ? 'border-emerald-400/25' : 'border-white/10')} flex justify-between items-center gap-2"><div class="flex items-center gap-2.5 min-w-0"><span class="text-xl shrink-0">${escapeAttr(a.icon||'🏦')}</span><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(a.name)}</div><div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[10px] text-slate-400"><span>${a.currency}</span>${a.isSavings ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-violet-500/20 border border-violet-400/35 text-violet-200">🐷 Ahorro</span>` : ''}${a.yieldEnabled ? `<span class="text-[9px] font-bold mono px-1.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">📈 ${Number(a.yieldAnnualRate || 0).toLocaleString('es-UY', { maximumFractionDigits: 2 })}%</span>` : ''}${a.yieldEnabled && ys ? `<span class="text-emerald-300 font-semibold whitespace-nowrap">Rend.: ${ys.totalYield >= 0 ? '+' : '-'}${formatMoneyExact(Math.abs(ys.totalYield), a.currency)}</span>` : ''}</div></div></div><div class="text-sm font-extrabold mono text-white shrink-0 whitespace-nowrap">${formatAccountBalance(a)}</div></div>`;
             }).join('')}</div>
           </div>
           <div class="glass-97 rounded-3xl p-5 flex flex-col">
@@ -8712,7 +8824,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           <div class="flex justify-between items-center gap-2 mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white truncate">⚡ Movimientos • <span class="text-cyan-300">${formatMonthKeyShort(activeMk)}</span></h3><button onclick="switchTab('movements');" class="text-xs text-cyan-300 whitespace-nowrap shrink-0">Historial completo →</button></div>
           <div class="krono-recent-scroll space-y-2.5 md:max-h-72 md:overflow-y-auto md:pr-1.5">${monthTxs.length ? monthTxs.slice(0, window.innerWidth < 768 ? 8 : monthTxs.length).map(t => {
             const safeTxId = escapeAttr(t.id).replace(/'/g, "\\'");
-            return `<div onclick="openTransactionInMovements('${safeTxId}')" title="Ver y remarcar en Movimientos" class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2 cursor-pointer"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 whitespace-nowrap ${t.type==='yield'?(t.yieldSign===-1?'text-amber-300':'text-teal-300'):(t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300'))}">${t.type==='yield'?((t.yieldSign===-1?'-':'+')+formatMoneyExact(t.amount,t.currency)):((t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-'))+formatMoney(t.amount,t.currency))}</div></div>`;
+            return `<div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="openTransactionInMovements('${safeTxId}')" title="Ver y remarcar en Movimientos" class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2 cursor-pointer"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 whitespace-nowrap ${t.type==='yield'?(t.yieldSign===-1?'text-amber-300':'text-teal-300'):(t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300'))}">${t.type==='yield'?((t.yieldSign===-1?'-':'+')+formatMoneyExact(t.amount,t.currency)):((t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-'))+formatMoney(t.amount,t.currency))}</div></div>`;
           }).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
           ${window.innerWidth < 768 && monthTxs.length > 8 ? `<button type="button" onclick="switchTab('movements');" class="mt-3 w-full py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-cyan-300">Ver los ${monthTxs.length} movimientos →</button>` : ''}
         </div>
@@ -8720,7 +8832,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         })()}
         <div class="glass-97 rounded-3xl p-5">
           <div class="flex justify-between mb-3"><h3 class="text-sm font-extrabold text-white">🎯 Top Presupuestos • <span class="text-cyan-300">${formatMonthKeyShort(activeMk)}</span></h3><button onclick="switchTab('budgets');" class="text-xs text-cyan-300">Administrar →</button></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.budgets.slice(0,4).map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && t.category===bg.name).reduce((s,t) => s + (t.currency==='USD'?t.amount*rate:t.amount), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border border-white/10"><div class="flex justify-between gap-2 text-xs mb-1.5"><span class="font-bold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</span><span class="mono text-slate-300 shrink-0">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} (${pct}%)</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div></div>`; }).join('')}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.budgets.slice(0,4).map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && !isFlowExcludedTx(t) && t.category===bg.name).reduce((s,t) => s + getTxAmountUYU(t), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border border-white/10"><div class="flex justify-between gap-2 text-xs mb-1.5"><span class="font-bold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</span><span class="mono text-slate-300 shrink-0">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} (${pct}%)</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div></div>`; }).join('')}</div>
         </div>
         ${goalsList.length ? `<div class="glass-97 rounded-3xl p-5">
           <div class="flex justify-between items-center mb-3"><h3 class="text-sm font-extrabold text-white">🐷 Metas de Ahorro</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300">Administrar →</button></div>
@@ -8751,15 +8863,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
       render();
     }
 
-    function renderMovementsTab(anim) {
-      const rate = Number(state.exchangeRate) || 41.5;
+    function computeMovementsViewData() {
       const activeMk = ui.selectedMonth || getCurrentMonthKey();
       const useMonth = ui.txFilterMonthMode !== 'all';
+      const q = (ui.txSearch || '').toLowerCase();
       const baseFiltered = state.transactions.filter(t =>
         (!useMonth || getTxMonthKey(t) === activeMk) &&
         (ui.txFilterCurrency === 'all' || t.currency === ui.txFilterCurrency) &&
         (ui.txFilterAccount === 'all' || t.accountId === ui.txFilterAccount || t.toAccountId === ui.txFilterAccount) &&
-        (!ui.txSearch || `${t.title} ${t.category} ${t.accountName}`.toLowerCase().includes(ui.txSearch.toLowerCase()))
+        (!q || `${t.title} ${t.category} ${t.accountName}`.toLowerCase().includes(q))
       );
       const filtered = ui.txFilterType === 'all'
         ? baseFiltered
@@ -8768,13 +8880,79 @@ input[type=number]::-webkit-outer-spin-button:hover {
       let subIncCount = 0, subExpCount = 0, subYieldCount = 0;
       baseFiltered.forEach(t => {
         if (t.type === 'transfer') { subTransferCount++; return; }
-        const v = t.currency === 'USD' ? t.amount * rate : t.amount;
+        const v = getTxAmountUYU(t);
         if (t.type === 'yield') { subYieldUYU += (t.yieldSign === -1 ? -v : v); subYieldCount++; return; }
-        if (t.type === 'income') { subIncUYU += v; subIncCount++; }
-        else { subExpUYU += v; subExpCount++; }
+        if (t.type === 'income') {
+          subIncCount++;
+          if (!isFlowExcludedTx(t)) subIncUYU += v;
+        } else {
+          subExpCount++;
+          if (!isFlowExcludedTx(t)) subExpUYU += v;
+        }
       });
       const subBalanceUYU = subIncUYU - subExpUYU;
       const showYieldCard = subYieldCount > 0 || Math.abs(subYieldUYU) >= 0.01 || ui.txFilterType === 'yield';
+      return { activeMk, useMonth, baseFiltered, filtered, subIncUYU, subExpUYU, subYieldUYU, subBalanceUYU, subTransferCount, subIncCount, subExpCount, subYieldCount, showYieldCard };
+    }
+
+    function renderMovementsSummaryStripHtml(mv) {
+      return `
+            <button type="button" onclick="toggleMovementTypeFilter('income')" title="${ui.txFilterType === 'income' ? 'Quitar filtro de Ingresos' : 'Filtrar solo Ingresos (flujo real, excluye préstamos y retiros de metas)'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${ui.txFilterType === 'income' ? 'bg-emerald-500/18 border-emerald-400/65 shadow-[0_0_16px_-4px_rgba(16,185,129,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-emerald-400/40'}">
+              <div class="flex items-center justify-between gap-1 text-[10px] ${ui.txFilterType === 'income' ? 'text-emerald-200 font-bold' : 'text-slate-400'}">
+                <span class="truncate">Ingresos (${mv.subIncCount})</span>
+                ${ui.txFilterType === 'income' ? '<span class="shrink-0 text-emerald-300">✓</span>' : ''}
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold mono text-emerald-300 mt-0.5 whitespace-nowrap truncate">+${formatMoney(mv.subIncUYU, 'UYU')}</div>
+            </button>
+            <button type="button" onclick="toggleMovementTypeFilter('expense')" title="${ui.txFilterType === 'expense' ? 'Quitar filtro de Gastos' : 'Filtrar solo Gastos (flujo real, sin doble conteo de pagos de tarjeta ni ahorros)'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${ui.txFilterType === 'expense' ? 'bg-rose-500/18 border-rose-400/65 shadow-[0_0_16px_-4px_rgba(244,63,94,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-rose-400/40'}">
+              <div class="flex items-center justify-between gap-1 text-[10px] ${ui.txFilterType === 'expense' ? 'text-rose-200 font-bold' : 'text-slate-400'}">
+                <span class="truncate">Gastos (${mv.subExpCount})</span>
+                ${ui.txFilterType === 'expense' ? '<span class="shrink-0 text-rose-300">✓</span>' : ''}
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold mono text-rose-300 mt-0.5 whitespace-nowrap truncate">-${formatMoney(mv.subExpUYU, 'UYU')}</div>
+            </button>
+            <button type="button" onclick="${mv.showYieldCard ? "toggleMovementTypeFilter('yield')" : "if(ui.txFilterType!=='all'){ui.txFilterType='all';render();}"}" title="${mv.showYieldCard ? (ui.txFilterType === 'yield' ? 'Quitar filtro de Rendimientos' : 'Filtrar solo Rendimientos') : 'Ver todos los movimientos'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${mv.showYieldCard && ui.txFilterType === 'yield' ? 'bg-teal-500/18 border-teal-400/65 shadow-[0_0_16px_-4px_rgba(20,184,166,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-teal-400/40'}">
+              <div class="flex items-center justify-between gap-1 text-[10px] ${mv.showYieldCard && ui.txFilterType === 'yield' ? 'text-teal-200 font-bold' : 'text-slate-400'}">
+                <span class="truncate">${mv.showYieldCard ? `Rendimientos (${mv.subYieldCount})` : 'Balance'}</span>
+                ${mv.showYieldCard && ui.txFilterType === 'yield' ? '<span class="shrink-0 text-teal-300">✓</span>' : ''}
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold mono whitespace-nowrap truncate ${mv.showYieldCard ? (mv.subYieldUYU >= 0 ? 'text-teal-300' : 'text-amber-300') : (mv.subBalanceUYU >= 0 ? 'text-cyan-300' : 'text-amber-300')} mt-0.5">${mv.showYieldCard ? ((mv.subYieldUYU >= 0 ? '+' : '-') + formatMoneyExact(Math.abs(mv.subYieldUYU), 'UYU')) : ((mv.subBalanceUYU >= 0 ? '+' : '') + formatMoney(mv.subBalanceUYU, 'UYU'))}</div>
+            </button>`;
+    }
+
+    function renderMovementsListItemsHtml(filtered) {
+      const dupTxIdSet = new Set();
+      detectExactDuplicateTransactions(DUPLICATE_TX_WINDOW_MS).forEach(d => {
+        if (!d.alreadyReviewed) { dupTxIdSet.add(String(d.tx.id)); dupTxIdSet.add(String(d.originalTx.id)); }
+      });
+      return filtered.length ? filtered.map(t => {
+        const isTr = t.type === 'transfer';
+        const isY = t.type === 'yield';
+        const isHi = ui.highlightedTxId && String(ui.highlightedTxId) === String(t.id);
+        const isDup = dupTxIdSet.has(String(t.id));
+        const borderCls = isHi ? 'krono-tx-highlight border-cyan-300' : (isDup ? 'border-rose-400/45' : (isY ? 'border-teal-400/30' : (isTr ? 'border-cyan-400/20' : 'border-white/10')));
+        const amtCls = isY ? (t.yieldSign === -1 ? 'text-amber-300' : 'text-teal-300') : (t.type === 'income' ? 'text-emerald-300' : (isTr ? 'text-cyan-300' : 'text-rose-300'));
+        const amtText = isY ? ((t.yieldSign === -1 ? '-' : '+') + formatMoneyExact(t.amount, t.currency)) : ((t.type === 'income' ? '+' : (isTr ? '⇄ ' : '-')) + formatMoney(t.amount, t.currency));
+        return `<div data-tx-id="${escapeAttr(t.id)}" class="p-3.5 rounded-2xl bg-slate-950/40 border ${borderCls} flex justify-between items-center gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5 min-w-0"><span class="text-sm font-bold text-white truncate">${escapeAttr(t.title)}</span>${isHi ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-cyan-400/25 border border-cyan-300/60 text-cyan-100 shrink-0">📍 Seleccionado</span>' : ''}${isDup ? '<button type="button" onclick="openNotificationsModal(\'active\')" title="Ver detalle de posible duplicado" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/45 text-rose-200 shrink-0">⚠️ Posible duplicado</button>' : ''}${isY ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/35 text-teal-200 shrink-0">${t.isYieldAdjustment ? 'Ajuste' : 'Rendimiento'}</span>` : ''}</div><div class="text-[11px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-extrabold mono ${amtCls}">${amtText}</span>${(!isTr && !isY) ? `<button type="button" onclick="openEditTransactionModal('${t.id}')" title="Modificar movimiento" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-[11px] text-cyan-200 font-bold">✏️</button>` : ''}<button type="button" onclick="deleteTransaction('${t.id}')" title="${isTr ? 'Deshacer transferencia' : 'Eliminar movimiento de la cuenta'}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-[11px] text-rose-200 font-bold">${isTr ? '↩️' : '🗑️'}</button></div></div>`;
+      }).join('') : '<div class="text-xs text-slate-400 py-8 text-center">Sin resultados para este filtro.</div>';
+    }
+
+    function updateMovementsLiveSearch(val) {
+      ui.txSearch = val;
+      const mv = computeMovementsViewData();
+      const sumEl = document.getElementById('krono-mov-summary-strip');
+      const listEl = document.getElementById('krono-mov-list-box');
+      if (sumEl && listEl) {
+        sumEl.innerHTML = renderMovementsSummaryStripHtml(mv);
+        listEl.innerHTML = renderMovementsListItemsHtml(mv.filtered);
+      } else {
+        render();
+      }
+    }
+
+    function renderMovementsTab(anim) {
+      const mv = computeMovementsViewData();
+      const { activeMk, useMonth, filtered } = mv;
       const recList = Array.isArray(state.recurringExpenses) ? state.recurringExpenses.slice().sort((a, b) => {
         const aPaid = Array.isArray(a.paidMonths) && a.paidMonths.includes(activeMk) ? 1 : 0;
         const bPaid = Array.isArray(b.paidMonths) && b.paidMonths.includes(activeMk) ? 1 : 0;
@@ -8794,42 +8972,19 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="openNewTxModal(false)" class="spring-btn px-3.5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
-              <button type="button" onclick="openBulkImportModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/45 text-violet-200 font-bold text-xs">📄 Importar Resumen</button>
-              <button type="button" onclick="openEditRepairModal()" title="Revisar historial de ediciones previas en GitHub y corregir reversiones de saldo faltantes" class="spring-btn px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-bold text-xs">🛠️ Ediciones</button>
+              <button type="button" onclick="openBulkImportModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/45 text-violet-200 font-bold text-xs">📄 Importar</button>
               <button type="button" onclick="exportMonthlyPdfReport('${activeMk}')" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-white font-bold text-xs">🖨️ PDF</button>
               <button onclick="exportTransactionsCSV()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-white font-bold text-xs">📥 .CSV</button>
               <button onclick="clearAllTransactions()" class="spring-btn px-3 py-2 rounded-xl bg-rose-500/20 text-rose-200 font-bold text-xs">🗑️ Vaciar</button>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
-            <input id="tx-search-input" type="text" placeholder="Buscar concepto, categoría o cuenta..." value="${escapeAttr(ui.txSearch)}" oninput="ui.txSearch=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="tx-search-input" type="text" placeholder="Buscar concepto, categoría o cuenta..." value="${escapeAttr(ui.txSearch)}" oninput="updateMovementsLiveSearch(this.value);" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
             <select onchange="ui.txFilterType=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterType==='all'?'selected':''}>Todos los tipos</option><option value="expense" ${ui.txFilterType==='expense'?'selected':''}>Gastos</option><option value="income" ${ui.txFilterType==='income'?'selected':''}>Ingresos</option><option value="transfer" ${ui.txFilterType==='transfer'?'selected':''}>⇄ Transferencias</option><option value="yield" ${ui.txFilterType==='yield'?'selected':''}>📈 Rendimientos</option></select>
             <select onchange="ui.txFilterCurrency=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterCurrency==='all'?'selected':''}>Todas monedas</option><option value="UYU" ${ui.txFilterCurrency==='UYU'?'selected':''}>UYU</option><option value="USD" ${ui.txFilterCurrency==='USD'?'selected':''}>USD</option></select>
             <select onchange="ui.txFilterAccount=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterAccount==='all'?'selected':''}>Todas cuentas</option>${state.accounts.map(a => `<option value="${a.id}" ${ui.txFilterAccount===a.id?'selected':''}>${escapeAttr(a.name)}</option>`).join('')}</select>
           </div>
-          <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
-            <button type="button" onclick="toggleMovementTypeFilter('income')" title="${ui.txFilterType === 'income' ? 'Quitar filtro de Ingresos' : 'Filtrar solo Ingresos'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${ui.txFilterType === 'income' ? 'bg-emerald-500/18 border-emerald-400/65 shadow-[0_0_16px_-4px_rgba(16,185,129,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-emerald-400/40'}">
-              <div class="flex items-center justify-between gap-1 text-[10px] ${ui.txFilterType === 'income' ? 'text-emerald-200 font-bold' : 'text-slate-400'}">
-                <span class="truncate">Ingresos (${subIncCount})</span>
-                ${ui.txFilterType === 'income' ? '<span class="shrink-0 text-emerald-300">✓</span>' : ''}
-              </div>
-              <div class="text-xs sm:text-sm font-extrabold mono text-emerald-300 mt-0.5 whitespace-nowrap truncate">+${formatMoney(subIncUYU, 'UYU')}</div>
-            </button>
-            <button type="button" onclick="toggleMovementTypeFilter('expense')" title="${ui.txFilterType === 'expense' ? 'Quitar filtro de Gastos' : 'Filtrar solo Gastos'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${ui.txFilterType === 'expense' ? 'bg-rose-500/18 border-rose-400/65 shadow-[0_0_16px_-4px_rgba(244,63,94,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-rose-400/40'}">
-              <div class="flex items-center justify-between gap-1 text-[10px] ${ui.txFilterType === 'expense' ? 'text-rose-200 font-bold' : 'text-slate-400'}">
-                <span class="truncate">Gastos (${subExpCount})${subTransferCount ? ' · ' + subTransferCount + ' tr.' : ''}</span>
-                ${ui.txFilterType === 'expense' ? '<span class="shrink-0 text-rose-300">✓</span>' : ''}
-              </div>
-              <div class="text-xs sm:text-sm font-extrabold mono text-rose-300 mt-0.5 whitespace-nowrap truncate">-${formatMoney(subExpUYU, 'UYU')}</div>
-            </button>
-            <button type="button" onclick="${showYieldCard ? "toggleMovementTypeFilter('yield')" : "if(ui.txFilterType!=='all'){ui.txFilterType='all';render();}"}" title="${showYieldCard ? (ui.txFilterType === 'yield' ? 'Quitar filtro de Rendimientos' : 'Filtrar solo Rendimientos') : 'Ver todos los movimientos'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${showYieldCard && ui.txFilterType === 'yield' ? 'bg-teal-500/18 border-teal-400/65 shadow-[0_0_16px_-4px_rgba(20,184,166,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-teal-400/40'}">
-              <div class="flex items-center justify-between gap-1 text-[10px] ${showYieldCard && ui.txFilterType === 'yield' ? 'text-teal-200 font-bold' : 'text-slate-400'}">
-                <span class="truncate">${showYieldCard ? `Rendimientos (${subYieldCount})` : 'Balance'}</span>
-                ${showYieldCard && ui.txFilterType === 'yield' ? '<span class="shrink-0 text-teal-300">✓</span>' : ''}
-              </div>
-              <div class="text-xs sm:text-sm font-extrabold mono whitespace-nowrap truncate ${showYieldCard ? (subYieldUYU >= 0 ? 'text-teal-300' : 'text-amber-300') : (subBalanceUYU >= 0 ? 'text-cyan-300' : 'text-amber-300')} mt-0.5">${showYieldCard ? ((subYieldUYU >= 0 ? '+' : '-') + formatMoneyExact(Math.abs(subYieldUYU), 'UYU')) : ((subBalanceUYU >= 0 ? '+' : '') + formatMoney(subBalanceUYU, 'UYU'))}</div>
-            </button>
-          </div>
+          <div id="krono-mov-summary-strip" class="grid grid-cols-3 gap-2 pt-1 text-xs">${renderMovementsSummaryStripHtml(mv)}</div>
         </div>
         ${recList.length && ui.showMovementsRecurring ? `<div class="glass-97 rounded-3xl p-5 flex flex-col">
           <div class="flex flex-wrap justify-between items-center gap-2 mb-3 shrink-0">
@@ -8861,22 +9016,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>`;
           }).join('')}</div>
         </div>` : ''}
-        <div class="glass-97 rounded-3xl p-5 space-y-2.5">${(() => {
-          const dupTxIdSet = new Set();
-          detectExactDuplicateTransactions(DUPLICATE_TX_WINDOW_MS).forEach(d => {
-            if (!d.alreadyReviewed) { dupTxIdSet.add(String(d.tx.id)); dupTxIdSet.add(String(d.originalTx.id)); }
-          });
-          return filtered.length ? filtered.map(t => {
-            const isTr = t.type === 'transfer';
-            const isY = t.type === 'yield';
-            const isHi = ui.highlightedTxId && String(ui.highlightedTxId) === String(t.id);
-            const isDup = dupTxIdSet.has(String(t.id));
-            const borderCls = isHi ? 'krono-tx-highlight border-cyan-300' : (isDup ? 'border-rose-400/45' : (isY ? 'border-teal-400/30' : (isTr ? 'border-cyan-400/20' : 'border-white/10')));
-            const amtCls = isY ? (t.yieldSign === -1 ? 'text-amber-300' : 'text-teal-300') : (t.type === 'income' ? 'text-emerald-300' : (isTr ? 'text-cyan-300' : 'text-rose-300'));
-            const amtText = isY ? ((t.yieldSign === -1 ? '-' : '+') + formatMoneyExact(t.amount, t.currency)) : ((t.type === 'income' ? '+' : (isTr ? '⇄ ' : '-')) + formatMoney(t.amount, t.currency));
-            return `<div data-tx-id="${escapeAttr(t.id)}" class="p-3.5 rounded-2xl bg-slate-950/40 border ${borderCls} flex justify-between items-center gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5 min-w-0"><span class="text-sm font-bold text-white truncate">${escapeAttr(t.title)}</span>${isHi ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-cyan-400/25 border border-cyan-300/60 text-cyan-100 shrink-0">📍 Seleccionado</span>' : ''}${isDup ? '<button type="button" onclick="openNotificationsModal(\'active\')" title="Ver detalle de posible duplicado" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/45 text-rose-200 shrink-0">⚠️ Posible duplicado</button>' : ''}${isY ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/35 text-teal-200 shrink-0">${t.isYieldAdjustment ? 'Ajuste' : 'Rendimiento'}</span>` : ''}</div><div class="text-[11px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-extrabold mono ${amtCls}">${amtText}</span>${(!isTr && !isY) ? `<button type="button" onclick="openEditTransactionModal('${t.id}')" title="Modificar movimiento" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-[11px] text-cyan-200 font-bold">✏️</button>` : ''}<button type="button" onclick="deleteTransaction('${t.id}')" title="${isTr ? 'Deshacer transferencia' : 'Eliminar movimiento de la cuenta'}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-[11px] text-rose-200 font-bold">${isTr ? '↩️' : '🗑️'}</button></div></div>`;
-          }).join('') : '<div class="text-xs text-slate-400 py-8 text-center">Sin resultados para este filtro.</div>';
-        })()}</div>
+        <div id="krono-mov-list-box" class="glass-97 rounded-3xl p-5 space-y-2.5">${renderMovementsListItemsHtml(filtered)}</div>
       </div>`;
     }
 
@@ -8914,7 +9054,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <div class="mb-3 space-y-1.5">
               <div class="flex justify-between items-center gap-2">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="text-2xl shrink-0">${a.icon||'🏦'}</span>
+                  <span class="text-2xl shrink-0">${escapeAttr(a.icon||'🏦')}</span>
                   <div class="min-w-0">
                     <div class="text-base font-extrabold text-white truncate">${escapeAttr(a.name)}</div>
                     ${(!a.yieldEnabled && !a.isSavings) ? `<div class="text-xs text-cyan-300 mono">${a.currency}</div>` : ''}
@@ -8947,7 +9087,6 @@ input[type=number]::-webkit-outer-spin-button:hover {
               ${a.yieldEnabled ? `<button onclick="openReconcileYieldModal('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold">🎯 Conciliar saldo</button>` : ''}
               <button onclick="openEditAccountModal('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-bold">${a.yieldEnabled ? '⚙️ Tasa / Editar' : '⚙️ Editar'}</button>
               <button onclick="editAccountBalance('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Ajustar</button>
-              <button onclick="renameAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Renombrar</button>
               <button onclick="resetSingleAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200">$ 0</button>
               <button onclick="deleteAccount('${a.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button>
             </div>
@@ -9007,7 +9146,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <button onclick="ui.showNewBudgetModal=true;render();" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nueva</button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.budgets.map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && t.category===bg.name).reduce((s,t) => s + (t.currency==='USD'?t.amount*rate:t.amount), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between mb-2"><div class="text-base font-extrabold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</div><span class="text-xs font-bold mono ${pct>=90?'text-rose-300':'text-cyan-300'}">${pct}%</span></div><div class="text-xs text-slate-300 mono mb-3">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} <span class="text-[10px] text-slate-400">(${formatMonthKeyShort(activeMk)})</span></div><div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div><div class="flex gap-2 text-xs"><button onclick="editBudgetLimit('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Editar Tope</button><button onclick="deleteBudgetCategory('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`; }).join('')}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.budgets.map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && !isFlowExcludedTx(t) && t.category===bg.name).reduce((s,t) => s + getTxAmountUYU(t), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between mb-2"><div class="text-base font-extrabold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</div><span class="text-xs font-bold mono ${pct>=90?'text-rose-300':'text-cyan-300'}">${pct}%</span></div><div class="text-xs text-slate-300 mono mb-3">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} <span class="text-[10px] text-slate-400">(${formatMonthKeyShort(activeMk)})</span></div><div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div><div class="flex gap-2 text-xs"><button onclick="editBudgetLimit('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Editar Tope</button><button onclick="deleteBudgetCategory('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`; }).join('')}</div>
       </div>`;
     }
 
@@ -9206,6 +9345,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             ${instCount > 1 ? `<div class="text-[11px] text-slate-300 mb-2 flex flex-wrap justify-between gap-2 bg-slate-950/50 border border-white/10 rounded-xl px-3 py-1.5"><span>Próxima cuota: <strong class="mono text-amber-200">#${nextInstNum} de ${instCount}</strong></span><span>Quedan: <strong class="mono text-cyan-200">${remInst} ${remInst === 1 ? 'cuota' : 'cuotas'}</strong></span></div>
             <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden mb-3"><div class="h-full rounded-full bg-cyan-400" style="width:${pctPaid}%"></div></div>` : ''}
+            ${Array.isArray(d.partialPayments) && d.partialPayments.length ? `<div class="mb-2.5 p-2.5 rounded-xl bg-violet-500/8 border border-violet-400/20 space-y-1 text-[10px]">
+              <div class="font-bold text-violet-200">💵 Abonos parciales (${d.partialPayments.length})</div>
+              ${d.partialPayments.slice(0, 3).map(pp => `<div class="flex justify-between gap-2 text-slate-300"><span class="truncate">${escapeAttr(pp.note || 'Abono')} · ${formatTxDateDisplay(new Date(pp.timestamp || Date.now()))}</span><span class="mono font-bold text-emerald-300 shrink-0">${formatMoney(pp.amount, pp.currency || d.currency)}</span></div>`).join('')}
+            </div>` : ''}
             ${d.notes ? `<div class="text-xs text-slate-400 mb-3 break-words">${escapeAttr(d.notes)}</div>` : '<div class="mb-2"></div>'}
             <div class="flex flex-wrap gap-2 pt-3 border-t border-white/10 text-xs">
               ${!isSettled && instCount > 1 ? `<button onclick="payNextDebtInstallment('${d.id}', true)" class="spring-btn px-3 py-1.5 rounded-xl bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-bold">💳 Pagar/Cobrar Cuota #${nextInstNum} (${formatMoney(instVal, d.currency)})</button>` : ''}
@@ -9224,30 +9367,52 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
     function renderSettingsTab(anim) {
       const ver = getCurrentInstalledVersion();
+      const extHist = Array.isArray(state.externalCommandHistory) ? state.externalCommandHistory : [];
+      const activeGhTk = getActiveGitHubToken();
       return `<div class="space-y-5 ${anim}">
         <div class="glass-97 rounded-3xl p-6 border-2 border-violet-400/50 space-y-3">
-          <div class="flex flex-wrap justify-between gap-2"><div><div class="text-xs font-bold uppercase text-violet-300">🤖 Puente Google Tasks (Gemini Android)</div><h2 class="text-lg font-extrabold text-white">URL Actualizada y Sincronizada</h2></div><span class="text-xs px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200 mono">${ui.bridgeDiagnostic}</span></div>
+          <div class="flex flex-wrap justify-between gap-2"><div><div class="text-xs font-bold uppercase text-violet-300">🤖 Puente Google Tasks (Gemini Android)</div><h2 class="text-lg font-extrabold text-white">URL Actualizada y Sincronizada</h2></div><span class="text-xs px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200 mono">${escapeAttr(ui.bridgeDiagnostic)}</span></div>
           <p class="text-xs text-slate-300">Decile a Gemini: <strong class="text-emerald-300">"Agregá una tarea: me ingresaron 5,000 pesos"</strong> o <strong class="text-rose-300">"Agregá una tarea: gasté $ 200"</strong>.</p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input type="text" value="${escapeAttr(state.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL)}" onchange="state.cloudWebhookUrl=this.value.trim();saveState(true,true);pullFromCloudBridge(true);" class="flex-1 bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
             <button onclick="pullFromCloudBridge(true)" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs shrink-0">🔄 Cosechar Tareas</button>
-            <button type="button" onclick="copyAppsScriptBridgeV6593()" title="Copia el código actualizado de Google Apps Script con horario real de tareas y trigger diario de rendimientos" class="spring-btn px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-xs shrink-0">📋 Script v6.5.93</button>
+            <button type="button" onclick="copyAppsScriptBridgeV660()" title="Copia el código actualizado v6.6.0 con almacenamiento en Google Drive (sin límite de 9 KB)" class="spring-btn px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-xs shrink-0">📋 Script v6.6.0</button>
           </div>
+          ${extHist.length ? `<details class="pt-2 border-t border-white/10 text-xs">
+            <summary class="cursor-pointer text-[11px] font-bold text-violet-200 select-none">🕒 Últimos comandos procesados desde Google Tasks (${extHist.length})</summary>
+            <div class="mt-2 space-y-1 max-h-36 overflow-y-auto krono-box-scroll pr-1">
+              ${extHist.map(h => `<div class="flex justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/55 border border-white/10 text-[11px]"><span class="text-slate-200 truncate">🤖 ${escapeAttr(h.command || '')}</span><span class="mono text-[10px] text-slate-400 shrink-0">${escapeAttr(h.date || '')}</span></div>`).join('')}
+            </div>
+          </details>` : ''}
           <div class="pt-2 border-t border-white/10 space-y-1.5">
-            <label class="text-[11px] font-bold text-cyan-300 block">🧠 Intérprete IA Gemini (opcional — sin reglas fijas)</label>
-            <input type="password" placeholder="Pegá tu Gemini API Key para interpretar frases con IA..." value="${escapeAttr(state.geminiApiKey || '')}" onchange="const k=this.value.trim(); state.geminiApiKey=k; if(k) localStorage.setItem('KRONO_GEMINI_API_KEY',k); else localStorage.removeItem('KRONO_GEMINI_API_KEY'); saveState(false,false);" class="w-full bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+            <label class="text-[11px] font-bold text-cyan-300 block">🧠 Gemini API Key (solo local en este dispositivo)</label>
+            <input type="password" placeholder="Pegá tu Gemini API Key para interpretar frases, tickets y análisis IA..." value="${escapeAttr(state.geminiApiKey || '')}" onchange="const k=this.value.trim(); state.geminiApiKey=k; if(k) localStorage.setItem('KRONO_GEMINI_API_KEY',k); else localStorage.removeItem('KRONO_GEMINI_API_KEY'); saveState(false,false);" class="w-full bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
             <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
-              <span>Modo 100% IA Gemini: interpreta y ejecuta tus comandos exclusivamente mediante la API de Gemini.</span>
-              <span class="mono px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">${escapeAttr(ui.lastInterpreterMode || (state.geminiApiKey ? '🧠 IA Gemini lista' : '⚙️ Parámetros locales'))}</span>
+              <span>Se guarda únicamente en tu navegador local y nunca se sube a GitHub.</span>
+              <span class="mono px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">${escapeAttr(ui.lastInterpreterMode || (state.geminiApiKey ? '🧠 IA Gemini lista' : '⚠️ Falta API Key'))}</span>
             </div>
           </div>
         </div>
         <div class="glass-97 rounded-3xl p-6 border-2 border-emerald-400/40 space-y-3">
-          <div class="flex flex-wrap justify-between gap-2"><div><div class="text-xs font-bold uppercase text-emerald-300">☁️ Sincronización PC ↔ Celular</div><h2 class="text-lg font-extrabold text-white">Código: <span class="mono text-emerald-300">${escapeAttr(state.syncCode)}</span></h2></div><span class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 mono">${ui.syncStatusText}</span></div>
+          <div class="flex flex-wrap justify-between gap-2"><div><div class="text-xs font-bold uppercase text-emerald-300">☁️ Sincronización PC ↔ Celular (GitHub)</div><h2 class="text-lg font-extrabold text-white">Código: <span class="mono text-emerald-300">${escapeAttr(state.syncCode)}</span></h2></div><span class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 mono">${escapeAttr(ui.syncStatusText)}</span></div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <input type="text" value="${escapeAttr(state.syncCode)}" onchange="state.syncCode=this.value.trim().toUpperCase();saveState(false,false);pullStateFromGitHubCloud(true);" class="bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
-            <div class="flex gap-2"><button onclick="pullStateFromGitHubCloud(true)" class="spring-btn flex-1 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">🔄 Descargar</button><button onclick="pushStateToGitHubCloud(true)" class="spring-btn flex-1 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-extrabold text-xs">☁️ Subir</button></div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 block mb-1">Código de sincronización</label>
+              <input type="text" value="${escapeAttr(state.syncCode)}" onchange="state.syncCode=this.value.trim().toUpperCase();saveState(false,false);pullStateFromGitHubCloud(true);" class="w-full bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+            </div>
+            <div class="flex items-end gap-2"><button onclick="pullStateFromGitHubCloud(true)" class="spring-btn flex-1 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">🔄 Descargar</button><button onclick="pushStateToGitHubCloud(true)" class="spring-btn flex-1 py-2 rounded-xl bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 font-extrabold text-xs">☁️ Subir</button></div>
           </div>
+          <div class="pt-2 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 block mb-1">Repositorio GitHub (usuario/repo)</label>
+              <input type="text" value="${escapeAttr(state.githubRepo || DEFAULT_GH_REPO)}" onchange="state.githubRepo=this.value.trim();saveState(false,false);" class="w-full bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-emerald-300 block mb-1">🔐 GitHub Token personal (solo local)</label>
+              <input type="password" placeholder="ghp_... (requerido para subir cambios y publicar OTA)" value="${escapeAttr(activeGhTk)}" onchange="const t=this.value.trim(); state.githubToken=t; if(t) localStorage.setItem('KRONO_GH_TOKEN',t); else localStorage.removeItem('KRONO_GH_TOKEN'); saveState(false,false);" class="w-full bg-slate-950/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+            </div>
+          </div>
+          ${!activeGhTk ? '<div class="text-[10px] text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2">ℹ️ Pegá tu GitHub Personal Access Token (con permiso <strong>repo</strong>) para habilitar la subida automática a GitHub. El token queda solo en este dispositivo.</div>' : ''}
         </div>
         <div class="glass-97 rounded-3xl p-6 border-2 border-cyan-400/40 space-y-3">
           <div class="flex flex-wrap justify-between gap-2"><div><div class="text-xs font-bold uppercase text-cyan-300">🏷️ Motor OTA GitHub Releases</div><h2 class="text-xl font-extrabold text-white">Versión: <span class="mono text-cyan-300">v${ver}</span></h2></div><label class="flex items-center gap-2 text-xs text-slate-200"><input type="checkbox" ${state.autoCheckOta?'checked':''} onchange="state.autoCheckOta=this.checked;saveState(false,false);" class="accent-cyan-400" /> Auto-OTA</label></div>
@@ -9262,13 +9427,25 @@ input[type=number]::-webkit-outer-spin-button:hover {
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="glass-97 rounded-3xl p-5 space-y-3">
             <h3 class="text-sm font-extrabold text-white">⚙️ Preferencias</h3>
-            <input type="number" step="0.1" value="${state.exchangeRate}" onchange="state.exchangeRate=parseFloat(this.value)||41.5;saveState(true,true);" class="w-full bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
-            <select onchange="state.defaultCurrency=this.value;ui.displayCurrency=this.value;saveState(true,true);" class="w-full bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="UYU" ${state.defaultCurrency==='UYU'?'selected':''}>UYU ($)</option><option value="USD" ${state.defaultCurrency==='USD'?'selected':''}>USD (US$)</option></select>
-            <label class="flex items-center gap-2 text-xs text-slate-200"><input type="checkbox" ${state.ttsEnabled?'checked':''} onchange="state.ttsEnabled=this.checked;saveState(false,false);" class="accent-cyan-400" /> Voz TTS</label>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 block mb-1">Cotización de referencia (1 USD → $ UYU)</label>
+              <input type="number" step="0.1" value="${state.exchangeRate}" onchange="state.exchangeRate=parseFloat(this.value)||41.5;saveState(true,true);" class="w-full bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-slate-400 block mb-1">Moneda principal por defecto</label>
+              <select onchange="state.defaultCurrency=this.value;ui.displayCurrency=this.value;saveState(true,true);" class="w-full bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="UYU" ${state.defaultCurrency==='UYU'?'selected':''}>UYU ($)</option><option value="USD" ${state.defaultCurrency==='USD'?'selected':''}>USD (US$)</option></select>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-200 pt-1"><input type="checkbox" ${state.ttsEnabled?'checked':''} onchange="state.ttsEnabled=this.checked;saveState(false,false);" class="accent-cyan-400" /> Voz TTS (lectura de respuestas)</label>
           </div>
           <div class="glass-97 rounded-3xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">🗄️ Respaldo</h3>
-            <div class="flex flex-wrap gap-2"><button onclick="exportBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-cyan-500/20 text-cyan-200 font-bold text-xs">📤 Exportar</button><button onclick="importBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-violet-500/20 text-violet-200 font-bold text-xs">📥 Importar</button><button onclick="wipeAllAndStartFresh()" class="spring-btn px-3 py-2 rounded-xl bg-amber-500/20 text-amber-200 font-bold text-xs">🧹 Desde Cero</button><button onclick="restoreDemoData()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">🔄 Demo</button></div>
+            <h3 class="text-sm font-extrabold text-white">🗄️ Respaldo y Diagnóstico</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-cyan-500/20 text-cyan-200 font-bold text-xs">📤 Exportar</button>
+              <button onclick="importBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-violet-500/20 text-violet-200 font-bold text-xs">📥 Importar</button>
+              <button type="button" onclick="openEditRepairModal()" class="spring-btn px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-200 font-bold text-xs">🛠️ Ediciones GitHub</button>
+              <button onclick="wipeAllAndStartFresh()" class="spring-btn px-3 py-2 rounded-xl bg-amber-500/20 text-amber-200 font-bold text-xs">🧹 Desde Cero</button>
+              <button onclick="restoreDemoData()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">🔄 Demo</button>
+            </div>
           </div>
         </div>
       </div>`;
@@ -9287,7 +9464,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
     function syncFloatingVoiceButton() {
       const existing = document.getElementById('krono-voice-fab');
-      const shouldShow = (typeof ui !== 'undefined' && ui.activeTab === 'dashboard' && !ui.showOtaModal && !ui.showNewTxModal && !ui.showNewAccountModal && !ui.showTransferModal && !ui.showNewDebtModal && !ui.showNewCardModal && !ui.showNewBudgetModal && !ui.showNewRecurringModal && !ui.showPayCardClosingModal && !ui.showNewGoalModal && !ui.showGoalContribModal && !ui.showPartialPayModal && !ui.showBulkImportModal && !ui.editingTxId && !ui.showEditDebtModal && !ui.showEditCardModal && !ui.confirmModal && !ui.inputModal && !ui.showVoiceWidgetOverlay);
+      const shouldShow = (typeof ui !== 'undefined' && ui.activeTab === 'dashboard' && !getActiveModalKey());
       if (!shouldShow) {
         if (existing) existing.remove();
         return;
@@ -9381,7 +9558,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                   <nav id="krono-desk-nav" class="space-y-1.5"></nav>
                 </div>
                 <div class="space-y-2.5 pt-3.5 border-t border-white/10">
-                  <div onclick="copySyncCodeToClipboard()" title="Copiar código de sincronización" class="krono-sync-box rounded-2xl bg-slate-950/50 border border-white/10 px-3 py-2.5 space-y-1.5 cursor-pointer">
+                  <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="copySyncCodeToClipboard()" title="Copiar código de sincronización" class="krono-sync-box rounded-2xl bg-slate-950/50 border border-white/10 px-3 py-2.5 space-y-1.5 cursor-pointer">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-[9px] uppercase tracking-wider text-slate-400 font-bold whitespace-nowrap">Código Sync</span>
                       <span id="krono-desk-sync-status" class="text-[10px] mono px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 truncate max-w-[130px]">${ui.syncStatusText}</span>
@@ -9444,8 +9621,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       const modalsLayerEl = document.getElementById('krono-modals-layer');
       if (modalsLayerEl) modalsLayerEl.innerHTML = `
-        ${ui.inputModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="submitInputModal(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${ui.inputModal.title}</h3><label class="text-xs text-slate-300 block">${ui.inputModal.label}</label><input id="krono-input-modal-field" type="${ui.inputModal.inputType}" ${ui.inputModal.inputType==='number'?'step="any"':''} required value="${escapeAttr(ui.inputModal.value)}" placeholder="${escapeAttr(ui.inputModal.placeholder)}" class="w-full bg-slate-950/80 border border-cyan-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white ${ui.inputModal.inputType==='number'?'mono':''} focus:outline-none focus:border-cyan-400" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300 hover:text-white">Cancelar</button><button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
-        ${ui.confirmModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${ui.confirmModal.danger ? 'border-rose-400/50' : 'border-cyan-400/50'} space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${ui.confirmModal.title}</h3><p class="text-xs text-slate-300 leading-relaxed">${ui.confirmModal.message}</p><div class="flex justify-end gap-2 pt-3"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">${ui.confirmModal.cancelText || 'Cancelar'}</button><button type="button" onclick="executeConfirmModal()" class="spring-btn px-5 py-2 rounded-xl ${ui.confirmModal.danger ? 'bg-rose-500 text-white' : 'bg-cyan-400 text-slate-950'} font-extrabold text-xs">${ui.confirmModal.confirmText || 'Confirmar'}</button></div></div></div>` : ''}
+        ${ui.inputModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="submitInputModal(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${escapeAttr(ui.inputModal.title)}</h3><label class="text-xs text-slate-300 block">${escapeAttr(ui.inputModal.label)}</label><input id="krono-input-modal-field" type="${ui.inputModal.inputType}" ${ui.inputModal.inputType==='number'?'step="any"':''} required value="${escapeAttr(ui.inputModal.value)}" placeholder="${escapeAttr(ui.inputModal.placeholder)}" class="w-full bg-slate-950/80 border border-cyan-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white ${ui.inputModal.inputType==='number'?'mono':''} focus:outline-none focus:border-cyan-400" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300 hover:text-white">Cancelar</button><button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
+        ${ui.confirmModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${ui.confirmModal.danger ? 'border-rose-400/50' : 'border-cyan-400/50'} space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${escapeAttr(ui.confirmModal.title)}</h3><p class="text-xs text-slate-300 leading-relaxed">${escapeAttr(ui.confirmModal.message)}</p><div class="flex justify-end gap-2 pt-3"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">${escapeAttr(ui.confirmModal.cancelText || 'Cancelar')}</button><button type="button" onclick="executeConfirmModal()" class="spring-btn px-5 py-2 rounded-xl ${ui.confirmModal.danger ? 'bg-rose-500 text-white' : 'bg-cyan-400 text-slate-950'} font-extrabold text-xs">${escapeAttr(ui.confirmModal.confirmText || 'Confirmar')}</button></div></div></div>` : ''}
         ${ui.showOtaModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-xl rounded-3xl p-5 border-2 border-cyan-400/50 krono-modal-card${modalAnimClass}"><div class="flex justify-between mb-2"><h3 class="text-base font-extrabold text-white">🚀 Actualizador OTA</h3><span class="text-xs mono text-cyan-300">v${ver}</span></div><input id="ota-release-notes" type="text" placeholder="Notas opcionales..." value="${escapeAttr(ui.releaseNotesInput)}" oninput="ui.releaseNotesInput=this.value;" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mb-2" /><textarea id="ota-paste-box" rows="5" placeholder='Pegá aquí el JSON {"version","html"}...' class="w-full p-3 rounded-2xl bg-slate-950/80 border border-white/15 text-xs text-white mono mb-3"></textarea>${ui.otaStatusMsg ? `<div class="p-2.5 rounded-xl bg-slate-950/80 text-xs text-cyan-200 mb-3">${escapeAttr(ui.otaStatusMsg)}</div>` : ''}<div class="flex justify-between gap-2"><button onclick="publishGitHubRelease()" class="px-3 py-2 rounded-xl bg-violet-500/30 text-violet-200 font-bold text-xs">🏷️ Publicar Release</button><div class="flex gap-2"><button onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button><button onclick="handleOtaPasteApply()" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Instalar</button></div></div></div></div>` : ''}
                 ${(() => {
           if (!ui.editingTxId) return '';
@@ -9466,7 +9643,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 <option value="expense" ${etx.type!=='income'?'selected':''}>Gasto (-)</option>
                 <option value="income" ${etx.type==='income'?'selected':''}>Ingreso (+)</option>
               </select>
-              <select id="etx-account" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${(() => { const mAcc = resolveMatchingAccountForTx(etx); const selId = mAcc ? mAcc.id : etx.accountId; return state.accounts.map(a => `<option value="${a.id}" ${selId===a.id?'selected':''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join(''); })()}</select>
+              ${/^card_|^debt_ledger|^loan_ledger/i.test(String(etx.accountId || ''))
+                ? `<div class="bg-violet-500/12 border border-violet-400/35 rounded-xl px-3 py-2.5 text-xs text-violet-200 font-bold truncate" title="Movimiento de tarjeta o registro pendiente (no descuenta cuentas líquidas)">💳 ${escapeAttr(etx.accountName || 'Tarjeta / Crédito')}</div>`
+                : `<select id="etx-account" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${(() => { const mAcc = resolveMatchingAccountForTx(etx); const selId = mAcc ? mAcc.id : etx.accountId; return state.accounts.map(a => `<option value="${a.id}" ${selId===a.id?'selected':''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join(''); })()}</select>`}
             </div>
             <div>
               <label class="text-[10px] text-slate-400 block mb-1">Fecha del movimiento</label>
@@ -9524,7 +9703,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <div id="tx-box-cash" class="space-y-2">
             <label class="text-[10px] text-slate-400 block">Cuenta de contado</label>
-            <select id="tx-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${a.icon || '🏦'} ${a.name} (${a.currency})</option>`).join('')}</select>
+            <select id="tx-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${escapeAttr(a.icon || '🏦')} ${a.name} (${a.currency})</option>`).join('')}</select>
           </div>
           <div id="tx-box-card" class="hidden space-y-2">
             <label class="text-[10px] text-violet-300 block">Seleccioná o escribí la tarjeta de crédito</label>
@@ -9544,7 +9723,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             <div>
               <label id="tx-loan-acc-label" class="text-[10px] text-cyan-300 block mb-1">Cuenta donde entra / sale el dinero</label>
-              <select id="tx-loan-account" class="w-full bg-slate-950/80 border border-cyan-400/35 rounded-xl px-3 py-2.5 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 No mover saldo (solo registrar deuda)</option>'; })()}</select>
+              <select id="tx-loan-account" class="w-full bg-slate-950/80 border border-cyan-400/35 rounded-xl px-3 py-2.5 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 No mover saldo (solo registrar deuda)</option>'; })()}</select>
             </div>
           </div>
           <div id="tx-box-financed" class="hidden space-y-2">
@@ -9894,7 +10073,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const paidC = Math.max(0, Math.min(instC, parseInt(ed.paidInstallments, 10) || 0));
           return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleEditDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">✏️ Editar Deuda / Prestado</h3><button type="button" onclick="deleteDebtItem('${ed.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button></div><input id="edb-title" type="text" required value="${escapeAttr(ed.title)}" placeholder="Concepto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="edb-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt" ${ed.kind!=='credit'?'selected':''}>📉 Deuda / Debo (-)</option><option value="credit" ${ed.kind==='credit'?'selected':''}>📈 Me deben / Prestado (+)</option></select><select id="edb-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card" ${ed.paymentMethod==='credit_card'?'selected':''}>💳 Tarjeta de Crédito</option><option value="installment_plan" ${ed.paymentMethod==='installment_plan'?'selected':''}>🗓️ Plan / Cuotas</option><option value="personal" ${ed.paymentMethod==='personal'?'selected':''}>🤝 Préstamo / Persona</option><option value="general" ${ed.paymentMethod==='general'?'selected':''}>📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="edb-card-pick" onchange="const c=document.getElementById('edb-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}" ${String(ed.cardName||'').toLowerCase()===String(cc.name||'').toLowerCase()?'selected':''}>💳 ${escapeAttr(cc.name)}</option>`).join('')}</select></div><input id="edb-card" type="text" value="${escapeAttr(ed.cardName || '')}" placeholder="Tarjeta o banco" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="edb-counterparty" type="text" value="${escapeAttr(ed.counterparty || '')}" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="edb-amount" type="number" step="0.01" required value="${escapeAttr(ed.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="edb-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total" selected>Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="edb-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU" ${ed.currency==='UYU'?'selected':''}>$ UYU</option><option value="USD" ${ed.currency==='USD'?'selected':''}>US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400 block mb-1">Total cuotas</label><input id="edb-installments" type="number" min="1" max="120" value="${instC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div><div><label class="text-[10px] text-slate-400 block mb-1">Cuotas pagadas/cobradas</label><input id="edb-paid-inst" type="number" min="0" max="120" value="${paidC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="edb-due" type="text" value="${escapeAttr(ed.dueDate || '')}" placeholder="Vencimiento / Cierre" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><input id="edb-notes" type="text" value="${escapeAttr(ed.notes || '')}" placeholder="Notas adicionales" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar Cambios</button></div></form></div>`;
         })()}
-        ${ui.showNewDebtModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div id="db-card-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div id="db-loan-acc-box" class="hidden space-y-1.5 p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/30"><label id="db-loan-acc-label" class="text-[10px] font-bold text-cyan-200 block">🟢 Cuenta donde ingresa el préstamo (suma al saldo)</label><select id="db-loan-account" class="w-full bg-slate-950/85 border border-cyan-400/35 rounded-xl px-3 py-2 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 Solo registrar en Pendientes (sin mover saldo)</option>'; })()}</select></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
+        ${ui.showNewDebtModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div id="db-card-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div id="db-loan-acc-box" class="hidden space-y-1.5 p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/30"><label id="db-loan-acc-label" class="text-[10px] font-bold text-cyan-200 block">🟢 Cuenta donde ingresa el préstamo (suma al saldo)</label><select id="db-loan-account" class="w-full bg-slate-950/85 border border-cyan-400/35 rounded-xl px-3 py-2 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 Solo registrar en Pendientes (sin mover saldo)</option>'; })()}</select></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
         ${ui.showNewBudgetModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateBudgetSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">🎯 Nueva Categoría</h3><input id="bg-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><input id="bg-limit" type="number" required placeholder="Tope ($ UYU)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="bg-icon" type="text" value="🎯" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
         ${(() => {
           if (!ui.showPayCardClosingModal || !ui.payCardClosingName) return '';
@@ -9920,7 +10099,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             <div class="space-y-1.5">
               <label class="text-[10px] text-slate-400 block">Cuenta de origen del pago</label>
-              <select id="pcc-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${a.icon || '🏦'} ${escapeAttr(a.name)} (${formatMoney(a.balance, a.currency)})</option>`).join('')}</select>
+              <select id="pcc-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${formatMoney(a.balance, a.currency)})</option>`).join('')}</select>
             </div>
             ${info.items.length ? `<div class="p-3.5 rounded-2xl bg-slate-950/55 border border-white/10 space-y-2 max-h-36 overflow-y-auto krono-recent-scroll krono-box-scroll">
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Detalle del cierre</div>
@@ -9976,7 +10155,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               </div>
               <div id="rec-box-acc" class="${rec && rec.payMode==='credit_card'?'hidden':''}">
                 <label class="text-[10px] text-slate-400 block mb-1">Cuenta</label>
-                <select id="rec-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}" ${rec && rec.accountId===a.id?'selected':''}>${a.icon || '🏦'} ${escapeAttr(a.name)}</option>`).join('')}</select>
+                <select id="rec-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}" ${rec && rec.accountId===a.id?'selected':''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)}</option>`).join('')}</select>
               </div>
               <div id="rec-box-card" class="${rec && rec.payMode==='credit_card'?'':'hidden'}">
                 <label class="text-[10px] text-violet-300 block mb-1">Tarjeta de crédito</label>
@@ -10037,7 +10216,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <input id="gc-amount" type="number" step="0.01" min="0.01" required placeholder="Monto en ${g.currency || 'UYU'}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
             <div>
               <label class="text-[10px] text-slate-400 block mb-1">${isW ? 'Acreditar en cuenta' : 'Descontar de cuenta'}</label>
-              <select id="gc-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${a.icon || '🏦'} ${escapeAttr(a.name)} (${formatMoney(a.balance, a.currency)})</option>`).join('')}</select>
+              <select id="gc-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${formatMoney(a.balance, a.currency)})</option>`).join('')}</select>
             </div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
@@ -10067,7 +10246,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             <div class="space-y-1.5">
               <label class="text-[10px] text-slate-400 block">${isCredit ? 'Cuenta donde ingresa el dinero' : 'Cuenta desde donde sale el pago'}</label>
-              <select id="pp-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}" ${linkedAcc && linkedAcc.id===a.id?'selected':''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${formatMoney(a.balance, a.currency)})</option>`).join('')}</select>
+              <select id="pp-account" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}" ${linkedAcc && linkedAcc.id===a.id?'selected':''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${formatMoney(a.balance, a.currency)})</option>`).join('')}</select>
             </div>
             <input id="pp-note" type="text" placeholder="Nota breve opcional (ej: transferencia parcial)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
             <div class="flex justify-end gap-2 pt-1">
@@ -10100,7 +10279,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             ${items.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
               <div>
                 <label class="text-[10px] text-slate-400 block mb-1">Cuenta para gastos/ingresos al contado</label>
-                <select id="bulk-default-acc" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join('')}</select>
+                <select id="bulk-default-acc" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white">${state.accounts.map(a => `<option value="${a.id}">${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join('')}</select>
               </div>
               <div>
                 <label class="text-[10px] text-violet-300 block mb-1">Tarjeta para consumos de crédito</label>
@@ -10328,7 +10507,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <div>
                 <label class="text-[10px] text-emerald-300 block mb-1">Cuenta donde acreditar</label>
                 <select id="retro-loan-account" class="w-full bg-slate-950/85 border border-emerald-400/35 rounded-xl px-3 py-2 text-xs text-white">
-                  ${state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${a.icon || '🏦'} ${escapeAttr(a.name)} (${a.currency})</option>`).join('')}
+                  ${state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join('')}
                 </select>
               </div>
               <div>
@@ -10361,7 +10540,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
           </form></div>`;
         })()}
-        ${ui.showVoiceWidgetOverlay ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 text-center${modalAnimClass}"><div class="glass-97 w-full max-w-sm rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="text-4xl">${ui.isListening?'🎙️':'✨'}</div><h3 class="text-base font-extrabold text-white">${ui.isListening?'Escuchando...':'Dictado por Voz'}</h3>${ui.voiceHintMsg?`<p class="text-[11px] text-amber-200 bg-amber-500/15 rounded-xl p-2">${ui.voiceHintMsg}</p>`:''}<input id="voice-overlay-manual-input" type="text" value="${escapeAttr(ui.voiceTranscript)}" oninput="ui.voiceTranscript=this.value;" onkeydown="if(event.key==='Enter')submitVoiceOverlayInput();" placeholder="Dictá con el teclado o escribí..." class="w-full bg-slate-950/85 border border-cyan-400/50 rounded-2xl px-3.5 py-3 text-xs text-white" /><div class="grid grid-cols-2 gap-2.5 pt-1"><button onclick="submitVoiceOverlayInput()" class="spring-btn py-2.5 rounded-2xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Procesar</button><button onclick="closeTopModal(true)" class="py-2.5 rounded-2xl bg-white/10 text-slate-300 font-bold text-xs">Cerrar</button></div></div></div>` : ''}
+        ${ui.showVoiceWidgetOverlay ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 text-center${modalAnimClass}"><div class="glass-97 w-full max-w-sm rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="text-4xl">${ui.isListening?'🎙️':'✨'}</div><h3 class="text-base font-extrabold text-white">${ui.isListening?'Escuchando...':'Dictado por Voz'}</h3>${ui.voiceHintMsg?`<p class="text-[11px] text-amber-200 bg-amber-500/15 rounded-xl p-2">${escapeAttr(ui.voiceHintMsg)}</p>`:''}<input id="voice-overlay-manual-input" type="text" value="${escapeAttr(ui.voiceTranscript)}" oninput="ui.voiceTranscript=this.value;" onkeydown="if(event.key==='Enter')submitVoiceOverlayInput();" placeholder="Dictá con el teclado o escribí..." class="w-full bg-slate-950/85 border border-cyan-400/50 rounded-2xl px-3.5 py-3 text-xs text-white" /><div class="grid grid-cols-2 gap-2.5 pt-1"><button onclick="submitVoiceOverlayInput()" class="spring-btn py-2.5 rounded-2xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Procesar</button><button onclick="closeTopModal(true)" class="py-2.5 rounded-2xl bg-white/10 text-slate-300 font-bold text-xs">Cerrar</button></div></div></div>` : ''}
       `;
       lastOpenModalKey = activeModalKey;
       ui.monthTransitionDir = '';
