@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796876649309,
+  "updatedAt": 1796876650072,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -115,8 +115,8 @@
       "currency": "UYU",
       "balance": 4000,
       "icon": "👛",
-      "updatedAt": 1796876649309,
-      "isSavings": true
+      "updatedAt": 1796876650072,
+      "isSavings": false
     },
     {
       "id": "acc_1796791468742",
