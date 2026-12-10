@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.98
+    // KRONO OTA BOOTLOADER v6.5.99
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1080,7 +1080,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.98';
+    const APP_BASE_VERSION = '6.5.99';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1093,8 +1093,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.98',
-      lastReleaseNotes: 'v6.5.98: Panel lateral restaurado en alta definición (286px, vidrio más nítido, tipografía antialiased y animaciones GPU fluidas sin pérdida de calidad en PC/pantallas táctiles), notificaciones verdaderamente inteligentes que detectan si el cierre de tarjeta, deuda o gasto fijo ya fue pagado y permiten marcar cualquier alerta como revisada, y nueva animación fluida de apertura y cierre para todas las ventanas emergentes.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.99',
+      lastReleaseNotes: 'v6.5.99: Filtros rápidos interactivos en Movimientos: ahora al tocar las tarjetas de Ingresos, Gastos o Rendimientos se aplica automáticamente el filtro de tipo correspondiente (y al volver a tocar la tarjeta activa se quita el filtro), manteniendo visibles los totales del período para cambiar entre etiquetas al instante.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -8441,7 +8441,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.98: Panel lateral restaurado en alta definición (286px, vidrio más nítido, tipografía antialiased y animaciones GPU fluidas sin pérdida de calidad en PC/pantallas táctiles), notificaciones verdaderamente inteligentes que detectan si el cierre de tarjeta, deuda o gasto fijo ya fue pagado y permiten marcar cualquier alerta como revisada, y nueva animación fluida de apertura y cierre para todas las ventanas emergentes.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.99: Filtros rápidos interactivos en Movimientos: ahora al tocar las tarjetas de Ingresos, Gastos o Rendimientos se aplica automáticamente el filtro de tipo correspondiente (y al volver a tocar la tarjeta activa se quita el filtro), manteniendo visibles los totales del período para cambiar entre etiquetas al instante.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -8745,26 +8745,36 @@ input[type=number]::-webkit-outer-spin-button:hover {
       </div>`;
     }
 
+    function toggleMovementTypeFilter(targetType) {
+      ui.highlightedTxId = null;
+      ui.txFilterType = (ui.txFilterType === targetType) ? 'all' : targetType;
+      render();
+    }
+
     function renderMovementsTab(anim) {
       const rate = Number(state.exchangeRate) || 41.5;
       const activeMk = ui.selectedMonth || getCurrentMonthKey();
       const useMonth = ui.txFilterMonthMode !== 'all';
-      const filtered = state.transactions.filter(t =>
+      const baseFiltered = state.transactions.filter(t =>
         (!useMonth || getTxMonthKey(t) === activeMk) &&
-        (ui.txFilterType === 'all' || t.type === ui.txFilterType) &&
         (ui.txFilterCurrency === 'all' || t.currency === ui.txFilterCurrency) &&
         (ui.txFilterAccount === 'all' || t.accountId === ui.txFilterAccount || t.toAccountId === ui.txFilterAccount) &&
         (!ui.txSearch || `${t.title} ${t.category} ${t.accountName}`.toLowerCase().includes(ui.txSearch.toLowerCase()))
       );
+      const filtered = ui.txFilterType === 'all'
+        ? baseFiltered
+        : baseFiltered.filter(t => t.type === ui.txFilterType);
       let subIncUYU = 0, subExpUYU = 0, subYieldUYU = 0, subTransferCount = 0;
-      filtered.forEach(t => {
+      let subIncCount = 0, subExpCount = 0, subYieldCount = 0;
+      baseFiltered.forEach(t => {
         if (t.type === 'transfer') { subTransferCount++; return; }
         const v = t.currency === 'USD' ? t.amount * rate : t.amount;
-        if (t.type === 'yield') { subYieldUYU += (t.yieldSign === -1 ? -v : v); return; }
-        if (t.type === 'income') subIncUYU += v;
-        else subExpUYU += v;
+        if (t.type === 'yield') { subYieldUYU += (t.yieldSign === -1 ? -v : v); subYieldCount++; return; }
+        if (t.type === 'income') { subIncUYU += v; subIncCount++; }
+        else { subExpUYU += v; subExpCount++; }
       });
       const subBalanceUYU = subIncUYU - subExpUYU;
+      const showYieldCard = subYieldCount > 0 || Math.abs(subYieldUYU) >= 0.01 || ui.txFilterType === 'yield';
       const recList = Array.isArray(state.recurringExpenses) ? state.recurringExpenses.slice().sort((a, b) => {
         const aPaid = Array.isArray(a.paidMonths) && a.paidMonths.includes(activeMk) ? 1 : 0;
         const bPaid = Array.isArray(b.paidMonths) && b.paidMonths.includes(activeMk) ? 1 : 0;
@@ -8798,18 +8808,27 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <select onchange="ui.txFilterAccount=this.value;render();" class="bg-slate-950/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"><option value="all" ${ui.txFilterAccount==='all'?'selected':''}>Todas cuentas</option>${state.accounts.map(a => `<option value="${a.id}" ${ui.txFilterAccount===a.id?'selected':''}>${escapeAttr(a.name)}</option>`).join('')}</select>
           </div>
           <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
-            <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-950/45 border border-white/10 min-w-0">
-              <div class="text-[10px] text-slate-400 truncate">Ingresos (${filtered.length})</div>
+            <button type="button" onclick="toggleMovementTypeFilter('income')" title="${ui.txFilterType === 'income' ? 'Quitar filtro de Ingresos' : 'Filtrar solo Ingresos'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${ui.txFilterType === 'income' ? 'bg-emerald-500/18 border-emerald-400/65 shadow-[0_0_16px_-4px_rgba(16,185,129,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-emerald-400/40'}">
+              <div class="flex items-center justify-between gap-1 text-[10px] ${ui.txFilterType === 'income' ? 'text-emerald-200 font-bold' : 'text-slate-400'}">
+                <span class="truncate">Ingresos (${subIncCount})</span>
+                ${ui.txFilterType === 'income' ? '<span class="shrink-0 text-emerald-300">✓</span>' : ''}
+              </div>
               <div class="text-xs sm:text-sm font-extrabold mono text-emerald-300 mt-0.5 whitespace-nowrap truncate">+${formatMoney(subIncUYU, 'UYU')}</div>
-            </div>
-            <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-950/45 border border-white/10 min-w-0">
-              <div class="text-[10px] text-slate-400 truncate">Gastos${subTransferCount ? ' · ' + subTransferCount + ' tr.' : ''}</div>
+            </button>
+            <button type="button" onclick="toggleMovementTypeFilter('expense')" title="${ui.txFilterType === 'expense' ? 'Quitar filtro de Gastos' : 'Filtrar solo Gastos'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${ui.txFilterType === 'expense' ? 'bg-rose-500/18 border-rose-400/65 shadow-[0_0_16px_-4px_rgba(244,63,94,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-rose-400/40'}">
+              <div class="flex items-center justify-between gap-1 text-[10px] ${ui.txFilterType === 'expense' ? 'text-rose-200 font-bold' : 'text-slate-400'}">
+                <span class="truncate">Gastos (${subExpCount})${subTransferCount ? ' · ' + subTransferCount + ' tr.' : ''}</span>
+                ${ui.txFilterType === 'expense' ? '<span class="shrink-0 text-rose-300">✓</span>' : ''}
+              </div>
               <div class="text-xs sm:text-sm font-extrabold mono text-rose-300 mt-0.5 whitespace-nowrap truncate">-${formatMoney(subExpUYU, 'UYU')}</div>
-            </div>
-            <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-950/45 border border-white/10 min-w-0">
-              <div class="text-[10px] text-slate-400 truncate">${Math.abs(subYieldUYU) >= 0.01 ? 'Rendimientos' : 'Balance'}</div>
-              <div class="text-xs sm:text-sm font-extrabold mono whitespace-nowrap truncate ${Math.abs(subYieldUYU) >= 0.01 ? (subYieldUYU >= 0 ? 'text-teal-300' : 'text-amber-300') : (subBalanceUYU >= 0 ? 'text-cyan-300' : 'text-amber-300')} mt-0.5">${Math.abs(subYieldUYU) >= 0.01 ? ((subYieldUYU >= 0 ? '+' : '-') + formatMoneyExact(Math.abs(subYieldUYU), 'UYU')) : ((subBalanceUYU >= 0 ? '+' : '') + formatMoney(subBalanceUYU, 'UYU'))}</div>
-            </div>
+            </button>
+            <button type="button" onclick="${showYieldCard ? "toggleMovementTypeFilter('yield')" : "if(ui.txFilterType!=='all'){ui.txFilterType='all';render();}"}" title="${showYieldCard ? (ui.txFilterType === 'yield' ? 'Quitar filtro de Rendimientos' : 'Filtrar solo Rendimientos') : 'Ver todos los movimientos'}" class="spring-btn text-left p-2.5 sm:p-3 rounded-2xl border min-w-0 cursor-pointer ${showYieldCard && ui.txFilterType === 'yield' ? 'bg-teal-500/18 border-teal-400/65 shadow-[0_0_16px_-4px_rgba(20,184,166,0.45)]' : 'bg-slate-950/45 border-white/10 hover:border-teal-400/40'}">
+              <div class="flex items-center justify-between gap-1 text-[10px] ${showYieldCard && ui.txFilterType === 'yield' ? 'text-teal-200 font-bold' : 'text-slate-400'}">
+                <span class="truncate">${showYieldCard ? `Rendimientos (${subYieldCount})` : 'Balance'}</span>
+                ${showYieldCard && ui.txFilterType === 'yield' ? '<span class="shrink-0 text-teal-300">✓</span>' : ''}
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold mono whitespace-nowrap truncate ${showYieldCard ? (subYieldUYU >= 0 ? 'text-teal-300' : 'text-amber-300') : (subBalanceUYU >= 0 ? 'text-cyan-300' : 'text-amber-300')} mt-0.5">${showYieldCard ? ((subYieldUYU >= 0 ? '+' : '-') + formatMoneyExact(Math.abs(subYieldUYU), 'UYU')) : ((subBalanceUYU >= 0 ? '+' : '') + formatMoney(subBalanceUYU, 'UYU'))}</div>
+            </button>
           </div>
         </div>
         ${recList.length && ui.showMovementsRecurring ? `<div class="glass-97 rounded-3xl p-5 flex flex-col">
