@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.97
+    // KRONO OTA BOOTLOADER v6.5.98
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -62,8 +62,9 @@
   <style id="krono-core-fx-css">
 /* === KRONO FINANZAS v6.5.88 CRISP-TEXT FLUID MOTION ENGINE === */
 html, body {
-  -webkit-font-smoothing: auto !important;
-  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased !important;
+  -moz-osx-font-smoothing: grayscale !important;
+  text-rendering: geometricPrecision;
   height: 100dvh !important;
   max-height: 100dvh !important;
   overflow: hidden !important;
@@ -84,17 +85,21 @@ html, body {
   100% { opacity: 1; top: 0; }
 }
 @keyframes kronoModalIn {
-  0% { opacity: 0; top: 22px; }
-  70% { opacity: 1; top: -2px; }
-  100% { opacity: 1; top: 0; }
+  0% { opacity: 0; transform: translate3d(0, 26px, 0) scale(0.945); filter: blur(4px); }
+  62% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.008); filter: blur(0px); }
+  100% { opacity: 1; transform: none; filter: none; }
 }
 @keyframes kronoModalOut {
-  0% { opacity: 1; top: 0; }
-  100% { opacity: 0; top: 16px; }
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.955); }
+}
+@keyframes kronoModalContentIn {
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  100% { opacity: 1; transform: none; }
 }
 @keyframes kronoBackdropIn {
-  0% { opacity: 0; }
-  100% { opacity: 1; }
+  0% { opacity: 0; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); }
+  100% { opacity: 1; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 }
 @keyframes kronoBackdropOut {
   0% { opacity: 1; }
@@ -375,64 +380,63 @@ nav.md\:hidden button > span:first-child:not(.krono-ripple) {
   transform: translate(2px, -2px) scale(1.18) rotate(-8deg) !important;
 }
 
-/* === SIDEBAR SHELL, BRAND, NAVIGATION & SYNC === */
+/* === SIDEBAR SHELL, BRAND, NAVIGATION & SYNC (HD GLASS + GPU FLUID) === */
 .krono-sidebar-shell {
-  background: linear-gradient(175deg, rgba(10, 18, 36, 0.78) 0%, rgba(7, 13, 28, 0.66) 55%, rgba(14, 18, 38, 0.74) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 26px 52px -14px rgba(0, 0, 0, 0.64), 0 1px 0 0 rgba(255, 255, 255, 0.24) inset !important;
+  background: linear-gradient(170deg, rgba(12, 22, 44, 0.84) 0%, rgba(7, 13, 28, 0.74) 55%, rgba(16, 20, 44, 0.80) 100%) !important;
+  backdrop-filter: blur(26px) saturate(215%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(215%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.19) !important;
+  box-shadow: 0 28px 58px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(103, 232, 249, 0.08) inset, 0 1px 0 0 rgba(255, 255, 255, 0.28) inset !important;
 }
 .krono-brand-card {
   position: relative;
-  top: 0;
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.11), rgba(139, 92, 246, 0.09)) !important;
-  border: 1px solid rgba(103, 232, 249, 0.24) !important;
-  box-shadow: 0 10px 24px -8px rgba(6, 182, 212, 0.26), 0 1px 0 0 rgba(255, 255, 255, 0.18) inset;
-  transition: border-color 0.25s ease, box-shadow 0.28s ease;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(139, 92, 246, 0.12)) !important;
+  border: 1px solid rgba(103, 232, 249, 0.28) !important;
+  box-shadow: 0 12px 26px -8px rgba(6, 182, 212, 0.30), 0 1px 0 0 rgba(255, 255, 255, 0.22) inset;
+  transition: border-color 0.26s ease, box-shadow 0.28s ease, transform 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
 }
 .krono-brand-card:hover {
-  border-color: rgba(103, 232, 249, 0.48) !important;
-  box-shadow: 0 14px 28px -8px rgba(6, 182, 212, 0.36), 0 1px 0 0 rgba(255, 255, 255, 0.26) inset;
+  border-color: rgba(103, 232, 249, 0.56) !important;
+  box-shadow: 0 16px 30px -8px rgba(6, 182, 212, 0.42), 0 1px 0 0 rgba(255, 255, 255, 0.30) inset;
 }
 .krono-brand-emblem {
   position: relative;
-  top: 0;
-  background: linear-gradient(135deg, rgba(34, 211, 238, 0.28), rgba(139, 92, 246, 0.30));
-  border: 1px solid rgba(103, 232, 249, 0.50);
-  box-shadow: 0 0 20px -4px rgba(34, 211, 238, 0.55), 0 1px 0 0 rgba(255, 255, 255, 0.34) inset;
-  transition: top 0.3s cubic-bezier(0.22, 1.5, 0.36, 1), box-shadow 0.28s ease, border-color 0.24s ease;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.32), rgba(139, 92, 246, 0.34));
+  border: 1px solid rgba(103, 232, 249, 0.58);
+  box-shadow: 0 0 22px -3px rgba(34, 211, 238, 0.62), 0 1px 0 0 rgba(255, 255, 255, 0.38) inset;
+  transition: transform 0.32s cubic-bezier(0.22, 1.5, 0.36, 1), box-shadow 0.28s ease, border-color 0.24s ease;
 }
 .krono-brand-card:hover .krono-brand-emblem {
-  top: -2px;
-  border-color: rgba(165, 243, 252, 0.8);
-  box-shadow: 0 0 26px -2px rgba(34, 211, 238, 0.72), 0 1px 0 0 rgba(255, 255, 255, 0.45) inset;
+  transform: translate3d(0, -2px, 0);
+  border-color: rgba(165, 243, 252, 0.88);
+  box-shadow: 0 0 28px -2px rgba(34, 211, 238, 0.78), 0 1px 0 0 rgba(255, 255, 255, 0.48) inset;
 }
 
 aside nav {
   overflow: visible !important;
-  padding: 2px 8px 2px 2px;
-  margin: -2px -8px -2px -2px;
+  padding: 2px 10px 2px 2px;
+  margin: -2px -10px -2px -2px;
 }
 aside nav button.krono-nav-item {
   position: relative !important;
   top: 0 !important;
   left: 0 !important;
-  transform: none !important;
+  transform: translate3d(0, 0, 0) !important;
   overflow: hidden !important;
   flex-shrink: 0 !important;
-  min-height: 44px !important;
+  min-height: 46px !important;
   border: 1px solid transparent;
-  transition: left 0.3s cubic-bezier(0.22, 1.48, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.26s ease !important;
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.22, 1.45, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.26s ease !important;
 }
 aside nav button.krono-nav-item:hover {
-  left: 6px !important;
-  transform: none !important;
-  background-color: rgba(255, 255, 255, 0.07) !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 10px 24px -8px rgba(6, 182, 212, 0.36);
+  transform: translate3d(6px, 0, 0) !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(103, 232, 249, 0.24) !important;
+  box-shadow: 0 12px 26px -8px rgba(6, 182, 212, 0.40), 0 1px 0 0 rgba(255, 255, 255, 0.16) inset;
 }
 aside nav button.krono-nav-item:active {
-  left: 3px !important;
-  transform: none !important;
+  transform: translate3d(3px, 0, 0) !important;
 }
 aside nav button.krono-nav-item .krono-nav-icon {
   transition: transform 0.32s cubic-bezier(0.34, 1.75, 0.64, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
@@ -802,7 +806,7 @@ select option { background-color: #0b1326 !important; color: #f8fafc !important;
 main .krono-tab-stage {
   animation: kronoTabFadeFast 0.16s ease-out both;
 }
-@media (min-width: 768px) and (hover: hover) {
+@media (min-width: 768px) {
   main .krono-tab-stage { animation: none !important; }
   main .krono-tab-stage > * { position: relative; top: 0; left: 0; animation: kronoTabIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both; }
   main .krono-tab-stage.krono-dir-forward > * { animation-name: kronoTabInForward; }
@@ -812,7 +816,7 @@ main .krono-tab-stage {
   main .krono-tab-stage > *:nth-child(4) { animation-delay: 72ms; }
   main .krono-tab-stage > *:nth-child(n+5) { animation-delay: 90ms; }
 }
-@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+@media (max-width: 767px) {
   #krono-cursor-spotlight { display: none !important; }
   .aurora-orb-1, .aurora-orb-2, .aurora-orb-3 {
     animation: none !important;
@@ -866,12 +870,17 @@ main .krono-tab-stage {
 .krono-month-pulse-next { position: relative; animation: kronoMonthNext 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .krono-month-pulse-prev { position: relative; animation: kronoMonthPrev 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-/* Modal enter (only when modal opens, never on internal re-render) & smooth exit */
-.krono-modal-backdrop.krono-modal-enter { animation: kronoBackdropIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.krono-modal-card { position: relative; top: 0; }
-.krono-modal-card.krono-modal-enter { animation: kronoModalIn 0.32s cubic-bezier(0.16, 1.18, 0.3, 1) both; }
-.krono-modal-backdrop.krono-modal-leaving { pointer-events: none !important; animation: kronoBackdropOut 0.165s ease-out forwards !important; }
-.krono-modal-backdrop.krono-modal-leaving .krono-modal-card { animation: kronoModalOut 0.165s cubic-bezier(0.4, 0, 1, 1) forwards !important; }
+/* Modal enter (GPU-accelerated smooth spring opening & closing) */
+.krono-modal-backdrop.krono-modal-enter { animation: kronoBackdropIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.krono-modal-card { position: relative; top: 0; transform-origin: center center; will-change: transform, opacity; }
+.krono-modal-card.krono-modal-enter { animation: kronoModalIn 0.36s cubic-bezier(0.22, 1.15, 0.36, 1) both; }
+.krono-modal-card.krono-modal-enter > * { animation: kronoModalContentIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.krono-modal-card.krono-modal-enter > *:nth-child(2) { animation-delay: 28ms; }
+.krono-modal-card.krono-modal-enter > *:nth-child(3) { animation-delay: 52ms; }
+.krono-modal-card.krono-modal-enter > *:nth-child(4) { animation-delay: 76ms; }
+.krono-modal-card.krono-modal-enter > *:nth-child(n+5) { animation-delay: 96ms; }
+.krono-modal-backdrop.krono-modal-leaving { pointer-events: none !important; animation: kronoBackdropOut 0.19s cubic-bezier(0.4, 0, 1, 1) forwards !important; }
+.krono-modal-backdrop.krono-modal-leaving .krono-modal-card { animation: kronoModalOut 0.19s cubic-bezier(0.4, 0, 1, 1) forwards !important; }
 .krono-row-enter { position: relative; animation: kronoRowEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes kronoTxHighlightPulse {
   0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.72), 0 0 28px -4px rgba(34, 211, 238, 0.55); border-color: rgba(103, 232, 249, 0.98); background-color: rgba(34, 211, 238, 0.20); }
@@ -1071,7 +1080,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.97';
+    const APP_BASE_VERSION = '6.5.98';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1084,8 +1093,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.97',
-      lastReleaseNotes: 'v6.5.97: Navegación directa desde Movimientos del Panel con resaltado en Historial, nuevo Centro de Notificaciones (🔔) para revisar todas las alertas aunque se hayan cerrado en el Panel, opción para marcar como revisados los avisos de ediciones previas y control inteligente de movimientos exactos repetidos en corto lapso (15 min) con alertas preventivas y resolución rápida.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.98',
+      lastReleaseNotes: 'v6.5.98: Panel lateral restaurado en alta definición (286px, vidrio más nítido, tipografía antialiased y animaciones GPU fluidas sin pérdida de calidad en PC/pantallas táctiles), notificaciones verdaderamente inteligentes que detectan si el cierre de tarjeta, deuda o gasto fijo ya fue pagado y permiten marcar cualquier alerta como revisada, y nueva animación fluida de apertura y cierre para todas las ventanas emergentes.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1115,6 +1124,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       repairedEditKeys: [],
       reviewedEditKeys: [],
       reviewedDuplicateKeys: [],
+      reviewedAlertKeys: [],
       resetAt: 0
     };
 
@@ -1284,7 +1294,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       setTimeout(() => {
         isClosingModalAnim = false;
         closeTopModalImmediate();
-      }, 165);
+      }, 190);
       return true;
     }
     function getCurrentInstalledVersion() { return (localStorage.getItem('KRONO_OTA_VERSION_TAG') || APP_BASE_VERSION).replace(/^v/i, ''); }
@@ -1314,6 +1324,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             repairedEditKeys: Array.isArray(parsed.repairedEditKeys) ? parsed.repairedEditKeys : [],
             reviewedEditKeys: Array.isArray(parsed.reviewedEditKeys) ? parsed.reviewedEditKeys : [],
             reviewedDuplicateKeys: Array.isArray(parsed.reviewedDuplicateKeys) ? parsed.reviewedDuplicateKeys : [],
+            reviewedAlertKeys: Array.isArray(parsed.reviewedAlertKeys) ? parsed.reviewedAlertKeys : [],
             resetAt: Number(parsed.resetAt) || 0
           };
         }
@@ -1537,7 +1548,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           syncCode: state.syncCode, updatedAt: state.updatedAt, cloudWebhookUrl: state.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL,
           exchangeRate: state.exchangeRate, defaultCurrency: state.defaultCurrency,
           processedCommandIds: state.processedCommandIds || [], externalCommandHistory: state.externalCommandHistory || [],
-          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, repairedEditKeys: state.repairedEditKeys || [], reviewedEditKeys: state.reviewedEditKeys || [], reviewedDuplicateKeys: state.reviewedDuplicateKeys || [], resetAt: Number(state.resetAt) || 0
+          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, repairedEditKeys: state.repairedEditKeys || [], reviewedEditKeys: state.reviewedEditKeys || [], reviewedDuplicateKeys: state.reviewedDuplicateKeys || [], reviewedAlertKeys: state.reviewedAlertKeys || [], resetAt: Number(state.resetAt) || 0
         };
         await pushSingleFileToGitHub(repo, branch, path, JSON.stringify(payload, null, 2), `🔄 Sync ${state.syncCode}`, token);
         localStorage.setItem('KRONO_LAST_SYNCED_AT', String(state.updatedAt || Date.now()));
@@ -1730,6 +1741,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         repairedEditKeys: Array.from(new Set([...(localSt.repairedEditKeys || []), ...(remoteSt.repairedEditKeys || [])])).slice(-300),
         reviewedEditKeys: Array.from(new Set([...(localSt.reviewedEditKeys || []), ...(remoteSt.reviewedEditKeys || [])])).slice(-300),
         reviewedDuplicateKeys: Array.from(new Set([...(localSt.reviewedDuplicateKeys || []), ...(remoteSt.reviewedDuplicateKeys || [])])).slice(-300),
+        reviewedAlertKeys: Array.from(new Set([...(localSt.reviewedAlertKeys || []), ...(remoteSt.reviewedAlertKeys || [])])).slice(-300),
         externalCommandHistory: (remoteIsPrimary && Array.isArray(remoteSt.externalCommandHistory)) ? remoteSt.externalCommandHistory : (localSt.externalCommandHistory || []),
         updatedAt: needsPushBack ? Date.now() : Math.max(rTime, lTime)
       };
@@ -1773,6 +1785,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             if (Array.isArray(remote.repairedEditKeys)) state.repairedEditKeys = Array.from(new Set([...(state.repairedEditKeys||[]), ...remote.repairedEditKeys])).slice(-300);
             if (Array.isArray(remote.reviewedEditKeys)) state.reviewedEditKeys = Array.from(new Set([...(state.reviewedEditKeys||[]), ...remote.reviewedEditKeys])).slice(-300);
             if (Array.isArray(remote.reviewedDuplicateKeys)) state.reviewedDuplicateKeys = Array.from(new Set([...(state.reviewedDuplicateKeys||[]), ...remote.reviewedDuplicateKeys])).slice(-300);
+            if (Array.isArray(remote.reviewedAlertKeys)) state.reviewedAlertKeys = Array.from(new Set([...(state.reviewedAlertKeys||[]), ...remote.reviewedAlertKeys])).slice(-300);
             if (Array.isArray(remote.externalCommandHistory)) state.externalCommandHistory = remote.externalCommandHistory;
             state.updatedAt = rTime;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -3794,6 +3807,67 @@ input[type=number]::-webkit-outer-spin-button:hover {
       render();
     }
 
+    function markSmartAlertReviewed(alertKey, silent = false) {
+      if (!alertKey) return;
+      if (!Array.isArray(state.reviewedAlertKeys)) state.reviewedAlertKeys = [];
+      if (!state.reviewedAlertKeys.includes(alertKey)) {
+        state.reviewedAlertKeys.push(alertKey);
+        if (state.reviewedAlertKeys.length > 300) state.reviewedAlertKeys = state.reviewedAlertKeys.slice(-300);
+        saveState(true, true);
+        if (!silent) spawnFloatingBurst('✓ Notificación marcada como revisada', true);
+      } else {
+        render();
+      }
+    }
+
+    function unmarkSmartAlertReviewed(alertKey) {
+      if (!alertKey || !Array.isArray(state.reviewedAlertKeys)) return;
+      state.reviewedAlertKeys = state.reviewedAlertKeys.filter(k => k !== alertKey);
+      saveState(true, true);
+      spawnFloatingBurst('↩️ Notificación restaurada a Activas', true);
+    }
+
+    function markAllActiveNotificationsReviewed() {
+      const nd = getNotificationsDigest();
+      let count = 0;
+      if (!Array.isArray(state.reviewedDuplicateKeys)) state.reviewedDuplicateKeys = [];
+      if (!Array.isArray(state.reviewedEditKeys)) state.reviewedEditKeys = [];
+      if (!Array.isArray(state.reviewedAlertKeys)) state.reviewedAlertKeys = [];
+
+      nd.activeDuplicates.forEach(d => {
+        if (d.dupKey && !state.reviewedDuplicateKeys.includes(d.dupKey)) {
+          state.reviewedDuplicateKeys.push(d.dupKey);
+          count++;
+        }
+      });
+      nd.pendingEdits.forEach(it => {
+        if (it.repairKey && !state.reviewedEditKeys.includes(it.repairKey)) {
+          state.reviewedEditKeys.push(it.repairKey);
+          it.alreadyReviewed = true;
+          it.selected = false;
+          count++;
+        }
+      });
+      nd.smartAlerts.forEach(al => {
+        if (al.alertKey && !state.reviewedAlertKeys.includes(al.alertKey)) {
+          state.reviewedAlertKeys.push(al.alertKey);
+          count++;
+        }
+      });
+
+      if (state.reviewedDuplicateKeys.length > 300) state.reviewedDuplicateKeys = state.reviewedDuplicateKeys.slice(-300);
+      if (state.reviewedEditKeys.length > 300) state.reviewedEditKeys = state.reviewedEditKeys.slice(-300);
+      if (state.reviewedAlertKeys.length > 300) state.reviewedAlertKeys = state.reviewedAlertKeys.slice(-300);
+      refreshEditRepairSummaryCounts();
+
+      if (count > 0) {
+        saveState(true, true);
+        spawnFloatingBurst(`✓ ${count} ${count === 1 ? 'notificación marcada' : 'notificaciones marcadas'} como revisadas`, true);
+      } else {
+        render();
+      }
+    }
+
     function getNotificationsDigest() {
       const allDuplicates = detectExactDuplicateTransactions(DUPLICATE_TX_WINDOW_MS);
       const activeDuplicates = allDuplicates.filter(d => !d.alreadyReviewed);
@@ -3803,9 +3877,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const pendingEdits = editItems.filter(it => it && !it.alreadyRepaired && !it.alreadyReviewed);
       const reviewedEdits = editItems.filter(it => it && (it.alreadyReviewed || it.alreadyRepaired));
 
-      const smartAlerts = getSmartAlerts(true);
+      const allSmartAlerts = getSmartAlerts(true, true);
+      const smartAlerts = allSmartAlerts.filter(a => !a.alreadyReviewed);
+      const reviewedSmartAlerts = allSmartAlerts.filter(a => a.alreadyReviewed);
+
       const activeCount = activeDuplicates.length + pendingEdits.length + smartAlerts.length;
-      const reviewedCount = reviewedDuplicates.length + reviewedEdits.length;
+      const reviewedCount = reviewedDuplicates.length + reviewedEdits.length + reviewedSmartAlerts.length;
 
       return {
         activeDuplicates,
@@ -3813,6 +3890,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         pendingEdits,
         reviewedEdits,
         smartAlerts,
+        reviewedSmartAlerts,
         activeCount,
         reviewedCount,
         totalCount: activeCount + reviewedCount
@@ -5804,12 +5882,49 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return scored[0].info.days > scored[1].info.days ? String(scored[0].name || '').trim().toLowerCase() : '';
     }
 
-    // === FEATURE: SMART PROACTIVE ALERTS ===
-    function getSmartAlerts(excludeDuplicates = false) {
+    // === FEATURE: SMART PROACTIVE ALERTS (CON DETECCIÓN INTELIGENTE DE PAGO Y REVISIÓN) ===
+    function parseFlexibleDueDateToDate(rawDue, now = new Date()) {
+      const s = String(rawDue || '').trim();
+      if (!s) return null;
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (iso) return new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10), 0, 0, 0, 0);
+      const dm = s.match(/(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?/);
+      if (dm) {
+        const d = parseInt(dm[1], 10), mo = parseInt(dm[2], 10) - 1;
+        const yr = dm[3] ? (dm[3].length === 2 ? 2000 + parseInt(dm[3], 10) : parseInt(dm[3], 10)) : now.getFullYear();
+        if (d >= 1 && d <= 31 && mo >= 0 && mo <= 11) return new Date(yr, mo, d, 0, 0, 0, 0);
+      }
+      return null;
+    }
+
+    function hasCardBeenPaidInCurrentCycle(cardName, currentClosingDate, currentClosingUYU, rate = 41.5) {
+      if (!cardName || !currentClosingDate || isNaN(currentClosingDate.getTime())) return false;
+      const cNorm = normalizeStr(cardName);
+      const sinceMs = currentClosingDate.getTime();
+      const txs = Array.isArray(state.transactions) ? state.transactions : [];
+      let paidSinceCloseUYU = 0;
+      for (const tx of txs) {
+        if (!tx || tx.type !== 'expense') continue;
+        const ts = Number(tx.timestamp) || 0;
+        if (ts < sinceMs) continue;
+        const tNorm = normalizeStr(tx.title || '');
+        const isCardPayTx = Boolean(tx.isDebtSettlement) || String(tx.id || '').startsWith('tx_pcc_') || /\b(?:pago|cuotas?\s+del\s+mes|saldo\s+total|resumen|cierre)\b/.test(tNorm);
+        if (!isCardPayTx) continue;
+        const mentionsCard = tNorm.includes(cNorm) || normalizeStr(tx.accountName || '').includes(cNorm);
+        if (!mentionsCard) continue;
+        const amt = Math.abs(Number(tx.amount) || 0);
+        paidSinceCloseUYU += (tx.currency === 'USD' ? amt * rate : amt);
+      }
+      return paidSinceCloseUYU >= Math.max(0.01, currentClosingUYU - 1);
+    }
+
+    function getSmartAlerts(excludeDuplicates = false, includeReviewed = false) {
       const alerts = [];
       const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
       const curMk = getCurrentMonthKey();
       const rate = Number(state.exchangeRate) || 41.5;
+      const reviewedAlertSet = new Set(Array.isArray(state.reviewedAlertKeys) ? state.reviewedAlertKeys : []);
 
       // 0. Unreviewed exact duplicate transactions within short window
       if (!excludeDuplicates) {
@@ -5818,6 +5933,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const safeTxId = escapeAttr(d.tx.id).replace(/'/g, "\\'");
           const safeDupKey = escapeAttr(d.dupKey).replace(/'/g, "\\'");
           alerts.push({
+            alertKey: d.dupKey,
+            alreadyReviewed: false,
             priority: 0,
             tone: 'rose',
             icon: '⚠️',
@@ -5830,57 +5947,132 @@ input[type=number]::-webkit-outer-spin-button:hover {
         });
       }
 
-      // 1. Cards closing or due within 0-5 days (only if pending > 0)
+      // 1. Smart Credit Cards alerts: ONLY alert "vence" when Cierre Actual (mode==='current') is STILL UNPAID!
       const cardsBd = getDebtsCardsBreakdown();
       const savedCards = Array.isArray(state.creditCards) ? state.creditCards : [];
       cardsBd.forEach(c => {
         if (c.pendingItems <= 0) return;
         const meta = savedCards.find(sc => String(sc.name || '').trim().toLowerCase() === String(c.name || '').trim().toLowerCase());
         if (!meta) return;
+        const cb = getCardClosingBreakdown(c.name);
+        if (!cb || cb.closingTotalUYU <= 0.01) return;
+
         const closeInfo = getCardDaysToNextClose(meta, now);
         const dueDays = getCardDaysToNextDue(meta, now);
         const safeName = escapeAttr(c.name).replace(/'/g, "\\'");
-        if (dueDays !== null && dueDays <= 5) {
-          alerts.push({
-            priority: dueDays <= 2 ? 1 : 2,
-            tone: dueDays <= 2 ? 'rose' : 'amber',
-            icon: '💳',
-            text: `${c.name} vence ${dueDays === 0 ? 'hoy' : (dueDays === 1 ? 'mañana' : 'en ' + dueDays + ' días')} (${formatMoney(c.nextPaymentUYU, 'UYU')})`,
-            actionLabel: 'Pagar',
-            actionOnClick: `openPayCardClosingModal('${safeName}')`
-          });
-        } else if (closeInfo && closeInfo.days <= 4) {
-          alerts.push({
-            priority: 3,
-            tone: 'amber',
-            icon: '🗓️',
-            text: `${c.name} cierra ${closeInfo.days === 0 ? 'hoy' : (closeInfo.days === 1 ? 'mañana' : 'en ' + closeInfo.days + ' días')} (${formatShortDayMonth(closeInfo.nextCloseDate)})`,
-            actionLabel: 'Ver',
-            actionOnClick: `openDebtsFilteredByCard('${safeName}')`
-          });
+        const cardSlug = normalizeStr(c.name).replace(/[^a-z0-9]+/g, '_');
+
+        // Due alert ONLY for an UNPAID current closing statement (never if already paid and only future installments remain)
+        if (cb.mode === 'current' && dueDays !== null && dueDays <= 5) {
+          const closingDayNum = parseClosingDayNumber(meta.closingDay);
+          const cycleInfo = getCardClosingCycleDates(closingDayNum, now);
+          if (!hasCardBeenPaidInCurrentCycle(c.name, cycleInfo.currentClosingDate, cb.closingTotalUYU, rate)) {
+            const alertKey = `card_due_${cardSlug}_${cb.dateLabel || curMk}`;
+            const isRev = reviewedAlertSet.has(alertKey);
+            if (includeReviewed || !isRev) {
+              const safeKey = escapeAttr(alertKey).replace(/'/g, "\\'");
+              alerts.push({
+                alertKey,
+                alreadyReviewed: isRev,
+                priority: dueDays <= 2 ? 1 : 2,
+                tone: dueDays <= 2 ? 'rose' : 'amber',
+                icon: '💳',
+                text: `${c.name} vence ${dueDays === 0 ? 'hoy' : (dueDays === 1 ? 'mañana' : 'en ' + dueDays + ' días')} (${formatMoney(cb.closingTotalUYU, 'UYU')}${cb.dateLabel ? ' • cierre ' + cb.dateLabel : ''})`,
+                actionLabel: 'Pagar',
+                actionOnClick: `openPayCardClosingModal('${safeName}')`,
+                secondaryLabel: '✓ Revisado',
+                secondaryOnClick: `markSmartAlertReviewed('${safeKey}')`
+              });
+            }
+          }
+        } else if (cb.mode === 'next' && closeInfo && closeInfo.days <= 4) {
+          const closeDateLbl = formatShortDayMonth(closeInfo.nextCloseDate);
+          const alertKey = `card_close_${cardSlug}_${closeDateLbl}`;
+          const isRev = reviewedAlertSet.has(alertKey);
+          if (includeReviewed || !isRev) {
+            const safeKey = escapeAttr(alertKey).replace(/'/g, "\\'");
+            alerts.push({
+              alertKey,
+              alreadyReviewed: isRev,
+              priority: 3,
+              tone: 'amber',
+              icon: '🗓️',
+              text: `${c.name} cierra ${closeInfo.days === 0 ? 'hoy' : (closeInfo.days === 1 ? 'mañana' : 'en ' + closeInfo.days + ' días')} (${closeDateLbl} • ${formatMoney(cb.closingTotalUYU, 'UYU')})`,
+              actionLabel: 'Ver',
+              actionOnClick: `openDebtsFilteredByCard('${safeName}')`,
+              secondaryLabel: '✓ Revisado',
+              secondaryOnClick: `markSmartAlertReviewed('${safeKey}')`
+            });
+          }
         }
       });
 
-      // 2. Unpaid recurring expenses due in <= 5 days or overdue this month
+      // 2. Smart non-card pending debts / loans with upcoming due date (only if still unpaid & remaining > 0)
+      (Array.isArray(state.debts) ? state.debts : []).forEach(d => {
+        if (!d || d.status === 'settled' || d.kind === 'credit' || isDebtCardInstrument(d)) return;
+        const rem = getDebtRemainingAmount(d);
+        if (rem <= 0.01) return;
+        const dueDt = parseFlexibleDueDateToDate(d.dueDate, now);
+        if (!dueDt) return;
+        const diffDays = Math.round((dueDt.getTime() - todayStart.getTime()) / 86400000);
+        if (diffDays <= 5 && diffDays >= -30) {
+          const alertKey = `debt_due_${d.id}_${d.paidInstallments || 0}_${formatShortDayMonth(dueDt)}`;
+          const isRev = reviewedAlertSet.has(alertKey);
+          if (includeReviewed || !isRev) {
+            const safeKey = escapeAttr(alertKey).replace(/'/g, "\\'");
+            const safeId = escapeAttr(d.id).replace(/'/g, "\\'");
+            const instVal = getDebtInstallmentValue(d);
+            const showAmt = (parseInt(d.installmentsCount, 10) || 1) > 1 ? Math.min(rem, instVal) : rem;
+            alerts.push({
+              alertKey,
+              alreadyReviewed: isRev,
+              priority: diffDays <= 1 ? 1 : 2,
+              tone: diffDays <= 1 ? 'rose' : 'amber',
+              icon: '🤝',
+              text: `${d.title} (${formatMoney(showAmt, d.currency || 'UYU')}) ${diffDays < 0 ? 'venció el ' + formatShortDayMonth(dueDt) : (diffDays === 0 ? 'vence hoy' : (diffDays === 1 ? 'vence mañana' : 'vence en ' + diffDays + ' días'))}`,
+              actionLabel: 'Pagar',
+              actionOnClick: `payNextDebtInstallment('${safeId}', true)`,
+              secondaryLabel: '✓ Revisado',
+              secondaryOnClick: `markSmartAlertReviewed('${safeKey}')`
+            });
+          }
+        }
+      });
+
+      // 3. Unpaid & unskipped recurring expenses due in <= 5 days or overdue this month
       const todayDay = now.getDate();
+      const allTxs = Array.isArray(state.transactions) ? state.transactions : [];
       (Array.isArray(state.recurringExpenses) ? state.recurringExpenses : []).forEach(rec => {
+        if (!rec) return;
         const paidArr = Array.isArray(rec.paidMonths) ? rec.paidMonths : [];
-        if (paidArr.includes(curMk)) return;
+        const skipArr = Array.isArray(rec.skippedMonths) ? rec.skippedMonths : [];
+        if (paidArr.includes(curMk) || skipArr.includes(curMk)) return;
+        const { accTxId, cardTxId } = getRecurringDeterministicIds(rec.id, curMk);
+        if (allTxs.some(t => t && (t.id === accTxId || t.id === cardTxId))) return;
         const dDay = Math.max(1, Math.min(31, Number(rec.dayOfMonth) || 10));
         const diff = dDay - todayDay;
         if (diff <= 5) {
-          alerts.push({
-            priority: diff < 0 ? 1 : 2,
-            tone: diff < 0 ? 'rose' : 'amber',
-            icon: rec.icon || '🔁',
-            text: `${rec.title} (${formatMoney(rec.amount, rec.currency || 'UYU')}) ${rec.autoPost !== false && diff > 0 ? 'se carga auto en ' + diff + 'd' : (diff < 0 ? 'venció día ' + dDay : (diff === 0 ? 'vence hoy' : 'vence en ' + diff + 'd'))}`,
-            actionLabel: '✓ Pagar',
-            actionOnClick: `payRecurringExpenseForMonth('${rec.id}', '${curMk}')`
-          });
+          const alertKey = `rec_${rec.id}_${curMk}`;
+          const isRev = reviewedAlertSet.has(alertKey);
+          if (includeReviewed || !isRev) {
+            const safeKey = escapeAttr(alertKey).replace(/'/g, "\\'");
+            alerts.push({
+              alertKey,
+              alreadyReviewed: isRev,
+              priority: diff < 0 ? 1 : 2,
+              tone: diff < 0 ? 'rose' : 'amber',
+              icon: rec.icon || '🔁',
+              text: `${rec.title} (${formatMoney(rec.amount, rec.currency || 'UYU')}) ${rec.autoPost !== false && diff > 0 ? 'se carga auto en ' + diff + 'd' : (diff < 0 ? 'venció día ' + dDay : (diff === 0 ? 'vence hoy' : 'vence en ' + diff + 'd'))}`,
+              actionLabel: '✓ Pagar',
+              actionOnClick: `payRecurringExpenseForMonth('${rec.id}', '${curMk}')`,
+              secondaryLabel: '✓ Revisado',
+              secondaryOnClick: `markSmartAlertReviewed('${safeKey}')`
+            });
+          }
         }
       });
 
-      // 3. Current month budgets >= 85%
+      // 4. Current month budgets >= 85%
       const curMonthTxs = getTransactionsForMonth(curMk);
       (Array.isArray(state.budgets) ? state.budgets : []).forEach(bg => {
         if (!bg.limit || bg.limit <= 0) return;
@@ -5888,20 +6080,30 @@ input[type=number]::-webkit-outer-spin-button:hover {
           .reduce((s, t) => s + (t.currency === 'USD' ? t.amount * rate : t.amount), 0);
         const pct = Math.round((sp / bg.limit) * 100);
         if (pct >= 85) {
-          const safeCat = escapeAttr(bg.name).replace(/'/g, "\\'");
-          alerts.push({
-            priority: pct >= 100 ? 2 : 4,
-            tone: pct >= 100 ? 'rose' : 'amber',
-            icon: bg.icon || '🎯',
-            text: `Presupuesto ${bg.name} al ${pct}% (${formatMoney(sp, 'UYU')} / ${formatMoney(bg.limit, 'UYU')})`,
-            actionLabel: 'Ver',
-            actionOnClick: `openCategoryInMovements('${safeCat}')`
-          });
+          const tier = pct >= 100 ? '100' : '85';
+          const alertKey = `budget_${bg.id}_${curMk}_${tier}`;
+          const isRev = reviewedAlertSet.has(alertKey);
+          if (includeReviewed || !isRev) {
+            const safeCat = escapeAttr(bg.name).replace(/'/g, "\\'");
+            const safeKey = escapeAttr(alertKey).replace(/'/g, "\\'");
+            alerts.push({
+              alertKey,
+              alreadyReviewed: isRev,
+              priority: pct >= 100 ? 2 : 4,
+              tone: pct >= 100 ? 'rose' : 'amber',
+              icon: bg.icon || '🎯',
+              text: `Presupuesto ${bg.name} al ${pct}% (${formatMoney(sp, 'UYU')} / ${formatMoney(bg.limit, 'UYU')})`,
+              actionLabel: 'Ver',
+              actionOnClick: `openCategoryInMovements('${safeCat}')`,
+              secondaryLabel: '✓ Revisado',
+              secondaryOnClick: `markSmartAlertReviewed('${safeKey}')`
+            });
+          }
         }
       });
 
       alerts.sort((a, b) => a.priority - b.priority);
-      return excludeDuplicates ? alerts : alerts.slice(0, 5);
+      return (excludeDuplicates || includeReviewed) ? alerts : alerts.slice(0, 5);
     }
 
     function renderSmartAlertsStrip() {
@@ -8239,7 +8441,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.97: Navegación directa desde Movimientos del Panel con resaltado en Historial, nuevo Centro de Notificaciones (🔔) para revisar todas las alertas aunque se hayan cerrado en el Panel, opción para marcar como revisados los avisos de ediciones previas y control inteligente de movimientos exactos repetidos en corto lapso (15 min) con alertas preventivas y resolución rápida.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.98: Panel lateral restaurado en alta definición (286px, vidrio más nítido, tipografía antialiased y animaciones GPU fluidas sin pérdida de calidad en PC/pantallas táctiles), notificaciones verdaderamente inteligentes que detectan si el cierre de tarjeta, deuda o gasto fijo ya fue pagado y permiten marcar cualquier alerta como revisada, y nueva animación fluida de apertura y cierre para todas las ventanas emergentes.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -9120,12 +9322,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       const renderDesktopNavHtml = () => nav.map(i => {
         const isAct = ui.activeTab === i.id;
-        return `<button onclick="switchTab('${i.id}');" class="krono-nav-item w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-2xl text-xs font-bold ${isAct ? 'bg-cyan-400 text-slate-950 is-active' : 'text-slate-300 hover:bg-white/10'}">
+        return `<button onclick="switchTab('${i.id}');" class="krono-nav-item w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl text-[13px] font-bold ${isAct ? 'bg-cyan-400 text-slate-950 is-active' : 'text-slate-200/90 hover:bg-white/10'}">
           <div class="flex items-center gap-3 min-w-0">
-            <span class="krono-nav-icon w-7 h-7 rounded-xl flex items-center justify-center text-sm shrink-0 ${isAct ? 'bg-cyan-400/20 text-cyan-200 border border-cyan-300/40' : 'bg-white/[0.04] border border-white/10'}">${i.icon}</span>
+            <span class="krono-nav-icon w-8 h-8 rounded-xl flex items-center justify-center text-[15px] shrink-0 ${isAct ? 'bg-cyan-400/22 text-cyan-200 border border-cyan-300/45' : 'bg-white/[0.05] border border-white/12'}">${i.icon}</span>
             <span class="truncate">${i.label}</span>
           </div>
-          ${isAct ? '<span class="krono-nav-active-dot w-1.5 h-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#67e8f9] shrink-0"></span>' : ''}
+          ${isAct ? '<span class="krono-nav-active-dot w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9] shrink-0"></span>' : ''}
         </button>`;
       }).join('');
 
@@ -9134,14 +9336,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (!document.getElementById('krono-tab-content') || !document.getElementById('krono-modals-layer')) {
         root.innerHTML = `
           <div class="flex-1 h-full max-h-full flex flex-col md:flex-row w-full max-w-[100vw] overflow-hidden">
-            <aside class="hidden md:flex md:w-[272px] md:flex-col md:fixed md:inset-y-0 left-0 z-30 p-3.5">
+            <aside class="hidden md:flex md:w-[286px] md:flex-col md:fixed md:inset-y-0 left-0 z-30 p-3.5">
               <div class="krono-sidebar-shell glass-97 flex-1 rounded-3xl p-3.5 flex flex-col justify-between">
                 <div>
                   <div class="krono-brand-card rounded-2xl p-3 mb-5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                      <div class="krono-brand-emblem w-9 h-9 rounded-2xl flex items-center justify-center font-extrabold text-sm text-cyan-200 shrink-0">K</div>
+                      <div class="krono-brand-emblem w-10 h-10 rounded-2xl flex items-center justify-center font-extrabold text-base text-cyan-200 shrink-0">K</div>
                       <div class="min-w-0">
-                        <h1 class="text-[14px] font-extrabold tracking-tight text-white whitespace-nowrap">Krono Finanzas</h1>
+                        <h1 class="text-[15px] font-extrabold tracking-tight text-white whitespace-nowrap">Krono Finanzas</h1>
                         <div class="flex items-center gap-1.5 mt-0.5">
                           <span id="krono-desk-ver" class="text-[10px] font-bold mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300">v${ver}</span>
                           <span class="text-[10px] font-semibold text-emerald-300/90 whitespace-nowrap">En línea</span>
@@ -9177,7 +9379,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 </div>
               </div>
             </aside>
-            <main id="krono-main-scroll" class="flex-1 h-full max-h-full md:pl-[272px] w-full max-w-[100vw] pb-28 md:pb-8 overflow-y-auto overflow-x-hidden">
+            <main id="krono-main-scroll" class="flex-1 h-full max-h-full md:pl-[286px] w-full max-w-[100vw] pb-28 md:pb-8 overflow-y-auto overflow-x-hidden">
               <div class="max-w-5xl mx-auto p-3.5 sm:p-4 md:p-6 w-full">
                 <div class="flex md:hidden justify-between items-center gap-2 mb-4">
                   <div class="min-w-0"><div class="flex items-center gap-2"><h1 class="text-lg font-extrabold text-white truncate">Krono Finanzas</h1><span class="krono-sync-dot w-2 h-2 rounded-full bg-emerald-400"></span></div><span id="krono-mob-meta" class="text-[10px] font-bold mono text-cyan-300 block truncate">v${ver} • ${ui.syncStatusText}</span></div>
@@ -9979,7 +10181,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 <button type="button" onclick="ui.notifFilterTab='active';render();" class="px-3 py-1.5 rounded-xl font-bold border ${tab==='active'?'bg-amber-500/20 border-amber-400/50 text-amber-100':'bg-white/5 border-white/10 text-slate-300'}">Activas (${nd.activeCount})</button>
                 <button type="button" onclick="ui.notifFilterTab='reviewed';render();" class="px-3 py-1.5 rounded-xl font-bold border ${tab==='reviewed'?'bg-emerald-500/20 border-emerald-400/50 text-emerald-100':'bg-white/5 border-white/10 text-slate-300'}">Revisadas (${nd.reviewedCount})</button>
               </div>
-              ${ui.alertsDismissed && (nd.smartAlerts.length > 0 || nd.activeDuplicates.length > 0) ? `<button type="button" onclick="ui.alertsDismissed=false;render();spawnFloatingBurst('🔔 Alertas visibles nuevamente en Panel', true);" class="spring-btn px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-bold text-[10px]">👁️ Mostrar en Panel</button>` : ''}
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${ui.alertsDismissed && (nd.smartAlerts.length > 0 || nd.activeDuplicates.length > 0) ? `<button type="button" onclick="ui.alertsDismissed=false;render();spawnFloatingBurst('🔔 Alertas visibles nuevamente en Panel', true);" class="spring-btn px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-bold text-[10px]">👁️ Mostrar en Panel</button>` : ''}
+                ${nd.activeCount > 0 ? `<button type="button" onclick="markAllActiveNotificationsReviewed()" class="spring-btn px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 font-bold text-[10px]">✓ Marcar todas revisadas</button>` : ''}
+              </div>
             </div>
             <div class="space-y-3.5 max-h-[56dvh] overflow-y-auto krono-box-scroll pr-1">
               ${showActive && nd.activeDuplicates.length ? `<div class="space-y-2">
@@ -10027,16 +10232,32 @@ input[type=number]::-webkit-outer-spin-button:hover {
               </div>` : ''}
               ${showActive && nd.smartAlerts.length ? `<div class="space-y-2">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">📌 Avisos Próximos y Presupuestos (${nd.smartAlerts.length})</div>
-                ${nd.smartAlerts.map(al => `<div class="p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs ${al.tone === 'rose' ? 'bg-rose-500/10 border-rose-400/35 text-rose-100' : 'bg-amber-500/10 border-amber-400/30 text-amber-100'}">
+                ${nd.smartAlerts.map(al => {
+                  const safeAKey = escapeAttr(al.alertKey || '').replace(/'/g, "\\'");
+                  return `<div class="p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs ${al.tone === 'rose' ? 'bg-rose-500/10 border-rose-400/35 text-rose-100' : 'bg-amber-500/10 border-amber-400/30 text-amber-100'}">
                   <div class="flex items-center gap-2 min-w-0 flex-1">
                     <span class="shrink-0">${al.icon}</span>
                     <span class="font-semibold break-words">${escapeAttr(al.text)}</span>
                   </div>
-                  ${al.actionLabel ? `<button type="button" onclick="ui.showNotificationsModal=false;${al.actionOnClick}" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[10px] font-extrabold text-white shrink-0">${al.actionLabel}</button>` : ''}
-                </div>`).join('')}
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${al.actionLabel ? `<button type="button" onclick="ui.showNotificationsModal=false;${al.actionOnClick}" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[10px] font-extrabold text-white">${al.actionLabel}</button>` : ''}
+                    ${al.alertKey ? `<button type="button" onclick="markSmartAlertReviewed('${safeAKey}')" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 font-bold text-[10px]">✓ Ya revisado</button>` : ''}
+                  </div>
+                </div>`;
+                }).join('')}
               </div>` : ''}
-              ${showReviewed && (nd.reviewedDuplicates.length || nd.reviewedEdits.length) ? `<div class="space-y-2">
+              ${showReviewed && (nd.reviewedDuplicates.length || nd.reviewedEdits.length || nd.reviewedSmartAlerts.length) ? `<div class="space-y-2">
                 <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">✅ Historial Revisado (${nd.reviewedCount})</div>
+                ${nd.reviewedSmartAlerts.map(al => {
+                  const safeAKey = escapeAttr(al.alertKey || '').replace(/'/g, "\\'");
+                  return `<div class="p-3 rounded-2xl bg-slate-950/55 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs opacity-80">
+                    <div class="flex items-center gap-2 min-w-0 flex-1">
+                      <span class="shrink-0">${al.icon}</span>
+                      <span class="font-semibold text-slate-200 break-words">${escapeAttr(al.text)}</span>
+                    </div>
+                    <button type="button" onclick="unmarkSmartAlertReviewed('${safeAKey}')" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-bold text-slate-300 shrink-0">↩️ Restaurar</button>
+                  </div>`;
+                }).join('')}
                 ${nd.reviewedDuplicates.map(d => {
                   const safeTxId = escapeAttr(d.tx.id).replace(/'/g, "\\'");
                   const safeDupKey = escapeAttr(d.dupKey).replace(/'/g, "\\'");
