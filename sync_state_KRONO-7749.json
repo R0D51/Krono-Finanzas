@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796876906383,
+  "updatedAt": 1796876927110,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -95,9 +95,15 @@
     "gtask_aGg1dUFKMU5aTE0wSFdmVg",
     "gtask_M1B0REprX2ZNYTZWS3Y3Wg",
     "gtask_VUQyazl0eXR1TFQ4SVd1TQ",
-    "gtask_Q2dkTnppeFZaVWFwSlo0TQ"
+    "gtask_Q2dkTnppeFZaVWFwSlo0TQ",
+    "gtask_UnlfeFdfd2RURG9xT1lILQ"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_UnlfeFdfd2RURG9xT1lILQ",
+      "command": "Me ingresaron 1608 pesos en efectivo.",
+      "date": "10/12 01:28"
+    },
     {
       "id": "gtask_Q2dkTnppeFZaVWFwSlo0TQ",
       "command": "Me ingresaron 1608 pesos en efectivo.",
@@ -119,7 +125,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 4000,
+      "balance": 5608,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -292,6 +298,18 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1796876927092_901",
+      "title": "🤖 Ingreso",
+      "amount": 1608,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Ingreso",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "10/12 01:28",
+      "timestamp": 1796876937476
+    },
     {
       "id": "tx_1796876906362_479",
       "title": "🤖 Ingreso",
