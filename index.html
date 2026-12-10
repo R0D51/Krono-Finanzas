@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.6.0
+    // KRONO OTA BOOTLOADER v6.6.1
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -707,33 +707,41 @@ select option { background-color: #0b1326 !important; color: #f8fafc !important;
 #krono-glass-dropdown {
   position: fixed;
   z-index: 99999;
-  padding: 8px 10px 10px 8px;
+  padding: 0;
   border-radius: 18px;
-  background: linear-gradient(155deg, rgba(12, 20, 42, 0.78), rgba(6, 12, 28, 0.88));
-  border: 1px solid rgba(103, 232, 249, 0.28);
-  backdrop-filter: blur(28px) saturate(220%);
-  -webkit-backdrop-filter: blur(28px) saturate(220%);
-  box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.7), 0 0 32px -8px rgba(6, 182, 212, 0.34), 0 1px 0 0 rgba(255, 255, 255, 0.3) inset;
-  max-height: 270px;
-  overflow-y: auto;
-  animation: kronoDropIn 0.22s cubic-bezier(0.22, 1.38, 0.36, 1) both;
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout style paint;
+  background: linear-gradient(160deg, rgba(11, 20, 42, 0.96), rgba(6, 11, 26, 0.98));
+  border: 1px solid rgba(103, 232, 249, 0.34);
+  box-shadow: 0 24px 56px -12px rgba(0, 0, 0, 0.82), 0 0 28px -8px rgba(6, 182, 212, 0.32), 0 1px 0 0 rgba(255, 255, 255, 0.22) inset;
+  animation: kronoDropIn 0.2s cubic-bezier(0.22, 1.32, 0.36, 1) both;
 }
 #krono-glass-dropdown.krono-dd-up {
-  animation: kronoDropInUp 0.22s cubic-bezier(0.22, 1.38, 0.36, 1) both;
+  animation: kronoDropInUp 0.2s cubic-bezier(0.22, 1.32, 0.36, 1) both;
 }
 #krono-glass-dropdown.krono-dd-closing {
   pointer-events: none;
-  animation: kronoDropOut 0.13s ease-out forwards;
+  animation: kronoDropOut 0.12s ease-out forwards;
+}
+.krono-dd-list {
+  max-height: 256px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .krono-dd-item {
   position: relative;
-  left: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   width: 100%;
-  padding: 9px 12px;
+  box-sizing: border-box;
+  padding: 8.5px 12px;
   border-radius: 12px;
   border: 1px solid transparent;
   background: transparent;
@@ -742,13 +750,19 @@ select option { background-color: #0b1326 !important; color: #f8fafc !important;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
-  transition: left 0.22s cubic-bezier(0.22, 1.45, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.krono-dd-item > span:first-child {
+  display: inline-block;
+  transition: transform 0.18s cubic-bezier(0.22, 1.4, 0.36, 1);
 }
 .krono-dd-item:hover {
-  left: 4px;
-  background: rgba(34, 211, 238, 0.15);
-  border-color: rgba(34, 211, 238, 0.36);
+  background: rgba(34, 211, 238, 0.16);
+  border-color: rgba(34, 211, 238, 0.38);
   color: #ffffff;
+}
+.krono-dd-item:hover > span:first-child {
+  transform: translate3d(3px, 0, 0);
 }
 .krono-dd-item.is-selected {
   background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(139, 92, 246, 0.16));
@@ -1061,7 +1075,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.6.0';
+    const APP_BASE_VERSION = '6.6.1';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1087,7 +1101,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL,
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: '',
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.0',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.1',
       autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -2549,7 +2563,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         count
       };
     }
-    function addTransaction({ title, amount, currency = 'UYU', type = 'expense', category = 'Comida y Súper', accountId = null, fromExternal = false, isDebtSettlement = false, customTimestamp = null, skipSave = false, customId = null }) {
+    function addTransaction({ title, amount, currency = 'UYU', type = 'expense', category = '', accountId = null, fromExternal = false, isDebtSettlement = false, customTimestamp = null, skipSave = false, customId = null }) {
       const numAmount = Math.abs(Number(amount) || 0); if (numAmount <= 0) return null;
       const rate = Number(state.exchangeRate) || 41.5;
       const normTitle = normalizeStr(title || '');
@@ -2595,7 +2609,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
         amount: numAmount,
         currency,
         type: isSavingsIntent ? 'expense' : type,
-        category: isSavingsIntent ? 'Ahorro' : category,
+        category: (() => {
+          if (isSavingsIntent) return 'Ahorro';
+          const reqCat = String(category || '').trim();
+          const reqNorm = normalizeStr(reqCat);
+          const isGeneric = !reqCat || reqNorm === 'general' || reqNorm === 'comida y super' || reqNorm === 'tarjeta / credito' || (type === 'income' && reqNorm === 'ingreso');
+          const inf = inferSmartCategoryFromTitle(title, type);
+          if (isGeneric && inf.matched) return inf.category;
+          return reqCat || inf.category;
+        })(),
         accountId: targetAcc ? targetAcc.id : 'acc_uyu',
         accountName: accDisplay,
         date: formatTxDateDisplay(txDateObj),
@@ -2652,6 +2674,304 @@ input[type=number]::-webkit-outer-spin-button:hover {
         lblEl.textContent = isIncome ? 'Cuenta donde ingresa el préstamo' : 'Cuenta de donde sale el dinero prestado';
       }
     }
+    // === MOTOR DE CATEGORÍAS INTELIGENTES POR TÍTULO ===
+    const SMART_EXPENSE_CATEGORIES = [
+      { name: 'Nafta', icon: '⛽' },
+      { name: 'Moto', icon: '🏍️' },
+      { name: 'Auto', icon: '🚘' },
+      { name: 'Transporte', icon: '🚌' },
+      { name: 'Supermercado', icon: '🛒' },
+      { name: 'Comida y Salidas', icon: '🍔' },
+      { name: 'Servicios', icon: '⚡' },
+      { name: 'Hogar', icon: '🏠' },
+      { name: 'Suscripciones', icon: '📺' },
+      { name: 'Salud', icon: '💊' },
+      { name: 'Ropa y Compras', icon: '👕' },
+      { name: 'Tecnología', icon: '💻' },
+      { name: 'Entretenimiento', icon: '🎮' },
+      { name: 'Educación', icon: '📚' },
+      { name: 'Mascotas', icon: '🐾' },
+      { name: 'Regalos', icon: '🎁' },
+      { name: 'General', icon: '📌' }
+    ];
+
+    const SMART_INCOME_CATEGORIES = [
+      { name: 'Ingreso', icon: '💰' },
+      { name: 'Sueldo', icon: '💼' },
+      { name: 'Ventas / Freelance', icon: '🛍️' },
+      { name: 'Reembolso', icon: '↩️' },
+      { name: 'Regalo / Extra', icon: '🎁' },
+      { name: 'Otros ingresos', icon: '✨' }
+    ];
+
+    const INTERNAL_SYSTEM_CATS = new Set(['ingreso', 'ahorro', 'tarjeta / credito', 'tarjeta/credito', 'prestamo', 'rendimientos', 'transferencia']);
+
+    const SMART_EXPENSE_RULES = [
+      {
+        category: 'Nafta',
+        re: /\b(nafta|combustible|ancap|axion|disa|petrobras|gasoil|diesel|super\s*95|premium\s*97|estacion\s+de\s+servicio|tanque\s+lleno|cargar\s+tanque|llen[eo]\s+el\s+tanque)\b/i
+      },
+      {
+        category: 'Moto',
+        re: /\b(moto|motocicleta|cubierta|cubiertas|neumatico|neumaticos|gomeria|cadena|pinon|corona|bujia|casco|guantes\s+moto|espejo\s+moto|bateria\s+moto|frenos?\s+moto|pastillas\s+de\s+freno|transmision|camara\s+moto|pinchazo|parche|embrague|carburador|escape|manillar|amortiguador|aceite\s+moto|service\s+moto|taller\s+moto|repuestos?\s+moto|patente\s+moto|seguro\s+moto|cambio\s+de\s+aceite|cambio\s+de\s+cubiertas?|filtro\s+de\s+aceite|lubricante)\b/i
+      },
+      {
+        category: 'Auto',
+        re: /\b(auto|coche|camioneta|vehiculo|lavadero|estacionamiento|parking|peaje|telepeaje|patente\s+auto|seguro\s+auto|alineacion|balanceo|taller\s+mecanico|mecanico|service\s+auto|repuesto|repuestos)\b/i
+      },
+      {
+        category: 'Transporte',
+        re: /\b(uber|cabify|taxi|remis|boleto|stm|omnibus|bondi|copsa|cutcsa|cot|citta|pasaje|pasajes|subte|tren|bus)\b/i
+      },
+      {
+        category: 'Supermercado',
+        re: /\b(super|supermercado|ta-?ta|tienda\s+inglesa|devoto|disco|geant|dorado|macro\s*mercado|frog|almacen|verduleria|carniceria|panaderia|fiambreria|feria|kiosco|autoservice|mandado|mandados|compras\s+del\s+mes|yerba|leche|pan|arroz|fideos|carne|pollo|verdura|verduras|fruta|frutas|huevos|aceite|azucar)\b/i
+      },
+      {
+        category: 'Comida y Salidas',
+        re: /\b(pedidosya|pedidos\s+ya|rappi|delivery|hamburguesa|burger|mcdonald|mc\s+donald|mostaza|pizza|pizzeria|chivito|milanesa|empanada|empanadas|sushi|helado|heladeria|cafe|cafeteria|starbucks|bar|cerveza|birra|trago|cena|almuerzo|desayuno|merienda|restaurante|parrillada|rotiseria|bizcocho|bizcochos|facturas|boliche|salida|comida|asado)\b/i
+      },
+      {
+        category: 'Suscripciones',
+        re: /\b(netflix|spotify|youtube|disney|hbo|max|prime\s+video|amazon\s+prime|apple|icloud|google\s+one|chatgpt|openai|claude|gemini|xbox|playstation|ps\s+plus|steam|game\s+pass|suscripcion|membresia|canva|adobe|crunchyroll|twitch)\b/i
+      },
+      {
+        category: 'Servicios',
+        re: /\b(ute|ose|antel|claro|movistar|internet|fibra|wifi|recarga|luz|energia|agua|gas|garrafa|supergas|riogas|acodike|megal|gastos\s+comunes|impuesto|impuestos|tributos|contribucion|patente|seguro|bps|dgi)\b/i
+      },
+      {
+        category: 'Hogar',
+        re: /\b(alquiler|renta|ferreteria|sodimac|zodimac|barraca|pintura|mueble|muebles|colchon|electrodomestico|limpieza|jardin|plomero|electricista|casa|hogar|cortina|lampara|herramienta|herramientas)\b/i
+      },
+      {
+        category: 'Salud',
+        re: /\b(farmacia|farmashop|san\s+roque|medicamento|medicamentos|remedio|remedios|doctor|medico|consulta|mutualista|ticket\s+medico|dentista|odontologo|oculista|lentes|optica|analisis|clinica|hospital|psicologo|fisioterapia|gimnasio|gym|suplemento|proteina|creatina|vitamina|vitaminas)\b/i
+      },
+      {
+        category: 'Tecnología',
+        re: /\b(celular|telefono|iphone|samsung|xiaomi|cargador|cable|auriculares|teclado|mouse|monitor|pc|notebook|laptop|ssd|ram|gpu|impresora|electronica|tecnologia|funda|vidrio\s+templado|disco\s+duro|pendrive|router)\b/i
+      },
+      {
+        category: 'Ropa y Compras',
+        re: /\b(ropa|remera|remeras|pantalon|jean|buzo|campera|zapatillas|championes|calzado|botas|medias|zara|renner|indian|mercado\s+libre|mercadolibre|temu|shein|amazon|aliexpress|shopping|peluqueria|barberia|corte\s+de\s+pelo|perfume|cosmetica|shampoo|crema)\b/i
+      },
+      {
+        category: 'Entretenimiento',
+        re: /\b(cine|entrada|entradas|teatro|recital|concierto|futbol|cancha|padel|juego|videojuego|viaje|hotel|airbnb|vacaciones|paseo|camping|parque)\b/i
+      },
+      {
+        category: 'Educación',
+        re: /\b(facultad|universidad|curso|libro|libros|fotocopias|papeleria|cuaderno|utiles|academia|ingles|clases|colegio|liceo|matricula|cuota\s+estudio)\b/i
+      },
+      {
+        category: 'Mascotas',
+        re: /\b(veterinaria|veterinario|perro|gato|mascota|mascotas|racion|alimento\s+perro|alimento\s+gato|pipeta|collar|vacuna\s+mascota)\b/i
+      },
+      {
+        category: 'Regalos',
+        re: /\b(regalo|regalos|cumpleanos|cumple|flores|sorpresa|donacion|obsequio)\b/i
+      }
+    ];
+
+    const SMART_INCOME_RULES = [
+      { category: 'Sueldo', re: /\b(sueldo|salario|aguinaldo|licencia|quincena|nomina|jornal|haberes|pago\s+trabajo|mensualidad)\b/i },
+      { category: 'Ventas / Freelance', re: /\b(venta|vendi|vendido|cliente|trabajo|proyecto|changa|comision|honorarios|factura|freelance|servicio|arreglo)\b/i },
+      { category: 'Reembolso', re: /\b(reembolso|devolucion|reintegro|cashback|me\s+devolvieron|devolvio|devolviendo)\b/i },
+      { category: 'Regalo / Extra', re: /\b(regalo|premio|propina|bono|extra|cumpleanos|cumple|sorteo)\b/i }
+    ];
+
+    function getCategoryDisplayIcon(catName) {
+      const n = normalizeStr(catName || '');
+      if (!n) return '📌';
+      const bg = (Array.isArray(state.budgets) ? state.budgets : []).find(b => normalizeStr(b.name) === n);
+      if (bg && bg.icon) return bg.icon;
+      const e = SMART_EXPENSE_CATEGORIES.find(c => normalizeStr(c.name) === n);
+      if (e) return e.icon;
+      const inc = SMART_INCOME_CATEGORIES.find(c => normalizeStr(c.name) === n);
+      if (inc) return inc.icon;
+      return '📌';
+    }
+
+    function inferSmartCategoryFromTitle(rawTitle, txType = 'expense') {
+      const clean = normalizeStr(String(rawTitle || '').replace(/^[🤖💳🤝📈📉🎯🔁\s]+/u, '').trim());
+      if (!clean) return { category: txType === 'income' ? 'Ingreso' : 'General', matched: false };
+
+      if (txType === 'income') {
+        for (const rule of SMART_INCOME_RULES) {
+          if (rule.re.test(clean)) return { category: rule.category, matched: true };
+        }
+        return { category: 'Ingreso', matched: false };
+      }
+
+      // 1. Specific smart rules (e.g. "nafta" -> "Nafta", "cambio de cubiertas" -> "Moto")
+      for (const rule of SMART_EXPENSE_RULES) {
+        if (rule.re.test(clean)) return { category: rule.category, matched: true };
+      }
+
+      // 2. Direct match against any user-defined budget name (e.g. custom budget "Gimnasio" or "Alquiler")
+      const budgets = Array.isArray(state.budgets) ? state.budgets : [];
+      for (const bg of budgets) {
+        const bNorm = normalizeStr(bg.name || '');
+        if (!bNorm || bNorm.length < 3) continue;
+        if (clean.includes(bNorm)) return { category: bg.name, matched: true };
+        const bTokens = bNorm.split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !['para', 'gastos', 'otros'].includes(w));
+        if (bTokens.some(tok => new RegExp(`(^|[^a-z0-9])${tok}([^a-z0-9]|$)`, 'i').test(clean))) {
+          return { category: bg.name, matched: true };
+        }
+      }
+
+      return { category: 'General', matched: false };
+    }
+
+    function doesTxMatchBudget(tx, bg) {
+      if (!tx || !bg || tx.type !== 'expense' || isFlowExcludedTx(tx)) return false;
+      const txCat = normalizeStr(tx.category || '');
+      const bgName = normalizeStr(bg.name || '');
+      if (!txCat || !bgName) return false;
+      if (txCat === bgName) return true;
+
+      // If another budget matches txCat directly, let that budget own it
+      const budgets = Array.isArray(state.budgets) ? state.budgets : [];
+      if (budgets.some(other => other && other.id !== bg.id && normalizeStr(other.name || '') === txCat)) {
+        return false;
+      }
+
+      // Smart family rollup so specific chart categories (Nafta, Moto, Supermercado...) still track user's grouped budgets
+      const families = [
+        { cats: ['nafta', 'moto', 'auto', 'transporte'], bgRe: /transporte|nafta|vehiculo|moto|auto|combustible/ },
+        { cats: ['supermercado', 'comida y salidas'], bgRe: /comida|super|aliment|mercado/ },
+        { cats: ['servicios', 'hogar', 'suscripciones'], bgRe: /servicio|luz|hogar|internet|casa|alquiler/ },
+        { cats: ['salud'], bgRe: /salud|farmacia|medico|gym|gimnasio/ },
+        { cats: ['ropa y compras', 'tecnologia'], bgRe: /ropa|compra|tecnolog/ },
+        { cats: ['entretenimiento', 'regalos'], bgRe: /entretenim|ocio|salida|regalo/ },
+        { cats: ['educacion'], bgRe: /educacion|estudio|facultad/ },
+        { cats: ['mascotas'], bgRe: /mascota|perro|gato|veterin/ }
+      ];
+      for (const fam of families) {
+        if (fam.cats.includes(txCat) && fam.bgRe.test(bgName)) return true;
+      }
+      return false;
+    }
+
+    function getCategoryOptionsForType(txType = 'expense', currentValue = '') {
+      const list = [];
+      const seen = new Set();
+      const pushOpt = (name, icon) => {
+        const clean = String(name || '').trim();
+        if (!clean) return;
+        const key = normalizeStr(clean);
+        if (seen.has(key)) return;
+        seen.add(key);
+        list.push({ name: clean, icon: icon || getCategoryDisplayIcon(clean) });
+      };
+
+      if (txType === 'income') {
+        SMART_INCOME_CATEGORIES.forEach(c => pushOpt(c.name, c.icon));
+        const curNorm = normalizeStr(currentValue || '');
+        if (currentValue && curNorm && !seen.has(curNorm) && !INTERNAL_SYSTEM_CATS.has(curNorm)) {
+          // Only preserve non-expense custom income categories
+          const isExpCat = SMART_EXPENSE_CATEGORIES.some(c => normalizeStr(c.name) === curNorm)
+            || (state.budgets || []).some(b => normalizeStr(b.name) === curNorm);
+          if (!isExpCat) pushOpt(currentValue, '💰');
+        }
+        return list;
+      }
+
+      // Expense categories: Smart specific categories + User custom budgets (no duplicates, no Ingreso/Ahorro/Tarjeta/Préstamo)
+      (Array.isArray(state.budgets) ? state.budgets : []).forEach(b => {
+        if (!b || !b.name) return;
+        if (INTERNAL_SYSTEM_CATS.has(normalizeStr(b.name))) return;
+        pushOpt(b.name, b.icon || '🎯');
+      });
+      SMART_EXPENSE_CATEGORIES.forEach(c => pushOpt(c.name, c.icon));
+
+      const curNorm = normalizeStr(currentValue || '');
+      if (currentValue && curNorm && !seen.has(curNorm) && !INTERNAL_SYSTEM_CATS.has(curNorm)) {
+        pushOpt(currentValue, getCategoryDisplayIcon(currentValue));
+      }
+      return list;
+    }
+
+    function buildCategoryOptionsHtml(txType = 'expense', selectedValue = '') {
+      const opts = getCategoryOptionsForType(txType, selectedValue);
+      const selNorm = normalizeStr(selectedValue || '');
+      const hasSel = opts.some(o => normalizeStr(o.name) === selNorm);
+      const fallback = txType === 'income' ? 'Ingreso' : 'General';
+      return opts.map(o => {
+        const isSel = hasSel ? (normalizeStr(o.name) === selNorm) : (normalizeStr(o.name) === normalizeStr(fallback));
+        return `<option value="${escapeAttr(o.name)}" ${isSel ? 'selected' : ''}>${escapeAttr(o.icon)} ${escapeAttr(o.name)}</option>`;
+      }).join('');
+    }
+
+    function syncCategorySelectForType(prefix, forceAuto = false) {
+      const typeEl = document.getElementById(prefix + '-type');
+      const catEl = document.getElementById(prefix + '-category');
+      const titleEl = document.getElementById(prefix + '-title');
+      if (!catEl) return;
+      const txType = (typeEl && typeEl.value === 'income') ? 'income' : 'expense';
+      const prevType = catEl.dataset.forType || '';
+      const prevVal = catEl.value || '';
+
+      if (prevType !== txType || forceAuto) {
+        let nextVal = prevVal;
+        if (prevType && prevType !== txType) {
+          delete catEl.dataset.userPicked;
+          const inf = inferSmartCategoryFromTitle(titleEl ? titleEl.value : '', txType);
+          nextVal = inf.category;
+        }
+        catEl.innerHTML = buildCategoryOptionsHtml(txType, nextVal);
+        catEl.dataset.forType = txType;
+      }
+    }
+
+    function handleTxTitleAutoCategory(mode = 'new') {
+      const prefix = mode === 'edit' ? 'etx' : 'tx';
+      const titleEl = document.getElementById(prefix + '-title');
+      const catEl = document.getElementById(prefix + '-category');
+      const typeEl = document.getElementById(prefix + '-type');
+      const badgeEl = document.getElementById(prefix + '-cat-auto-badge');
+      if (!titleEl || !catEl) return;
+
+      const txType = (typeEl && typeEl.value === 'income') ? 'income' : 'expense';
+      syncCategorySelectForType(prefix, false);
+      if (catEl.dataset.userPicked === '1') return;
+
+      const inf = inferSmartCategoryFromTitle(titleEl.value, txType);
+      if (inf.matched) {
+        const matchOpt = Array.from(catEl.options).find(o => normalizeStr(o.value) === normalizeStr(inf.category));
+        if (matchOpt) catEl.value = matchOpt.value;
+        if (badgeEl) {
+          badgeEl.textContent = `✨ Detectado: ${getCategoryDisplayIcon(inf.category)} ${inf.category}`;
+          badgeEl.classList.remove('hidden');
+        }
+      } else {
+        if (mode === 'new') {
+          const defVal = txType === 'income' ? 'Ingreso' : 'General';
+          const defOpt = Array.from(catEl.options).find(o => normalizeStr(o.value) === normalizeStr(defVal));
+          if (defOpt) catEl.value = defOpt.value;
+        }
+        if (badgeEl) badgeEl.classList.add('hidden');
+      }
+    }
+
+    function onTxCategoryManualChange(mode = 'new') {
+      const prefix = mode === 'edit' ? 'etx' : 'tx';
+      const catEl = document.getElementById(prefix + '-category');
+      const badgeEl = document.getElementById(prefix + '-cat-auto-badge');
+      if (catEl) catEl.dataset.userPicked = '1';
+      if (badgeEl) badgeEl.classList.add('hidden');
+    }
+
+    function updateEditTxCardUI() {
+      const accEl = document.getElementById('etx-account');
+      const cardOptsEl = document.getElementById('etx-card-opts');
+      const submitBtn = document.getElementById('etx-submit-btn');
+      if (!accEl) return;
+      const isCard = String(accEl.value || '').startsWith('card_ref::');
+      if (cardOptsEl) cardOptsEl.classList.toggle('hidden', !isCard);
+      if (submitBtn) submitBtn.textContent = isCard ? 'Guardar en Tarjeta' : 'Guardar y Ajustar Cuenta';
+    }
+
     function openNewTxModal(asRecurring = false) {
       ui.newTxPresetRecurring = Boolean(asRecurring);
       ui.showNewTxModal = true;
@@ -2699,6 +3019,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         autoFillNewTxCardDates('');
       }
       if (m === 'loan') updateNewTxLoanUI();
+      syncCategorySelectForType('tx', false);
+      handleTxTitleAutoCategory('new');
     }
     function updateNewDebtLoanUI() {
       const methodEl = document.getElementById('db-method');
@@ -2922,7 +3244,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (!rawAmount || rawAmount <= 0) return;
       const currency = document.getElementById('tx-currency').value || 'UYU';
       const type = document.getElementById('tx-type').value || 'expense';
-      const category = document.getElementById('tx-category').value || (type === 'income' ? 'Ingreso' : 'General');
+      const catEl = document.getElementById('tx-category');
+      const rawCat = catEl ? catEl.value : '';
+      const infCat = inferSmartCategoryFromTitle(title, type);
+      const category = (catEl && catEl.dataset.userPicked === '1' && rawCat)
+        ? rawCat
+        : (infCat.matched ? infCat.category : (rawCat || infCat.category));
       const modeEl = document.getElementById('tx-pay-mode');
       const payMode = modeEl ? modeEl.value : 'cash';
       const rawDateStr = document.getElementById('tx-date') ? document.getElementById('tx-date').value : '';
@@ -3249,21 +3576,53 @@ input[type=number]::-webkit-outer-spin-button:hover {
       render();
     }
 
+    function findLinkedDebtForTx(tx) {
+      if (!tx || !Array.isArray(state.debts)) return null;
+      if (tx.linkedDebtId) {
+        const byId = state.debts.find(d => d && String(d.id) === String(tx.linkedDebtId));
+        if (byId) return byId;
+      }
+      const bySync = state.debts.find(d => d && String(d.id || '').includes(String(tx.id)));
+      if (bySync) return bySync;
+      if (/^card_/i.test(String(tx.accountId || ''))) {
+        const amt = Math.abs(Number(tx.amount) || 0);
+        const cur = tx.currency || 'UYU';
+        const cNorm = normalizeStr(tx.accountName || '');
+        const cleanT = normalizeStr(String(tx.title || '').replace(/^[🤖💳\s]+/u, '').replace(/\s*\([^()]+\)\s*$/, '').trim());
+        return state.debts.find(d => d &&
+          Math.abs((Number(d.amount) || 0) - amt) < 0.05 &&
+          (d.currency || 'UYU') === cur &&
+          (!cNorm || normalizeStr(d.cardName || d.counterparty || '') === cNorm) &&
+          (!cleanT || normalizeStr(d.title || '') === cleanT || cleanT.includes(normalizeStr(d.title || '')))
+        ) || null;
+      }
+      return null;
+    }
+
     function handleEditTransactionSubmit(e) {
       if (e) e.preventDefault();
       const idx = (state.transactions || []).findIndex(t => t.id === ui.editingTxId);
       if (idx === -1) return;
       const oldTx = state.transactions[idx];
-      const newTitle = (document.getElementById('etx-title').value || '').trim() || 'Movimiento';
+      const rawInputTitle = (document.getElementById('etx-title').value || '').trim() || 'Movimiento';
       const newAmount = Math.abs(parseFloat(document.getElementById('etx-amount').value) || 0);
       if (!newAmount || newAmount <= 0) return;
       const newCurrency = document.getElementById('etx-currency').value || 'UYU';
       const newType = document.getElementById('etx-type').value || 'expense';
-      const newCategory = document.getElementById('etx-category').value || 'General';
-      const isLedgerTx = /^card_|^debt_ledger|^loan_ledger/i.test(String(oldTx.accountId || ''));
+      const catEl = document.getElementById('etx-category');
+      const newCategory = (catEl && catEl.value) ? catEl.value : inferSmartCategoryFromTitle(rawInputTitle, newType).category;
       const accEl = document.getElementById('etx-account');
-      const newAccId = accEl ? accEl.value : oldTx.accountId;
-      const targetAcc = isLedgerTx ? null : (state.accounts.find(a => a.id === newAccId) || state.accounts[0]);
+      const newAccVal = accEl ? String(accEl.value || '') : String(oldTx.accountId || '');
+
+      const wasCard = /^card_/i.test(String(oldTx.accountId || ''));
+      const wasLedger = /^card_|^debt_ledger|^loan_ledger/i.test(String(oldTx.accountId || ''));
+      const willBeCard = newAccVal.startsWith('card_ref::');
+      const willBeLedger = !willBeCard && /^debt_ledger|^loan_ledger/i.test(newAccVal);
+      const targetCardName = willBeCard ? newAccVal.slice('card_ref::'.length).trim() : '';
+      const targetAcc = (!willBeCard && !willBeLedger)
+        ? (state.accounts.find(a => a.id === newAccVal) || state.accounts[0])
+        : null;
+
       const newDateStr = document.getElementById('etx-date') ? document.getElementById('etx-date').value : '';
       let newTs = Number(oldTx.timestamp) || Date.now();
       let newDateDisplay = oldTx.date;
@@ -3273,35 +3632,115 @@ input[type=number]::-webkit-outer-spin-button:hover {
         newDateDisplay = formatTxDateDisplay(dtObj);
       }
 
-      const oldAccRef = isLedgerTx ? null : resolveMatchingAccountForTx(oldTx);
-      if (!isLedgerTx) {
+      const oldAccRef = wasLedger ? null : resolveMatchingAccountForTx(oldTx);
+      const existingDebt = findLinkedDebtForTx(oldTx);
+
+      // 1. Revert old liquid account balance if it was on a liquid account
+      if (!wasLedger) {
         applyTxEffectToAccounts(oldTx, -1);
+      }
+
+      // 2. If moving OFF a credit card to a liquid account, remove the old card debt so it doesn't stay pending or resurrect
+      if (wasCard && !willBeCard && existingDebt && Array.isArray(state.debts)) {
+        recordDeletedId(existingDebt.id);
+        recordDeletedId('debt_tx_' + oldTx.id);
+        state.debts = state.debts.filter(d => d && d.id !== existingDebt.id);
+      }
+
+      // Clean base title from any old card wrapper before reformatting
+      const cleanBaseTitle = rawInputTitle
+        .replace(/^💳\s*/, '')
+        .replace(/\s*\([^()]+(?:\s*•\s*\d+\s*cuotas?)?\)\s*$/, m => {
+          if (wasCard && oldTx.accountName && normalizeStr(m).includes(normalizeStr(oldTx.accountName))) return '';
+          return m;
+        })
+        .trim() || rawInputTitle;
+
+      let finalTitle = cleanBaseTitle;
+      let finalAccountId = oldTx.accountId;
+      let finalAccountName = oldTx.accountName;
+      let finalLinkedDebtId = oldTx.linkedDebtId;
+
+      if (willBeCard) {
+        if (!Array.isArray(state.debts)) state.debts = [];
+        const instEl = document.getElementById('etx-installments');
+        const instCount = Math.max(1, Math.min(120, parseInt(instEl ? instEl.value : String(existingDebt ? (existingDebt.installmentsCount || 1) : 1), 10) || 1));
+        const cuotaTag = instCount > 1 ? ` • ${instCount} cuotas` : '';
+        finalTitle = `💳 ${cleanBaseTitle} (${targetCardName}${cuotaTag})`;
+        finalAccountId = 'card_' + targetCardName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        finalAccountName = targetCardName;
+        if (state.deletedIds && state.deletedIds['debt_tx_' + oldTx.id]) delete state.deletedIds['debt_tx_' + oldTx.id];
+
+        const cardObj = (state.creditCards || []).find(c => normalizeStr(c.name) === normalizeStr(targetCardName));
+        if (existingDebt) {
+          const cardChanged = normalizeStr(existingDebt.cardName || existingDebt.counterparty || '') !== normalizeStr(targetCardName);
+          existingDebt.title = cleanBaseTitle;
+          existingDebt.counterparty = targetCardName;
+          existingDebt.cardName = targetCardName;
+          existingDebt.paymentMethod = 'credit_card';
+          existingDebt.amount = newAmount;
+          existingDebt.currency = newCurrency;
+          existingDebt.kind = newType === 'income' ? 'credit' : 'debt';
+          existingDebt.installmentsCount = instCount;
+          existingDebt.createdAt = newTs;
+          existingDebt.updatedAt = Date.now();
+          if (cardChanged) updateDebtDueDateForNextCycle(existingDebt);
+          finalLinkedDebtId = existingDebt.id;
+        } else {
+          const newDebtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+          const dueTxt = cardObj ? formatCardClosingAndDueDates(cardObj, new Date(newTs)) : '';
+          state.debts.unshift({
+            id: newDebtId,
+            title: cleanBaseTitle,
+            counterparty: targetCardName,
+            paymentMethod: 'credit_card',
+            cardName: targetCardName,
+            installmentsCount: instCount,
+            paidInstallments: 0,
+            amount: newAmount,
+            currency: newCurrency,
+            kind: newType === 'income' ? 'credit' : 'debt',
+            dueDate: dueTxt,
+            status: 'pending',
+            notes: '',
+            createdAt: newTs,
+            updatedAt: Date.now()
+          });
+          finalLinkedDebtId = newDebtId;
+        }
+      } else if (!willBeLedger && targetAcc) {
+        finalTitle = wasCard ? cleanBaseTitle : rawInputTitle;
+        finalAccountId = targetAcc.id;
+        finalAccountName = targetAcc.name;
+        if (wasCard) finalLinkedDebtId = undefined;
+      } else {
+        finalTitle = rawInputTitle;
       }
 
       const updatedTx = {
         ...oldTx,
-        title: newTitle,
+        title: finalTitle,
         amount: newAmount,
         currency: newCurrency,
         type: newType,
         category: newCategory,
-        accountId: isLedgerTx ? oldTx.accountId : (targetAcc ? targetAcc.id : oldTx.accountId),
-        accountName: isLedgerTx ? oldTx.accountName : (targetAcc ? targetAcc.name : oldTx.accountName),
+        accountId: finalAccountId,
+        accountName: finalAccountName,
         fxRate: oldTx.fxRate || (Number(state.exchangeRate) || 41.5),
         timestamp: newTs,
         date: newDateDisplay,
         updatedAt: Date.now()
       };
+      if (finalLinkedDebtId) updatedTx.linkedDebtId = finalLinkedDebtId;
+      else delete updatedTx.linkedDebtId;
 
-      if (!isLedgerTx) {
+      if (!willBeCard && !willBeLedger) {
         applyTxEffectToAccounts(updatedTx, 1);
-      } else if (oldTx.linkedDebtId && Array.isArray(state.debts)) {
-        const linked = state.debts.find(d => d && d.id === oldTx.linkedDebtId);
-        if (linked) {
-          linked.amount = newAmount;
-          linked.currency = newCurrency;
-          linked.updatedAt = Date.now();
-        }
+      } else if (willBeLedger && existingDebt) {
+        existingDebt.amount = newAmount;
+        existingDebt.currency = newCurrency;
+        existingDebt.title = cleanBaseTitle;
+        existingDebt.updatedAt = Date.now();
       }
 
       state.transactions[idx] = updatedTx;
@@ -3309,10 +3748,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (oldAccRef && oldAccRef.yieldEnabled) recalculateYieldsForAccountFrom(oldAccRef, minAffectedTs, Date.now());
       if (targetAcc && targetAcc.yieldEnabled && (!oldAccRef || targetAcc.id !== oldAccRef.id)) recalculateYieldsForAccountFrom(targetAcc, minAffectedTs, Date.now());
       ui.editingTxId = null;
-      const accMoved = Boolean(oldAccRef && targetAcc && oldAccRef.id !== targetAcc.id);
-      const burstMsg = accMoved
-        ? `✏️ ${updatedTx.title}: ${oldAccRef.name.split(' ')[0]} → ${targetAcc.name.split(' ')[0]} (${formatMoney(updatedTx.amount, updatedTx.currency)})`
-        : `✏️ ${updatedTx.title} (${formatMoney(updatedTx.amount, updatedTx.currency)})`;
+
+      let burstMsg = `✏️ ${updatedTx.title} (${formatMoney(updatedTx.amount, updatedTx.currency)})`;
+      if (willBeCard && !wasCard) {
+        burstMsg = `💳 Movido a ${targetCardName} (${formatMoney(updatedTx.amount, updatedTx.currency)})`;
+      } else if (!willBeCard && wasCard && targetAcc) {
+        burstMsg = `🏦 Pasado a ${targetAcc.name.split(' ')[0]} (${formatMoney(updatedTx.amount, updatedTx.currency)})`;
+      } else if (oldAccRef && targetAcc && oldAccRef.id !== targetAcc.id) {
+        burstMsg = `✏️ ${updatedTx.title}: ${oldAccRef.name.split(' ')[0]} → ${targetAcc.name.split(' ')[0]} (${formatMoney(updatedTx.amount, updatedTx.currency)})`;
+      }
       spawnFloatingBurst(burstMsg, updatedTx.type === 'income');
       saveState(true, true);
     }
@@ -5547,26 +5991,30 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const rate = Number(state.exchangeRate) || 41.5;
       const targetMk = monthKey || getCurrentMonthKey();
       const monthTxs = getTransactionsForMonth(targetMk);
-      const palette = ['#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa'];
+      const palette = ['#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f97316'];
 
-      // 1. Donut data: expenses by category for targetMk
+      // 1. Donut data: expenses by smart category for targetMk
       const catMap = new Map();
       let totalExp = 0;
       monthTxs.forEach(t => {
         if (t.type !== 'expense' || isFlowExcludedTx(t)) return;
         const val = getTxAmountUYU(t);
         if (val <= 0) return;
-        const cat = (t.category || 'General').trim();
+        let cat = (t.category || 'General').trim();
+        if (!cat || normalizeStr(cat) === 'general' || normalizeStr(cat) === 'tarjeta / credito') {
+          const inf = inferSmartCategoryFromTitle(t.title, 'expense');
+          if (inf.matched) cat = inf.category;
+        }
         catMap.set(cat, (catMap.get(cat) || 0) + val);
         totalExp += val;
       });
       const sortedCats = Array.from(catMap.entries()).sort((a, b) => b[1] - a[1]);
-      let slices = sortedCats.slice(0, 5).map(([name, val], idx) => ({
-        name, val, pct: totalExp > 0 ? Math.round((val / totalExp) * 100) : 0, color: palette[idx % palette.length]
+      let slices = sortedCats.slice(0, 6).map(([name, val], idx) => ({
+        name, icon: getCategoryDisplayIcon(name), val, pct: totalExp > 0 ? Math.round((val / totalExp) * 100) : 0, color: palette[idx % palette.length]
       }));
-      if (sortedCats.length > 5) {
-        const othersVal = sortedCats.slice(5).reduce((s, x) => s + x[1], 0);
-        slices.push({ name: 'Otros', val: othersVal, pct: totalExp > 0 ? Math.max(1, Math.round((othersVal / totalExp) * 100)) : 0, color: palette[5] });
+      if (sortedCats.length > 6) {
+        const othersVal = sortedCats.slice(6).reduce((s, x) => s + x[1], 0);
+        slices.push({ name: 'Otros', icon: '📦', val: othersVal, pct: totalExp > 0 ? Math.max(1, Math.round((othersVal / totalExp) * 100)) : 0, color: palette[6] });
       }
 
       const radius = 46, circ = 2 * Math.PI * radius;
@@ -5634,7 +6082,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               ${slices.length ? slices.map(sl => `<button type="button" onclick="openCategoryInMovements('${escapeAttr(sl.name === 'Otros' ? '' : sl.name).replace(/'/g, "\\'")}')" class="w-full flex items-center justify-between gap-2 text-[11px] px-2 py-1 rounded-xl hover:bg-white/5 transition-colors text-left">
                 <span class="flex items-center gap-2 min-w-0">
                   <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${sl.color};"></span>
-                  <span class="text-slate-200 font-semibold truncate">${escapeAttr(sl.name)}</span>
+                  <span class="text-slate-200 font-semibold truncate">${escapeAttr(sl.icon || '📌')} ${escapeAttr(sl.name)}</span>
                 </span>
                 <span class="mono text-slate-300 shrink-0"><strong class="text-white">${sl.pct}%</strong> · ${formatMoney(sl.val, 'UYU')}</span>
               </button>`).join('') : '<div class="text-xs text-slate-400 text-center py-4">Sin gastos registrados en este mes.</div>'}
@@ -5858,7 +6306,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const monthTxs = getTransactionsForMonth(mk);
 
       const budgetSummary = (state.budgets || []).map(bg => {
-        const sp = monthTxs.filter(t => t.type === 'expense' && !isFlowExcludedTx(t) && t.category === bg.name)
+        const sp = monthTxs.filter(t => doesTxMatchBudget(t, bg))
           .reduce((s, t) => s + getTxAmountUYU(t), 0);
         return { category: bg.name, spentUYU: Math.round(sp), limitUYU: Math.round(bg.limit), pct: bg.limit > 0 ? Math.round((sp / bg.limit) * 100) : 0 };
       });
@@ -6151,7 +6599,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const curMonthTxs = getTransactionsForMonth(curMk);
       (Array.isArray(state.budgets) ? state.budgets : []).forEach(bg => {
         if (!bg.limit || bg.limit <= 0) return;
-        const sp = curMonthTxs.filter(t => t.type === 'expense' && !isFlowExcludedTx(t) && t.category === bg.name)
+        const sp = curMonthTxs.filter(t => doesTxMatchBudget(t, bg))
           .reduce((s, t) => s + getTxAmountUYU(t), 0);
         const pct = Math.round((sp / bg.limit) * 100);
         if (pct >= 85) {
@@ -7773,7 +8221,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const compactPrompt = [
         'Traducí la frase financiera en español a JSON {"actions":[...]} para Krono Finanzas.',
         'Operaciones válidas:',
-        '1) Gasto o ingreso al contado: {"op":"add_transaction","title":"...","amount":1500,"currency":"UYU|USD","type":"expense|income","category":"Comida y Súper|Servicios y Luz|Transporte y Nafta|Ahorro|Ingreso|General","accountQuery":"nombre de cuenta o vacío"}',
+        '1) Gasto o ingreso al contado: {"op":"add_transaction","title":"...","amount":1500,"currency":"UYU|USD","type":"expense|income","category":"Nafta|Moto|Auto|Transporte|Supermercado|Comida y Salidas|Servicios|Hogar|Suscripciones|Salud|Ropa y Compras|Tecnología|Entretenimiento|Educación|Mascotas|Regalos|Sueldo|Ventas / Freelance|Reembolso|Ingreso|Ahorro|General","accountQuery":"nombre de cuenta o vacío"}',
         '2) Compra con tarjeta o préstamo: {"op":"add_debt","title":"...","amount":1500,"currency":"UYU|USD","kind":"debt|credit","paymentMethod":"credit_card|personal","cardName":"nombre tarjeta","counterparty":"persona/comercio","accountQuery":"cuenta donde entra/sale el dinero del préstamo o vacío (por defecto Efectivo)","installmentsCount":1,"perInstallment":false}',
         '   - REGLA CRÍTICA DE kind: Si el usuario dice "gasté ... en crédito", "compré a crédito", "tarjeta de crédito" o "en cuotas" (él pagó/compró), SIEMPRE es kind="debt" y paymentMethod="credit_card".',
         '   - Si al usuario le prestaron dinero ("me prestaron", "me prestó...", "saqué/pedí un préstamo"): kind="debt", paymentMethod="personal" (suma a accountQuery o Efectivo y se carga en Deudas).',
@@ -8009,7 +8457,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               amount: amt,
               currency: reqCur,
               type: act.type === 'income' ? 'income' : 'expense',
-              category: act.category || (act.type === 'income' ? 'Ingreso' : 'Comida y Súper'),
+              category: (() => { const txT = act.type === 'income' ? 'income' : 'expense'; const inf = inferSmartCategoryFromTitle(finalTitle, txT); const rawC = String(act.category || '').trim(); return (inf.matched && (!rawC || /^(general|comida y super|transporte y nafta|servicios y luz|ingreso)$/i.test(normalizeStr(rawC)))) ? inf.category : (rawC || inf.category); })(),
               accountId: acc ? acc.id : null,
               fromExternal,
               customTimestamp: effTs,
@@ -8112,7 +8560,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 amount: totalAmt,
                 currency: cur,
                 type: kind === 'credit' ? 'income' : 'expense',
-                category: 'Tarjeta / Crédito',
+                category: inferSmartCategoryFromTitle(act.title || originalText || '', kind === 'credit' ? 'income' : 'expense').category,
                 accountId: 'card_' + cardName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
                 accountName: cardName,
                 date: formatTxDateDisplay(evtDate),
@@ -8832,7 +9280,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         })()}
         <div class="glass-97 rounded-3xl p-5">
           <div class="flex justify-between mb-3"><h3 class="text-sm font-extrabold text-white">🎯 Top Presupuestos • <span class="text-cyan-300">${formatMonthKeyShort(activeMk)}</span></h3><button onclick="switchTab('budgets');" class="text-xs text-cyan-300">Administrar →</button></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.budgets.slice(0,4).map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && !isFlowExcludedTx(t) && t.category===bg.name).reduce((s,t) => s + getTxAmountUYU(t), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border border-white/10"><div class="flex justify-between gap-2 text-xs mb-1.5"><span class="font-bold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</span><span class="mono text-slate-300 shrink-0">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} (${pct}%)</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div></div>`; }).join('')}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${state.budgets.slice(0,4).map(bg => { const sp = monthTxs.filter(t => doesTxMatchBudget(t, bg)).reduce((s,t) => s + getTxAmountUYU(t), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border border-white/10"><div class="flex justify-between gap-2 text-xs mb-1.5"><span class="font-bold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</span><span class="mono text-slate-300 shrink-0">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} (${pct}%)</span></div><div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div></div>`; }).join('')}</div>
         </div>
         ${goalsList.length ? `<div class="glass-97 rounded-3xl p-5">
           <div class="flex justify-between items-center mb-3"><h3 class="text-sm font-extrabold text-white">🐷 Metas de Ahorro</h3><button onclick="switchTab('accounts');" class="text-xs text-cyan-300">Administrar →</button></div>
@@ -9146,7 +9594,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <button onclick="ui.showNewBudgetModal=true;render();" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nueva</button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.budgets.map(bg => { const sp = monthTxs.filter(t => t.type==='expense' && !isFlowExcludedTx(t) && t.category===bg.name).reduce((s,t) => s + getTxAmountUYU(t), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between mb-2"><div class="text-base font-extrabold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</div><span class="text-xs font-bold mono ${pct>=90?'text-rose-300':'text-cyan-300'}">${pct}%</span></div><div class="text-xs text-slate-300 mono mb-3">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} <span class="text-[10px] text-slate-400">(${formatMonthKeyShort(activeMk)})</span></div><div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div><div class="flex gap-2 text-xs"><button onclick="editBudgetLimit('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Editar Tope</button><button onclick="deleteBudgetCategory('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`; }).join('')}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${state.budgets.map(bg => { const sp = monthTxs.filter(t => doesTxMatchBudget(t, bg)).reduce((s,t) => s + getTxAmountUYU(t), 0); const pct = bg.limit>0?Math.min(100,Math.round((sp/bg.limit)*100)):0; return `<div class="spring-card glass-97 rounded-3xl p-5"><div class="flex justify-between mb-2"><div class="text-base font-extrabold text-white truncate">${escapeAttr(bg.icon||'🎯')} ${escapeAttr(bg.name)}</div><span class="text-xs font-bold mono ${pct>=90?'text-rose-300':'text-cyan-300'}">${pct}%</span></div><div class="text-xs text-slate-300 mono mb-3">${formatMoney(sp,'UYU')} / ${formatMoney(bg.limit,'UYU')} <span class="text-[10px] text-slate-400">(${formatMonthKeyShort(activeMk)})</span></div><div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden mb-4"><div class="h-full rounded-full ${pct>=90?'bg-rose-500':'bg-cyan-400'}" style="width:${pct}%"></div></div><div class="flex gap-2 text-xs"><button onclick="editBudgetLimit('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white">Editar Tope</button><button onclick="deleteBudgetCategory('${bg.id}')" class="spring-btn px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Eliminar</button></div></div>`; }).join('')}</div>
       </div>`;
     }
 
@@ -9496,6 +9944,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       const activeModalKey = getActiveModalKey();
       const modalJustOpened = Boolean(activeModalKey && activeModalKey !== lastOpenModalKey);
+      if (activeModalKey !== lastOpenModalKey && typeof window.__kronoCloseGlassDropdown === 'function') window.__kronoCloseGlassDropdown(true);
       const modalAnimClass = modalJustOpened ? ' krono-modal-enter' : '';
       let savedModalScroll = 0;
       if (activeModalKey && activeModalKey === lastOpenModalKey) {
@@ -9628,9 +10077,21 @@ input[type=number]::-webkit-outer-spin-button:hover {
           if (!ui.editingTxId) return '';
           const etx = (state.transactions || []).find(t => t.id === ui.editingTxId);
           if (!etx) return '';
+          const isCurrentlyCard = /^card_/i.test(String(etx.accountId || ''));
+          const isCurrentlyOtherLedger = !isCurrentlyCard && /^debt_ledger|^loan_ledger/i.test(String(etx.accountId || ''));
+          const linkedDebt = findLinkedDebtForTx(etx);
+          const curInstCount = linkedDebt ? Math.max(1, parseInt(linkedDebt.installmentsCount, 10) || 1) : 1;
+          const mAcc = (!isCurrentlyCard && !isCurrentlyOtherLedger) ? resolveMatchingAccountForTx(etx) : null;
+          const selAccVal = isCurrentlyCard
+            ? ('card_ref::' + String(etx.accountName || (linkedDebt && linkedDebt.cardName) || 'Tarjeta de Crédito').trim())
+            : (isCurrentlyOtherLedger ? String(etx.accountId) : (mAcc ? mAcc.id : etx.accountId));
+          const savedCards = Array.isArray(state.creditCards) ? state.creditCards : [];
+          const hasCurrentCardInList = !isCurrentlyCard || savedCards.some(c => ('card_ref::' + String(c.name || '').trim()).toLowerCase() === selAccVal.toLowerCase());
+          const etxType = etx.type === 'income' ? 'income' : 'expense';
+          const etxCleanTitle = String(etx.title || '').replace(/^🤖\s*/, '').replace(/^💳\s*/, '').replace(/\s*\([^()]+(?:\s*•\s*\d+\s*cuotas?)?\)\s*$/, m => (isCurrentlyCard && etx.accountName && normalizeStr(m).includes(normalizeStr(etx.accountName))) ? '' : m).trim();
           return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleEditTransactionSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
             <h3 class="text-base font-extrabold text-white">✏️ Modificar Movimiento</h3>
-            <input id="etx-title" type="text" required value="${escapeAttr(String(etx.title || '').replace(/^🤖\s*/, ''))}" placeholder="Descripción" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+            <input id="etx-title" type="text" required value="${escapeAttr(etxCleanTitle)}" oninput="handleTxTitleAutoCategory('edit')" placeholder="Descripción" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
             <div class="grid grid-cols-2 gap-2">
               <input id="etx-amount" type="number" step="0.01" required value="${escapeAttr(etx.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
               <select id="etx-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
@@ -9639,22 +10100,38 @@ input[type=number]::-webkit-outer-spin-button:hover {
               </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <select id="etx-type" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
-                <option value="expense" ${etx.type!=='income'?'selected':''}>Gasto (-)</option>
-                <option value="income" ${etx.type==='income'?'selected':''}>Ingreso (+)</option>
+              <select id="etx-type" onchange="syncCategorySelectForType('etx', true); handleTxTitleAutoCategory('edit');" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+                <option value="expense" ${etxType!=='income'?'selected':''}>Gasto (-)</option>
+                <option value="income" ${etxType==='income'?'selected':''}>Ingreso (+)</option>
               </select>
-              ${/^card_|^debt_ledger|^loan_ledger/i.test(String(etx.accountId || ''))
-                ? `<div class="bg-violet-500/12 border border-violet-400/35 rounded-xl px-3 py-2.5 text-xs text-violet-200 font-bold truncate" title="Movimiento de tarjeta o registro pendiente (no descuenta cuentas líquidas)">💳 ${escapeAttr(etx.accountName || 'Tarjeta / Crédito')}</div>`
-                : `<select id="etx-account" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${(() => { const mAcc = resolveMatchingAccountForTx(etx); const selId = mAcc ? mAcc.id : etx.accountId; return state.accounts.map(a => `<option value="${a.id}" ${selId===a.id?'selected':''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join(''); })()}</select>`}
+              <select id="etx-account" onchange="updateEditTxCardUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+                ${state.accounts.map(a => `<option value="${a.id}" ${selAccVal===a.id?'selected':''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join('')}
+                ${savedCards.map(c => { const cv = 'card_ref::' + String(c.name || '').trim(); return `<option value="${escapeAttr(cv)}" ${selAccVal.toLowerCase()===cv.toLowerCase()?'selected':''}>💳 ${escapeAttr(c.name)} (${c.currency || 'UYU'})</option>`; }).join('')}
+                ${!hasCurrentCardInList ? `<option value="${escapeAttr(selAccVal)}" selected>💳 ${escapeAttr(etx.accountName || 'Tarjeta')}</option>` : ''}
+                ${isCurrentlyOtherLedger ? `<option value="${escapeAttr(selAccVal)}" selected>📌 ${escapeAttr(etx.accountName || 'Registro pendiente')}</option>` : ''}
+              </select>
+            </div>
+            <div id="etx-card-opts" class="${isCurrentlyCard ? '' : 'hidden'} p-2.5 rounded-2xl bg-violet-500/10 border border-violet-400/30 flex items-center justify-between gap-3">
+              <div class="text-[10px] text-violet-200 leading-snug">💳 Se asocia al cierre de la tarjeta en Pendientes (no descuenta de cuentas).</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <label class="text-[10px] text-violet-200 font-bold">Cuotas</label>
+                <input id="etx-installments" type="number" min="1" max="120" value="${curInstCount}" class="w-16 bg-slate-950/85 border border-violet-400/40 rounded-lg px-2 py-1 text-xs text-white mono" />
+              </div>
             </div>
             <div>
               <label class="text-[10px] text-slate-400 block mb-1">Fecha del movimiento</label>
               <input id="etx-date" type="date" value="${toDateInputValue(etx.timestamp)}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
             </div>
-            <select id="etx-category" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.budgets.map(b => `<option value="${escapeAttr(b.name)}" ${etx.category===b.name?'selected':''}>${b.icon} ${escapeAttr(b.name)}</option>`).join('')}<option value="General" ${etx.category==='General'?'selected':''}>📌 General</option><option value="Ingreso" ${etx.category==='Ingreso'?'selected':''}>💰 Ingreso</option><option value="Ahorro" ${etx.category==='Ahorro'?'selected':''}>🐷 Ahorro</option><option value="Tarjeta / Crédito" ${etx.category==='Tarjeta / Crédito'?'selected':''}>💳 Tarjeta / Crédito</option><option value="Préstamo" ${etx.category==='Préstamo'?'selected':''}>🤝 Préstamo</option></select>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-[10px] text-slate-400">Categoría</label>
+                <span id="etx-cat-auto-badge" class="hidden text-[10px] font-bold text-cyan-300"></span>
+              </div>
+              <select id="etx-category" data-for-type="${etxType}" onchange="onTxCategoryManualChange('edit')" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${buildCategoryOptionsHtml(etxType, etx.category)}</select>
+            </div>
             <div class="flex justify-end gap-2 pt-2">
               <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button>
-              <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar y Ajustar Cuenta</button>
+              <button id="etx-submit-btn" type="submit" class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">${isCurrentlyCard ? 'Guardar en Tarjeta' : 'Guardar y Ajustar Cuenta'}</button>
             </div>
           </form></div>`;
         })()}
@@ -9676,7 +10153,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           </div>
           <div id="tx-scan-status" class="hidden rounded-xl border px-3 py-2 text-[11px] font-semibold"></div>
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_138px] gap-2">
-            <input id="tx-title" type="text" required placeholder="Descripción (ej: Súper, YouTube Premium, Préstamo)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
+            <input id="tx-title" type="text" required oninput="handleTxTitleAutoCategory('new')" placeholder="Descripción (ej: Nafta, Cambio de cubiertas, Súper, YouTube)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
             <input id="tx-date" type="date" value="${toDateInputValue(Date.now())}" onchange="const rDay=document.getElementById('tx-rec-day');if(rDay && !rDay.dataset.touched && this.value){const p=this.value.split('-');if(p[2]) rDay.value=String(parseInt(p[2],10)||10);}updateNewTxModeUI();" title="Fecha del movimiento" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-white mono" />
           </div>
           <div class="grid grid-cols-2 gap-2">
@@ -9739,7 +10216,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>
             <input id="tx-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
-          <select id="tx-category" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${state.budgets.map(b => `<option value="${b.name}">${b.icon} ${b.name}</option>`).join('')}<option value="General">📌 General</option><option value="Ingreso">💰 Ingreso</option></select>
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[10px] text-slate-400">Categoría (se detecta sola según el título)</label>
+              <span id="tx-cat-auto-badge" class="hidden text-[10px] font-bold text-cyan-300"></span>
+            </div>
+            <select id="tx-category" data-for-type="expense" onchange="onTxCategoryManualChange('new')" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">${buildCategoryOptionsHtml('expense', 'General')}</select>
+          </div>
           <div id="tx-recurring-wrap" class="rounded-2xl bg-violet-500/10 border border-violet-400/30 p-3 space-y-2.5">
             <label class="flex items-start gap-2.5 cursor-pointer">
               <input id="tx-is-recurring" type="checkbox" ${ui.newTxPresetRecurring ? 'checked' : ''} onchange="updateNewTxModeUI()" class="mt-0.5 accent-violet-400 shrink-0" />
@@ -10674,64 +11157,77 @@ input[type=number]::-webkit-outer-spin-button:hover {
           } else if (!existing.classList.contains('krono-dd-closing')) {
             existing.id = '';
             existing.classList.add('krono-dd-closing');
-            setTimeout(function() { if (existing && existing.parentNode) existing.remove(); }, 135);
+            setTimeout(function() { if (existing && existing.parentNode) existing.remove(); }, 130);
           }
         }
       }
+      window.__kronoCloseGlassDropdown = closeGlassDropdown;
       function openGlassDropdown(sel) {
         if (activeSelect === sel && document.getElementById('krono-glass-dropdown')) {
           closeGlassDropdown(false);
           return;
         }
+        document.querySelectorAll('#krono-glass-dropdown, .krono-dd-closing').forEach(function(el) { el.remove(); });
         closeGlassDropdown(true);
         activeSelect = sel;
         sel.classList.add('krono-dd-open');
         const menu = document.createElement('div');
         menu.id = 'krono-glass-dropdown';
-        menu.className = 'krono-recent-scroll';
+        const list = document.createElement('div');
+        list.className = 'krono-dd-list krono-recent-scroll krono-box-scroll';
         const opts = Array.from(sel.options || []);
+        let selectedBtn = null;
         opts.forEach(function(opt) {
+          if (opt.hidden) return;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'krono-dd-item' + (opt.value === sel.value ? ' is-selected' : '');
+          const isSel = opt.value === sel.value;
+          btn.className = 'krono-dd-item' + (isSel ? ' is-selected' : '');
           const lbl = document.createElement('span');
           lbl.textContent = opt.textContent;
           lbl.style.overflow = 'hidden';
           lbl.style.textOverflow = 'ellipsis';
           lbl.style.whiteSpace = 'nowrap';
           btn.appendChild(lbl);
-          if (opt.value === sel.value) {
+          if (isSel) {
             const chk = document.createElement('span');
             chk.className = 'krono-dd-check';
             chk.textContent = '✓';
             btn.appendChild(chk);
+            selectedBtn = btn;
           }
           btn.addEventListener('mousedown', function(ev) {
             ev.preventDefault();
             ev.stopPropagation();
             const changed = sel.value !== opt.value;
             sel.value = opt.value;
-            closeGlassDropdown();
+            closeGlassDropdown(true);
             if (changed) sel.dispatchEvent(new Event('change', { bubbles: true }));
           });
-          menu.appendChild(btn);
+          list.appendChild(btn);
         });
+        menu.appendChild(list);
         document.body.appendChild(menu);
         const rect = sel.getBoundingClientRect();
         const minW = Math.min(Math.max(rect.width, 195), window.innerWidth - 24);
         menu.style.minWidth = Math.round(minW) + 'px';
         menu.style.maxWidth = Math.round(window.innerWidth - 24) + 'px';
+        const spaceBelow = window.innerHeight - rect.bottom - 16;
+        const spaceAbove = rect.top - 16;
+        const openUp = (spaceBelow < 180 && spaceAbove > spaceBelow);
+        const availH = Math.max(120, Math.min(256, openUp ? spaceAbove - 8 : spaceBelow - 8));
+        list.style.maxHeight = Math.round(availH) + 'px';
         const mRect = menu.getBoundingClientRect();
         let left = rect.left;
         if (left + mRect.width > window.innerWidth - 12) left = window.innerWidth - mRect.width - 12;
         if (left < 12) left = 12;
-        let top = rect.bottom + 6;
-        if (top + mRect.height > window.innerHeight - 12 && rect.top > mRect.height + 16) {
-          top = rect.top - mRect.height - 6;
-          menu.classList.add('krono-dd-up');
-        }
+        let top = openUp ? (rect.top - mRect.height - 6) : (rect.bottom + 6);
+        if (openUp) menu.classList.add('krono-dd-up');
         menu.style.left = Math.round(left) + 'px';
-        menu.style.top = Math.round(Math.max(12, top)) + 'px';
+        menu.style.top = Math.round(Math.max(12, Math.min(window.innerHeight - mRect.height - 12, top))) + 'px';
+        if (selectedBtn && typeof selectedBtn.scrollIntoView === 'function') {
+          try { selectedBtn.scrollIntoView({ block: 'nearest' }); } catch (err) {}
+        }
       }
 
       const isCoarsePointer = () => Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
@@ -10758,7 +11254,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       window.addEventListener('resize', closeGlassDropdown, { passive: true });
       window.addEventListener('scroll', function(e) {
         if (!activeSelect) return;
-        if (e.target && e.target.id === 'krono-glass-dropdown') return;
+        if (e.target && (e.target.id === 'krono-glass-dropdown' || (e.target.closest && e.target.closest('#krono-glass-dropdown')))) return;
         closeGlassDropdown();
       }, true);
 
