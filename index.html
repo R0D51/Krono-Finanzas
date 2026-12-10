@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.5.96
+    // KRONO OTA BOOTLOADER v6.5.97
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -873,6 +873,17 @@ main .krono-tab-stage {
 .krono-modal-backdrop.krono-modal-leaving { pointer-events: none !important; animation: kronoBackdropOut 0.165s ease-out forwards !important; }
 .krono-modal-backdrop.krono-modal-leaving .krono-modal-card { animation: kronoModalOut 0.165s cubic-bezier(0.4, 0, 1, 1) forwards !important; }
 .krono-row-enter { position: relative; animation: kronoRowEnter 0.24s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes kronoTxHighlightPulse {
+  0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.72), 0 0 28px -4px rgba(34, 211, 238, 0.55); border-color: rgba(103, 232, 249, 0.98); background-color: rgba(34, 211, 238, 0.20); }
+  50% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.14), 0 0 24px -4px rgba(139, 92, 246, 0.35); border-color: rgba(103, 232, 249, 0.85); background-color: rgba(34, 211, 238, 0.13); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0), 0 0 18px -4px rgba(34, 211, 238, 0.34); border-color: rgba(103, 232, 249, 0.78); background-color: rgba(34, 211, 238, 0.10); }
+}
+.krono-tx-highlight {
+  border-color: rgba(103, 232, 249, 0.88) !important;
+  background-color: rgba(34, 211, 238, 0.12) !important;
+  box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.28), 0 10px 28px -8px rgba(6, 182, 212, 0.48) !important;
+  animation: kronoTxHighlightPulse 1.3s ease-out 2 both;
+}
 
 .animate-burst { position: relative !important; top: 0 !important; animation: kronoBurstIn 1.45s cubic-bezier(0.22, 1.25, 0.36, 1) forwards !important; }
 
@@ -1060,7 +1071,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.5.96';
+    const APP_BASE_VERSION = '6.5.97';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1073,8 +1084,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL, otaUpdateServerUrl: '',
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: DEFAULT_GH_TOKEN, githubUseReleases: true, githubIncludePrereleases: false,
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.96',
-      lastReleaseNotes: 'v6.5.96: Cuentas de Ahorro y Panel de Dinero Corriente: ahora podés etiquetar cualquier cuenta como "Ahorro" (con un toque desde Cuentas o al crear/editar). El Panel principal destaca tu Dinero Corriente (disponible para usar, excluyendo ahorros) y muestra a un lado en formato compacto tus Ahorros junto al Patrimonio Total, además de calcular tu Libre Real sobre el dinero corriente.',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.5.97',
+      lastReleaseNotes: 'v6.5.97: Navegación directa desde Movimientos del Panel con resaltado en Historial, nuevo Centro de Notificaciones (🔔) para revisar todas las alertas aunque se hayan cerrado en el Panel, opción para marcar como revisados los avisos de ediciones previas y control inteligente de movimientos exactos repetidos en corto lapso (15 min) con alertas preventivas y resolución rápida.',
       lastGithubSync: '', autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1102,6 +1113,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       savingsGoals: [],
       deletedIds: {},
       repairedEditKeys: [],
+      reviewedEditKeys: [],
+      reviewedDuplicateKeys: [],
       resetAt: 0
     };
 
@@ -1125,6 +1138,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       showPartialPayModal: false, partialPayDebtId: null,
       showRetroLoanModal: false, retroLoanSelectedIds: [],
       showEditRepairModal: false, editRepairLoading: false, editRepairItems: [], editRepairSummary: null, editRepairError: '',
+      showNotificationsModal: false, notifFilterTab: 'all', highlightedTxId: null,
       showBulkImportModal: false, bulkImportItems: [], bulkImportLoading: false, bulkImportStatus: '', bulkImportTone: 'info',
       aiMonthlyAnalysis: null, aiMonthlyLoading: false, aiMonthlyError: '',
       monthTransitionDir: '',
@@ -1199,6 +1213,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           : 'none';
         window.__KRONO_SCROLL_TOP_NEXT__ = true;
       }
+      if (tabId !== 'movements') ui.highlightedTxId = null;
       ui.activeTab = tabId;
       render();
       const m = document.getElementById('krono-main-scroll');
@@ -1209,6 +1224,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.inputModal) return 'input';
       if (ui.showVoiceWidgetOverlay) return 'voice';
       if (ui.showBulkImportModal) return 'bulkImport';
+      if (ui.showNotificationsModal) return 'notifications';
       if (ui.showEditRepairModal) return 'editRepair';
       if (ui.showRetroLoanModal) return 'retroLoan';
       if (ui.showPartialPayModal) return 'partialPay:' + (ui.partialPayDebtId || '');
@@ -1234,6 +1250,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.inputModal) { closeInputModal(); return true; }
       if (ui.showVoiceWidgetOverlay) { stopVoiceCapture(); ui.showVoiceWidgetOverlay = false; render(); return true; }
       if (ui.showBulkImportModal) { closeBulkImportModal(); return true; }
+      if (ui.showNotificationsModal) { ui.showNotificationsModal = false; render(); return true; }
       if (ui.showEditRepairModal) { ui.showEditRepairModal = false; render(); return true; }
       if (ui.showRetroLoanModal) { ui.showRetroLoanModal = false; ui.retroLoanSelectedIds = []; render(); return true; }
       if (ui.showPartialPayModal) { ui.showPartialPayModal = false; ui.partialPayDebtId = null; render(); return true; }
@@ -1295,6 +1312,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
             savingsGoals: Array.isArray(parsed.savingsGoals) ? parsed.savingsGoals : [],
             deletedIds: (parsed.deletedIds && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {},
             repairedEditKeys: Array.isArray(parsed.repairedEditKeys) ? parsed.repairedEditKeys : [],
+            reviewedEditKeys: Array.isArray(parsed.reviewedEditKeys) ? parsed.reviewedEditKeys : [],
+            reviewedDuplicateKeys: Array.isArray(parsed.reviewedDuplicateKeys) ? parsed.reviewedDuplicateKeys : [],
             resetAt: Number(parsed.resetAt) || 0
           };
         }
@@ -1518,7 +1537,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           syncCode: state.syncCode, updatedAt: state.updatedAt, cloudWebhookUrl: state.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL,
           exchangeRate: state.exchangeRate, defaultCurrency: state.defaultCurrency,
           processedCommandIds: state.processedCommandIds || [], externalCommandHistory: state.externalCommandHistory || [],
-          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, repairedEditKeys: state.repairedEditKeys || [], resetAt: Number(state.resetAt) || 0
+          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, repairedEditKeys: state.repairedEditKeys || [], reviewedEditKeys: state.reviewedEditKeys || [], reviewedDuplicateKeys: state.reviewedDuplicateKeys || [], resetAt: Number(state.resetAt) || 0
         };
         await pushSingleFileToGitHub(repo, branch, path, JSON.stringify(payload, null, 2), `🔄 Sync ${state.syncCode}`, token);
         localStorage.setItem('KRONO_LAST_SYNCED_AT', String(state.updatedAt || Date.now()));
@@ -1709,6 +1728,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         cloudWebhookUrl: (remoteIsPrimary && remoteSt.cloudWebhookUrl) ? remoteSt.cloudWebhookUrl : localSt.cloudWebhookUrl,
         processedCommandIds: Array.from(new Set([...(localSt.processedCommandIds || []), ...(remoteSt.processedCommandIds || [])])).slice(-200),
         repairedEditKeys: Array.from(new Set([...(localSt.repairedEditKeys || []), ...(remoteSt.repairedEditKeys || [])])).slice(-300),
+        reviewedEditKeys: Array.from(new Set([...(localSt.reviewedEditKeys || []), ...(remoteSt.reviewedEditKeys || [])])).slice(-300),
+        reviewedDuplicateKeys: Array.from(new Set([...(localSt.reviewedDuplicateKeys || []), ...(remoteSt.reviewedDuplicateKeys || [])])).slice(-300),
         externalCommandHistory: (remoteIsPrimary && Array.isArray(remoteSt.externalCommandHistory)) ? remoteSt.externalCommandHistory : (localSt.externalCommandHistory || []),
         updatedAt: needsPushBack ? Date.now() : Math.max(rTime, lTime)
       };
@@ -1750,6 +1771,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
             if (remote.cloudWebhookUrl) state.cloudWebhookUrl = remote.cloudWebhookUrl;
             if (Array.isArray(remote.processedCommandIds)) state.processedCommandIds = Array.from(new Set([...(state.processedCommandIds||[]), ...remote.processedCommandIds])).slice(-200);
             if (Array.isArray(remote.repairedEditKeys)) state.repairedEditKeys = Array.from(new Set([...(state.repairedEditKeys||[]), ...remote.repairedEditKeys])).slice(-300);
+            if (Array.isArray(remote.reviewedEditKeys)) state.reviewedEditKeys = Array.from(new Set([...(state.reviewedEditKeys||[]), ...remote.reviewedEditKeys])).slice(-300);
+            if (Array.isArray(remote.reviewedDuplicateKeys)) state.reviewedDuplicateKeys = Array.from(new Set([...(state.reviewedDuplicateKeys||[]), ...remote.reviewedDuplicateKeys])).slice(-300);
             if (Array.isArray(remote.externalCommandHistory)) state.externalCommandHistory = remote.externalCommandHistory;
             state.updatedAt = rTime;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -2538,9 +2561,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
         timestamp: txDateObj.getTime(),
         ...(isDebtSettlement ? { isDebtSettlement: true } : {})
       };
+      const recentDupMatch = findRecentExactDuplicateTx(tx, DUPLICATE_TX_WINDOW_MS);
       state.transactions.unshift(tx);
       if (targetAcc && targetAcc.yieldEnabled) recalculateYieldsForAccountFrom(targetAcc, txTsVal, Date.now());
       if (originRef && originRef.yieldEnabled && (!targetAcc || originRef.id !== targetAcc.id)) recalculateYieldsForAccountFrom(originRef, txTsVal, Date.now());
+      if (recentDupMatch) {
+        ui.alertsDismissed = false;
+        setTimeout(() => spawnFloatingBurst(`⚠️ Posible duplicado: ${tx.title}`, false), 350);
+      }
       if (!skipSave) {
         spawnFloatingBurst(`${tx.type === 'income' ? '+' : '-'}${formatMoney(numAmount, currency)} (${targetAcc ? targetAcc.name.split(' ')[0] : ''})`, tx.type === 'income');
         saveState(true, true);
@@ -2925,10 +2953,25 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       if (payMode === 'cash') {
         const accId = document.getElementById('tx-account') ? document.getElementById('tx-account').value : (state.accounts[0] ? state.accounts[0].id : null);
-        addTransaction({ title, amount: rawAmount, currency, type, category, accountId: accId, customTimestamp: txTs });
-        ui.showNewTxModal = false;
-        ui.newTxPresetRecurring = false;
-        render();
+        const commitCash = () => {
+          addTransaction({ title, amount: rawAmount, currency, type, category, accountId: accId, customTimestamp: txTs });
+          ui.showNewTxModal = false;
+          ui.newTxPresetRecurring = false;
+          render();
+        };
+        const dupHit = findRecentExactDuplicateTx({ title, amount: rawAmount, currency, type, accountId: accId, timestamp: txTs }, DUPLICATE_TX_WINDOW_MS);
+        if (dupHit) {
+          const diffLbl = formatDuplicateDiffLabel(Math.abs(txTs - (Number(dupHit.timestamp) || txTs)));
+          openConfirmModal({
+            title: '⚠️ Posible Movimiento Repetido',
+            message: `Ya registraste "${escapeAttr(dupHit.title)}" por ${formatMoney(dupHit.amount, dupHit.currency)} en "${escapeAttr(dupHit.accountName)}" (${diffLbl === 'mismo instante' ? 'recién' : 'hace ' + diffLbl}). ¿Querés guardarlo igualmente?`,
+            confirmText: 'Registrar igualmente',
+            danger: false,
+            onConfirm: commitCash
+          });
+          return;
+        }
+        commitCash();
         return;
       }
 
@@ -2943,52 +2986,69 @@ input[type=number]::-webkit-outer-spin-button:hover {
         const pickedCard = document.getElementById('tx-card-pick') ? (document.getElementById('tx-card-pick').value || '').trim() : '';
         const typedCard = document.getElementById('tx-card-name') ? (document.getElementById('tx-card-name').value || '').trim() : '';
         const cardName = typedCard || pickedCard || 'Tarjeta de Crédito';
-        if (typedCard && Array.isArray(state.creditCards)) {
-          const exists = state.creditCards.some(c => String(c.name || '').trim().toLowerCase() === typedCard.toLowerCase());
-          if (!exists) {
-            state.creditCards.unshift({
-              id: 'card_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-              name: typedCard,
-              bank: '',
-              brand: 'Visa',
-              currency,
-              closingDay: '',
-              dueDay: ''
-            });
-          }
-        }
-        state.debts.unshift({
-          id: 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-          title,
-          counterparty: cardName,
-          paymentMethod: 'credit_card',
-          cardName,
-          installmentsCount: instCount,
-          paidInstallments: 0,
-          amount: totalAmount,
-          currency,
-          kind: type === 'income' ? 'credit' : 'debt',
-          dueDate,
-          status: 'pending',
-          notes,
-          createdAt: txTs
-        });
         const cuotaTag = instCount > 1 ? ` • ${instCount} cuotas` : '';
-        state.transactions.unshift({
-          id: 'tx_cc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-          title: `💳 ${title} (${cardName}${cuotaTag})`,
-          amount: totalAmount,
-          currency,
-          type,
-          category,
-          accountId: 'card_' + cardName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
-          accountName: cardName,
-          date: formatTxDateDisplay(txDateObj),
-          timestamp: txTs
-        });
-        ui.showNewTxModal = false;
-        spawnFloatingBurst(`💳 ${title} (${formatMoney(totalAmount, currency)})`, type === 'income');
-        saveState(true, true);
+        const ccTxTitle = `💳 ${title} (${cardName}${cuotaTag})`;
+        const ccAccId = 'card_' + cardName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        const commitCard = () => {
+          if (typedCard && Array.isArray(state.creditCards)) {
+            const exists = state.creditCards.some(c => String(c.name || '').trim().toLowerCase() === typedCard.toLowerCase());
+            if (!exists) {
+              state.creditCards.unshift({
+                id: 'card_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name: typedCard,
+                bank: '',
+                brand: 'Visa',
+                currency,
+                closingDay: '',
+                dueDay: ''
+              });
+            }
+          }
+          state.debts.unshift({
+            id: 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            title,
+            counterparty: cardName,
+            paymentMethod: 'credit_card',
+            cardName,
+            installmentsCount: instCount,
+            paidInstallments: 0,
+            amount: totalAmount,
+            currency,
+            kind: type === 'income' ? 'credit' : 'debt',
+            dueDate,
+            status: 'pending',
+            notes,
+            createdAt: txTs
+          });
+          state.transactions.unshift({
+            id: 'tx_cc_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            title: ccTxTitle,
+            amount: totalAmount,
+            currency,
+            type,
+            category,
+            accountId: ccAccId,
+            accountName: cardName,
+            date: formatTxDateDisplay(txDateObj),
+            timestamp: txTs
+          });
+          ui.showNewTxModal = false;
+          spawnFloatingBurst(`💳 ${title} (${formatMoney(totalAmount, currency)})`, type === 'income');
+          saveState(true, true);
+        };
+        const dupCc = findRecentExactDuplicateTx({ title: ccTxTitle, amount: totalAmount, currency, type, accountId: ccAccId, accountName: cardName, timestamp: txTs }, DUPLICATE_TX_WINDOW_MS);
+        if (dupCc) {
+          const diffLbl = formatDuplicateDiffLabel(Math.abs(txTs - (Number(dupCc.timestamp) || txTs)));
+          openConfirmModal({
+            title: '⚠️ Posible Compra Repetida',
+            message: `Ya registraste "${escapeAttr(dupCc.title)}" por ${formatMoney(dupCc.amount, dupCc.currency)} en "${escapeAttr(cardName)}" (${diffLbl === 'mismo instante' ? 'recién' : 'hace ' + diffLbl}). ¿Querés guardarla igualmente?`,
+            confirmText: 'Registrar igualmente',
+            danger: false,
+            onConfirm: commitCard
+          });
+          return;
+        }
+        commitCard();
         return;
       }
 
@@ -2998,50 +3058,65 @@ input[type=number]::-webkit-outer-spin-button:hover {
         const targetAcc = (loanAccVal === 'none')
           ? null
           : ((state.accounts || []).find(a => a.id === loanAccVal) || pickDefaultCashAccount(currency));
-        const debtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
         const loanKind = type === 'income' ? 'debt' : 'credit';
-
-        state.debts.unshift({
-          id: debtId,
-          title,
-          counterparty: lender,
-          paymentMethod: 'personal',
-          cardName: '',
-          installmentsCount: instCount,
-          paidInstallments: 0,
-          amount: totalAmount,
-          currency,
-          kind: loanKind,
-          dueDate,
-          status: 'pending',
-          notes,
-          createdAt: txTs,
-          ...(targetAcc ? { cashCredited: true, cashCreditedAccountId: targetAcc.id, cashCreditedAmount: totalAmount, cashCreditedAt: Date.now() } : { skipAutoCashCredit: true })
-        });
-
-        if (targetAcc) {
-          applyAmountToAccount(targetAcc, totalAmount, currency, type === 'income' ? 1 : -1);
-        }
-
         const cuotaTag = instCount > 1 ? ` • ${instCount} cuotas` : '';
-        state.transactions.unshift({
-          id: 'tx_loan_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-          title: `🤝 Préstamo: ${title} (${lender}${cuotaTag})`,
-          amount: totalAmount,
-          currency,
-          type,
-          category: 'Préstamo',
-          accountId: targetAcc ? targetAcc.id : 'loan_ledger',
-          accountName: targetAcc ? targetAcc.name : `Préstamo (${lender})`,
-          date: formatTxDateDisplay(txDateObj),
-          timestamp: txTs,
-          isLoanPrincipal: true,
-          linkedDebtId: debtId
-        });
-        ui.showNewTxModal = false;
-        const accSuffix = targetAcc ? ` en ${targetAcc.name.split(' ')[0]}` : '';
-        spawnFloatingBurst(`🤝 ${type === 'income' ? '+' : '-'}${formatMoney(totalAmount, currency)}${accSuffix} (${loanKind === 'debt' ? 'Deuda' : 'Por cobrar'})`, type === 'income');
-        saveState(true, true);
+        const loanTxTitle = `🤝 Préstamo: ${title} (${lender}${cuotaTag})`;
+        const loanAccId = targetAcc ? targetAcc.id : 'loan_ledger';
+        const loanAccName = targetAcc ? targetAcc.name : `Préstamo (${lender})`;
+        const commitLoan = () => {
+          const debtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+          state.debts.unshift({
+            id: debtId,
+            title,
+            counterparty: lender,
+            paymentMethod: 'personal',
+            cardName: '',
+            installmentsCount: instCount,
+            paidInstallments: 0,
+            amount: totalAmount,
+            currency,
+            kind: loanKind,
+            dueDate,
+            status: 'pending',
+            notes,
+            createdAt: txTs,
+            ...(targetAcc ? { cashCredited: true, cashCreditedAccountId: targetAcc.id, cashCreditedAmount: totalAmount, cashCreditedAt: Date.now() } : { skipAutoCashCredit: true })
+          });
+          if (targetAcc) {
+            applyAmountToAccount(targetAcc, totalAmount, currency, type === 'income' ? 1 : -1);
+          }
+          state.transactions.unshift({
+            id: 'tx_loan_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            title: loanTxTitle,
+            amount: totalAmount,
+            currency,
+            type,
+            category: 'Préstamo',
+            accountId: loanAccId,
+            accountName: loanAccName,
+            date: formatTxDateDisplay(txDateObj),
+            timestamp: txTs,
+            isLoanPrincipal: true,
+            linkedDebtId: debtId
+          });
+          ui.showNewTxModal = false;
+          const accSuffix = targetAcc ? ` en ${targetAcc.name.split(' ')[0]}` : '';
+          spawnFloatingBurst(`🤝 ${type === 'income' ? '+' : '-'}${formatMoney(totalAmount, currency)}${accSuffix} (${loanKind === 'debt' ? 'Deuda' : 'Por cobrar'})`, type === 'income');
+          saveState(true, true);
+        };
+        const dupLoan = findRecentExactDuplicateTx({ title: loanTxTitle, amount: totalAmount, currency, type, accountId: loanAccId, accountName: loanAccName, timestamp: txTs }, DUPLICATE_TX_WINDOW_MS);
+        if (dupLoan) {
+          const diffLbl = formatDuplicateDiffLabel(Math.abs(txTs - (Number(dupLoan.timestamp) || txTs)));
+          openConfirmModal({
+            title: '⚠️ Posible Préstamo Repetido',
+            message: `Ya registraste "${escapeAttr(dupLoan.title)}" por ${formatMoney(dupLoan.amount, dupLoan.currency)} (${diffLbl === 'mismo instante' ? 'recién' : 'hace ' + diffLbl}). ¿Querés guardarlo igualmente?`,
+            confirmText: 'Registrar igualmente',
+            danger: false,
+            onConfirm: commitLoan
+          });
+          return;
+        }
+        commitLoan();
         return;
       }
     }
@@ -3221,8 +3296,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return Number((sign * conv(rawAmt, cur)).toFixed(2));
     }
 
-    function detectMissedEditReversalsInSnapshots(snapshots, minResetAt = 0, existingRepairedKeys = []) {
+    function detectMissedEditReversalsInSnapshots(snapshots, minResetAt = 0, existingRepairedKeys = [], existingReviewedKeys = []) {
       const repairedSet = new Set(Array.isArray(existingRepairedKeys) ? existingRepairedKeys : []);
+      const reviewedSet = new Set(Array.isArray(existingReviewedKeys) ? existingReviewedKeys : []);
       const findings = [];
       if (!Array.isArray(snapshots) || snapshots.length < 2) return findings;
 
@@ -3333,6 +3409,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             findings.push({
               repairKey,
               alreadyRepaired: repairedSet.has(repairKey),
+              alreadyReviewed: reviewedSet.has(repairKey),
               txId: nextTx.id,
               title: nextTx.title || prevTx.title || 'Movimiento',
               date: nextTx.date || prevTx.date || '',
@@ -3347,7 +3424,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               nextSummary: `${nextTx.type === 'income' ? '+' : '-'}${formatMoney(nextTx.amount, nextTx.currency || 'UYU')} en ${nextNewAcc ? nextNewAcc.name : (nextTx.accountName || '')}`,
               missingDelta: Number((-effOld).toFixed(2)),
               hadLaterManualOverride,
-              selected: !repairedSet.has(repairKey) && !hadLaterManualOverride
+              selected: !repairedSet.has(repairKey) && !reviewedSet.has(repairKey) && !hadLaterManualOverride
             });
           }
         }
@@ -3382,7 +3459,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         }));
         results.forEach(r => { if (r && r.state) snapshots.push(r); });
       }
-      return detectMissedEditReversalsInSnapshots(snapshots, Number(state.resetAt) || 0, state.repairedEditKeys || []);
+      return detectMissedEditReversalsInSnapshots(snapshots, Number(state.resetAt) || 0, state.repairedEditKeys || [], state.reviewedEditKeys || []);
     }
 
     function applyMissedEditRepairItems(itemsToApply, silent = false) {
@@ -3424,6 +3501,77 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return applied;
     }
 
+    function refreshEditRepairSummaryCounts() {
+      const items = Array.isArray(ui.editRepairItems) ? ui.editRepairItems : [];
+      const remPending = items.filter(x => !x.alreadyRepaired && !x.alreadyReviewed).length;
+      if (ui.editRepairSummary) {
+        ui.editRepairSummary.pendingManualCount = remPending;
+        if ((!ui.editRepairSummary.applied || !ui.editRepairSummary.applied.length) && remPending === 0) {
+          ui.editRepairSummary = null;
+        }
+      }
+    }
+
+    function markEditRepairItemsReviewed(keysList, silent = false) {
+      const keys = Array.isArray(keysList) ? keysList.filter(Boolean) : (keysList ? [keysList] : []);
+      if (!keys.length) return 0;
+      if (!Array.isArray(state.reviewedEditKeys)) state.reviewedEditKeys = [];
+      let added = 0;
+      keys.forEach(k => {
+        if (!state.reviewedEditKeys.includes(k)) {
+          state.reviewedEditKeys.push(k);
+          added++;
+        }
+        const ref = (ui.editRepairItems || []).find(x => x.repairKey === k);
+        if (ref) {
+          ref.alreadyReviewed = true;
+          ref.selected = false;
+        }
+      });
+      if (state.reviewedEditKeys.length > 300) state.reviewedEditKeys = state.reviewedEditKeys.slice(-300);
+      refreshEditRepairSummaryCounts();
+      if (added > 0) {
+        saveState(true, true);
+        if (!silent) spawnFloatingBurst(`✓ ${added} ${added === 1 ? 'alerta marcada como revisada' : 'alertas marcadas como revisadas'}`, true);
+      } else {
+        render();
+      }
+      return added;
+    }
+
+    function markAllPendingEditRepairsReviewed() {
+      const pendingKeys = (ui.editRepairItems || [])
+        .filter(x => x && !x.alreadyRepaired && !x.alreadyReviewed)
+        .map(x => x.repairKey);
+      if (!pendingKeys.length) {
+        ui.editRepairSummary = null;
+        render();
+        return;
+      }
+      markEditRepairItemsReviewed(pendingKeys, false);
+    }
+
+    function markSelectedEditRepairsReviewed() {
+      const chosenKeys = (ui.editRepairItems || [])
+        .filter(x => x && x.selected && !x.alreadyRepaired && !x.alreadyReviewed)
+        .map(x => x.repairKey);
+      if (!chosenKeys.length) return;
+      markEditRepairItemsReviewed(chosenKeys, false);
+    }
+
+    function unmarkEditRepairItemReviewed(repairKey) {
+      if (!repairKey || !Array.isArray(state.reviewedEditKeys)) return;
+      state.reviewedEditKeys = state.reviewedEditKeys.filter(k => k !== repairKey);
+      const ref = (ui.editRepairItems || []).find(x => x.repairKey === repairKey);
+      if (ref) {
+        ref.alreadyReviewed = false;
+        ref.selected = !ref.alreadyRepaired && !ref.hadLaterManualOverride;
+      }
+      refreshEditRepairSummaryCounts();
+      saveState(true, true);
+      spawnFloatingBurst('↩️ Alerta restaurada como pendiente', true);
+    }
+
     async function repairMissedTransactionEditsFromGitHub(autoApply = false) {
       if (ui.editRepairLoading) return;
       ui.editRepairLoading = true;
@@ -3432,8 +3580,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       try {
         const findings = await scanMissedEditsFromGitHubHistory();
         ui.editRepairItems = findings;
-        const pendingAuto = findings.filter(f => !f.alreadyRepaired && !f.hadLaterManualOverride);
-        const pendingManual = findings.filter(f => !f.alreadyRepaired && f.hadLaterManualOverride);
+        const pendingAuto = findings.filter(f => !f.alreadyRepaired && !f.alreadyReviewed && !f.hadLaterManualOverride);
+        const pendingManual = findings.filter(f => !f.alreadyRepaired && !f.alreadyReviewed && f.hadLaterManualOverride);
         if (autoApply && pendingAuto.length > 0) {
           const applied = applyMissedEditRepairItems(pendingAuto, false);
           if (applied.length > 0) {
@@ -3451,6 +3599,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
             applied: [],
             pendingManualCount: pendingManual.length
           };
+        } else if (autoApply) {
+          ui.editRepairSummary = null;
         }
         ui.editRepairLoading = false;
         render();
@@ -3462,6 +3612,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
 
     function openEditRepairModal() {
+      ui.showNotificationsModal = false;
       ui.showEditRepairModal = true;
       render();
       repairMissedTransactionEditsFromGitHub(false);
@@ -3469,14 +3620,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
     function toggleEditRepairItem(repairKey, checked) {
       const it = (ui.editRepairItems || []).find(x => x.repairKey === repairKey);
-      if (it && !it.alreadyRepaired) {
+      if (it && !it.alreadyRepaired && !it.alreadyReviewed) {
         it.selected = Boolean(checked);
         render();
       }
     }
 
     function applySelectedEditRepairs() {
-      const chosen = (ui.editRepairItems || []).filter(x => x.selected && !x.alreadyRepaired);
+      const chosen = (ui.editRepairItems || []).filter(x => x.selected && !x.alreadyRepaired && !x.alreadyReviewed);
       if (!chosen.length) {
         ui.showEditRepairModal = false;
         render();
@@ -3490,11 +3641,182 @@ input[type=number]::-webkit-outer-spin-button:hover {
         });
         ui.editRepairSummary = {
           applied,
-          pendingManualCount: (ui.editRepairItems || []).filter(x => !x.alreadyRepaired).length
+          pendingManualCount: (ui.editRepairItems || []).filter(x => !x.alreadyRepaired && !x.alreadyReviewed).length
         };
       }
       ui.showEditRepairModal = false;
       render();
+    }
+
+    // === CONTROL DE MOVIMIENTOS EXACTOS REPETIDOS EN CORTO LAPSO (15 MIN) ===
+    const DUPLICATE_TX_WINDOW_MS = 15 * 60 * 1000;
+
+    function getTxExactDuplicateSignature(tx) {
+      if (!tx || tx.type === 'yield') return '';
+      const amt = Math.abs(Number(tx.amount) || 0);
+      if (amt <= 0) return '';
+      const cur = String(tx.currency || 'UYU').toUpperCase();
+      const typ = String(tx.type || 'expense');
+      if (typ === 'transfer') {
+        const fId = String(tx.fromAccountId || tx.accountId || '');
+        const tId = String(tx.toAccountId || '');
+        return `transfer|${amt.toFixed(2)}|${cur}|${fId}|${tId}`;
+      }
+      const cleanTitle = normalizeStr(String(tx.title || '').replace(/^🤖\s*/, '').trim());
+      const accKey = String(tx.accountId || normalizeStr(tx.accountName || '')).trim();
+      return `${typ}|${amt.toFixed(2)}|${cur}|${accKey}|${cleanTitle}`;
+    }
+
+    function formatDuplicateDiffLabel(diffMs) {
+      const sec = Math.max(0, Math.round((Number(diffMs) || 0) / 1000));
+      if (sec < 5) return 'mismo instante';
+      if (sec < 60) return `${sec} seg`;
+      const min = Math.round(sec / 60);
+      return `${min} min`;
+    }
+
+    function findRecentExactDuplicateTx(candidateTx, windowMs = DUPLICATE_TX_WINDOW_MS) {
+      const sig = getTxExactDuplicateSignature(candidateTx);
+      if (!sig) return null;
+      const candTs = Number(candidateTx.timestamp) || Date.now();
+      const candId = candidateTx.id ? String(candidateTx.id) : '';
+      const txs = Array.isArray(state.transactions) ? state.transactions : [];
+      for (let i = 0; i < txs.length; i++) {
+        const t = txs[i];
+        if (!t || (candId && String(t.id) === candId)) continue;
+        const ts = Number(t.timestamp) || 0;
+        if (ts <= 1000000000) continue;
+        if (Math.abs(candTs - ts) > windowMs) continue;
+        if (getTxExactDuplicateSignature(t) === sig) return t;
+      }
+      return null;
+    }
+
+    function detectExactDuplicateTransactions(windowMs = DUPLICATE_TX_WINDOW_MS) {
+      const txs = (Array.isArray(state.transactions) ? state.transactions : [])
+        .filter(t => t && t.type !== 'yield' && (Number(t.timestamp) || 0) > 1000000000)
+        .slice()
+        .sort((a, b) => (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0));
+      const reviewedSet = new Set(Array.isArray(state.reviewedDuplicateKeys) ? state.reviewedDuplicateKeys : []);
+      const lastBySig = new Map();
+      const results = [];
+
+      for (const tx of txs) {
+        const sig = getTxExactDuplicateSignature(tx);
+        if (!sig) continue;
+        const prev = lastBySig.get(sig);
+        if (prev && String(prev.id) !== String(tx.id)) {
+          const diffMs = Math.abs((Number(tx.timestamp) || 0) - (Number(prev.timestamp) || 0));
+          if (diffMs <= windowMs) {
+            const pairIds = [String(prev.id), String(tx.id)].sort();
+            const dupKey = `dup_${pairIds[0]}__${pairIds[1]}`;
+            results.push({
+              dupKey,
+              tx,
+              originalTx: prev,
+              diffMs,
+              diffLabel: formatDuplicateDiffLabel(diffMs),
+              alreadyReviewed: reviewedSet.has(dupKey)
+            });
+          }
+        }
+        lastBySig.set(sig, tx);
+      }
+      results.sort((a, b) => (Number(b.tx.timestamp) || 0) - (Number(a.tx.timestamp) || 0));
+      return results;
+    }
+
+    function markDuplicateTxReviewed(dupKey, silent = false) {
+      if (!dupKey) return;
+      if (!Array.isArray(state.reviewedDuplicateKeys)) state.reviewedDuplicateKeys = [];
+      if (!state.reviewedDuplicateKeys.includes(dupKey)) {
+        state.reviewedDuplicateKeys.push(dupKey);
+        if (state.reviewedDuplicateKeys.length > 300) state.reviewedDuplicateKeys = state.reviewedDuplicateKeys.slice(-300);
+        saveState(true, true);
+        if (!silent) spawnFloatingBurst('✓ Duplicado marcado como revisado', true);
+      } else {
+        render();
+      }
+    }
+
+    function unmarkDuplicateTxReviewed(dupKey) {
+      if (!dupKey || !Array.isArray(state.reviewedDuplicateKeys)) return;
+      state.reviewedDuplicateKeys = state.reviewedDuplicateKeys.filter(k => k !== dupKey);
+      saveState(true, true);
+      spawnFloatingBurst('↩️ Alerta de duplicado restaurada', true);
+    }
+
+    // === NAVEGACIÓN DIRECTA CON RESALTADO A UN MOVIMIENTO ===
+    let txHighlightClearTimer = null;
+    function openTransactionInMovements(txId) {
+      const tx = (Array.isArray(state.transactions) ? state.transactions : []).find(t => t && String(t.id) === String(txId));
+      if (!tx) {
+        spawnFloatingBurst('ℹ️ Ese movimiento ya no existe en el historial', false);
+        return;
+      }
+      ui.showNotificationsModal = false;
+      ui.showEditRepairModal = false;
+      ui.selectedMonth = getTxMonthKey(tx);
+      ui.txFilterMonthMode = 'month';
+      ui.txSearch = '';
+      ui.txFilterType = 'all';
+      ui.txFilterAccount = 'all';
+      ui.txFilterCurrency = 'all';
+      ui.highlightedTxId = tx.id;
+      window.__KRONO_KEEP_MOV_FILTERS__ = true;
+      switchTab('movements');
+
+      if (txHighlightClearTimer) clearTimeout(txHighlightClearTimer);
+      setTimeout(() => {
+        const rows = document.querySelectorAll('#krono-tab-content [data-tx-id]');
+        let targetEl = null;
+        for (let i = 0; i < rows.length; i++) {
+          if (rows[i].getAttribute('data-tx-id') === String(tx.id)) { targetEl = rows[i]; break; }
+        }
+        if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 95);
+
+      txHighlightClearTimer = setTimeout(() => {
+        if (ui.highlightedTxId === tx.id) {
+          ui.highlightedTxId = null;
+          const rows = document.querySelectorAll('#krono-tab-content [data-tx-id]');
+          rows.forEach(r => r.classList.remove('krono-tx-highlight'));
+        }
+      }, 6500);
+    }
+
+    // === CENTRO DE NOTIFICACIONES (🔔) ===
+    function openNotificationsModal(tab = 'all') {
+      ui.notifFilterTab = tab || 'all';
+      ui.showNotificationsModal = true;
+      render();
+    }
+
+    function getNotificationsDigest() {
+      const allDuplicates = detectExactDuplicateTransactions(DUPLICATE_TX_WINDOW_MS);
+      const activeDuplicates = allDuplicates.filter(d => !d.alreadyReviewed);
+      const reviewedDuplicates = allDuplicates.filter(d => d.alreadyReviewed);
+
+      const editItems = Array.isArray(ui.editRepairItems) ? ui.editRepairItems : [];
+      const pendingEdits = editItems.filter(it => it && !it.alreadyRepaired && !it.alreadyReviewed);
+      const reviewedEdits = editItems.filter(it => it && (it.alreadyReviewed || it.alreadyRepaired));
+
+      const smartAlerts = getSmartAlerts(true);
+      const activeCount = activeDuplicates.length + pendingEdits.length + smartAlerts.length;
+      const reviewedCount = reviewedDuplicates.length + reviewedEdits.length;
+
+      return {
+        activeDuplicates,
+        reviewedDuplicates,
+        pendingEdits,
+        reviewedEdits,
+        smartAlerts,
+        activeCount,
+        reviewedCount,
+        totalCount: activeCount + reviewedCount
+      };
     }
 
     function deleteTransaction(txId) {
@@ -3763,9 +4085,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
         timestamp: txTs,
         isDebtSettlement: true
       };
+      const recentDupTr = findRecentExactDuplicateTx(tx, DUPLICATE_TX_WINDOW_MS);
       state.transactions.unshift(tx);
       if (f.yieldEnabled) recalculateYieldsForAccountFrom(f, txTs, Date.now());
       if (t.yieldEnabled) recalculateYieldsForAccountFrom(t, txTs, Date.now());
+      if (recentDupTr) {
+        ui.alertsDismissed = false;
+        setTimeout(() => spawnFloatingBurst(`⚠️ Posible transferencia duplicada`, false), 350);
+      }
       if (!skipSave) {
         spawnFloatingBurst(`⇄ ${formatMoney(amt, f.currency)} → ${t.name.split(' ')[0]}`, true);
         saveState(true, true);
@@ -3775,10 +4102,36 @@ input[type=number]::-webkit-outer-spin-button:hover {
     function handleTransferSubmit(e) {
       if (e) e.preventDefault();
       const fromId = document.getElementById('tr-from').value, toId = document.getElementById('tr-to').value, amount = Math.abs(parseFloat(document.getElementById('tr-amount').value) || 0);
+      if (!fromId || !toId || fromId === toId || amount <= 0) return;
       const rawDateStr = document.getElementById('tr-date') ? document.getElementById('tr-date').value : '';
       const txTs = rawDateStr ? parseDateInputToDate(rawDateStr, new Date()).getTime() : Date.now();
-      const res = executeAccountTransfer({ fromId, toId, amount, customTimestamp: txTs });
-      if (res) { ui.showTransferModal = false; render(); }
+      const fAcc = (state.accounts || []).find(a => a.id === fromId);
+      const tAcc = (state.accounts || []).find(a => a.id === toId);
+      const commitTr = () => {
+        const res = executeAccountTransfer({ fromId, toId, amount, customTimestamp: txTs });
+        if (res) { ui.showTransferModal = false; render(); }
+      };
+      const dupTr = findRecentExactDuplicateTx({
+        type: 'transfer',
+        amount,
+        currency: fAcc ? fAcc.currency : 'UYU',
+        fromAccountId: fromId,
+        toAccountId: toId,
+        title: fAcc && tAcc ? `⇄ Transferencia: ${fAcc.name} → ${tAcc.name}` : 'Transferencia',
+        timestamp: txTs
+      }, DUPLICATE_TX_WINDOW_MS);
+      if (dupTr) {
+        const diffLbl = formatDuplicateDiffLabel(Math.abs(txTs - (Number(dupTr.timestamp) || txTs)));
+        openConfirmModal({
+          title: '⚠️ Posible Transferencia Repetida',
+          message: `Ya realizaste una transferencia exacta de ${formatMoney(amount, fAcc ? fAcc.currency : 'UYU')} (${escapeAttr(fAcc ? fAcc.name : '')} → ${escapeAttr(tAcc ? tAcc.name : '')}) ${diffLbl === 'mismo instante' ? 'recién' : 'hace ' + diffLbl}. ¿Querés repetirla?`,
+          confirmText: 'Transferir igualmente',
+          danger: false,
+          onConfirm: commitTr
+        });
+        return;
+      }
+      commitTr();
     }
     function editAccountBalance(id) {
       const a = state.accounts.find(x => x.id === id); if (!a) return;
@@ -5452,11 +5805,30 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
 
     // === FEATURE: SMART PROACTIVE ALERTS ===
-    function getSmartAlerts() {
+    function getSmartAlerts(excludeDuplicates = false) {
       const alerts = [];
       const now = new Date();
       const curMk = getCurrentMonthKey();
       const rate = Number(state.exchangeRate) || 41.5;
+
+      // 0. Unreviewed exact duplicate transactions within short window
+      if (!excludeDuplicates) {
+        const dups = detectExactDuplicateTransactions(DUPLICATE_TX_WINDOW_MS).filter(d => !d.alreadyReviewed);
+        dups.slice(0, 3).forEach(d => {
+          const safeTxId = escapeAttr(d.tx.id).replace(/'/g, "\\'");
+          const safeDupKey = escapeAttr(d.dupKey).replace(/'/g, "\\'");
+          alerts.push({
+            priority: 0,
+            tone: 'rose',
+            icon: '⚠️',
+            text: `Posible duplicado (${d.diffLabel}): "${d.tx.title}" (${formatMoney(d.tx.amount, d.tx.currency)})`,
+            actionLabel: 'Ver',
+            actionOnClick: `openTransactionInMovements('${safeTxId}')`,
+            secondaryLabel: '✓ Revisado',
+            secondaryOnClick: `markDuplicateTxReviewed('${safeDupKey}')`
+          });
+        });
+      }
 
       // 1. Cards closing or due within 0-5 days (only if pending > 0)
       const cardsBd = getDebtsCardsBreakdown();
@@ -5529,23 +5901,27 @@ input[type=number]::-webkit-outer-spin-button:hover {
       });
 
       alerts.sort((a, b) => a.priority - b.priority);
-      return alerts.slice(0, 4);
+      return excludeDuplicates ? alerts : alerts.slice(0, 5);
     }
 
     function renderSmartAlertsStrip() {
       if (ui.alertsDismissed) return '';
-      const alerts = getSmartAlerts();
+      const alerts = getSmartAlerts(false);
       if (!alerts.length) return '';
       return `<div class="glass-97 rounded-2xl px-4 py-3 border border-amber-400/35 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200">🔔 Avisos Próximos (${alerts.length})</span>
-          <button type="button" onclick="ui.alertsDismissed=true;render();" title="Ocultar avisos por ahora" class="text-[11px] text-slate-400">✕</button>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200">🔔 Alertas y Avisos (${alerts.length})</span>
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="openNotificationsModal('all')" class="text-[10px] font-bold text-cyan-300 hover:text-cyan-200">Ver todas →</button>
+            <button type="button" onclick="ui.alertsDismissed=true;render();" title="Ocultar del Panel (seguirá visible en 🔔 Notificaciones)" class="text-[11px] text-slate-400">✕</button>
+          </div>
         </div>
         <div class="flex flex-wrap gap-2">
-          ${alerts.map(al => `<div class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl text-[11px] border ${al.tone === 'rose' ? 'bg-rose-500/12 border-rose-400/35 text-rose-100' : 'bg-amber-500/10 border-amber-400/30 text-amber-100'}">
+          ${alerts.map(al => `<div class="inline-flex flex-wrap items-center gap-2 px-2.5 py-1.5 rounded-xl text-[11px] border ${al.tone === 'rose' ? 'bg-rose-500/12 border-rose-400/35 text-rose-100' : 'bg-amber-500/10 border-amber-400/30 text-amber-100'}">
             <span>${al.icon}</span>
             <span class="font-semibold">${escapeAttr(al.text)}</span>
             ${al.actionLabel ? `<button type="button" onclick="${al.actionOnClick}" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-extrabold text-white shrink-0">${al.actionLabel}</button>` : ''}
+            ${al.secondaryLabel ? `<button type="button" onclick="${al.secondaryOnClick}" class="px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/35 text-[10px] font-extrabold text-emerald-100 shrink-0">${al.secondaryLabel}</button>` : ''}
           </div>`).join('')}
         </div>
       </div>`;
@@ -7863,7 +8239,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (params.get('voice') === '1') setTimeout(() => startVoiceCapture(), 350);
       if (localStorage.getItem('KRONO_AUTO_DEPLOYED_VER') !== APP_BASE_VERSION && cleanRepoSlug() && getActiveGitHubToken()) {
-        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.96: Cuentas de Ahorro y Panel de Dinero Corriente: ahora podés etiquetar cualquier cuenta como "Ahorro" (con un toque desde Cuentas o al crear/editar). El Panel principal destaca tu Dinero Corriente (disponible para usar, excluyendo ahorros) y muestra a un lado en formato compacto tus Ahorros junto al Patrimonio Total, además de calcular tu Libre Real sobre el dinero corriente.'), 1200);
+        setTimeout(() => publishGitHubRelease(null, APP_BASE_VERSION, 'v6.5.97: Navegación directa desde Movimientos del Panel con resaltado en Historial, nuevo Centro de Notificaciones (🔔) para revisar todas las alertas aunque se hayan cerrado en el Panel, opción para marcar como revisados los avisos de ediciones previas y control inteligente de movimientos exactos repetidos en corto lapso (15 min) con alertas preventivas y resolución rápida.'), 1200);
       } else if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2000);
       }
@@ -7917,7 +8293,16 @@ input[type=number]::-webkit-outer-spin-button:hover {
       return `<div class="space-y-4 sm:space-y-5 ${anim}">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           ${renderMonthSelectorPill()}
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            ${(() => {
+              const nd = getNotificationsDigest();
+              const hasActive = nd.activeCount > 0;
+              return `<button type="button" onclick="openNotificationsModal('all')" title="Abrir centro de notificaciones y alertas" class="spring-btn px-3 py-2 rounded-2xl ${hasActive ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-400/45 text-amber-100' : 'bg-white/10 hover:bg-white/15 border-white/15 text-slate-200'} border font-bold text-xs inline-flex items-center gap-1.5">
+                <span>🔔</span>
+                <span class="hidden sm:inline">Notificaciones</span>
+                ${hasActive ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold mono leading-none">${nd.activeCount}</span>` : ''}
+              </button>`;
+            })()}
             <button type="button" onclick="exportMonthlyPdfReport('${activeMk}')" title="Exportar reporte mensual en PDF" class="spring-btn px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 font-bold text-xs inline-flex items-center gap-1.5">
               <span>🖨️</span>
               <span>PDF</span>
@@ -7935,7 +8320,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <button type="button" onclick="ui.editRepairSummary=null;render();" class="text-slate-400 text-xs">✕</button>
           </div>
           ${ui.editRepairSummary.applied.length ? `<div class="space-y-1 text-[11px] text-slate-200">${ui.editRepairSummary.applied.map(a => `<div class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/50 border border-white/10"><span class="truncate"><strong>${escapeAttr(a.title)}</strong> (${escapeAttr(a.prevSummary)} → ${escapeAttr(a.newAccountName)})</span><span class="mono font-extrabold ${a.missingDelta >= 0 ? 'text-emerald-300' : 'text-amber-300'} shrink-0">${escapeAttr(a.appliedAccountName)}: ${a.missingDelta >= 0 ? '+' : '-'}${formatMoney(Math.abs(a.missingDelta), a.appliedCurrency)}</span></div>`).join('')}</div>` : ''}
-          ${ui.editRepairSummary.pendingManualCount > 0 ? `<div class="flex items-center justify-between gap-2 pt-1 text-[11px] text-amber-200"><span>Hay ${ui.editRepairSummary.pendingManualCount} edición(es) con ajuste de saldo posterior para revisar manualmente.</span><button type="button" onclick="openEditRepairModal()" class="spring-btn px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-100 font-bold text-[10px] shrink-0">Revisar</button></div>` : ''}
+          ${ui.editRepairSummary.pendingManualCount > 0 ? `<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-amber-200"><span>Hay ${ui.editRepairSummary.pendingManualCount} edición(es) con ajuste de saldo posterior para revisar manualmente.</span><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="openEditRepairModal()" class="spring-btn px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-100 font-bold text-[10px]">Revisar</button><button type="button" onclick="markAllPendingEditRepairsReviewed()" class="spring-btn px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-100 font-bold text-[10px]">✓ Ya revisado</button></div></div>` : ''}
         </div>` : ''}
         ${ui.aiMonthlyError ? `<div class="glass-97 px-4 py-3 rounded-2xl border border-rose-400/40 text-xs text-rose-200 flex items-center justify-between gap-2"><span class="break-words flex-1">${escapeAttr(ui.aiMonthlyError)}</span><button onclick="ui.aiMonthlyError='';render();" class="text-slate-400">✕</button></div>` : ''}
         ${ui.aiMonthlyAnalysis && ui.aiMonthlyAnalysis.monthKey === activeMk ? `<div class="glass-97 rounded-3xl p-5 border border-violet-400/45 space-y-3">
@@ -8123,7 +8508,10 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ${renderDashboardVisualCharts(activeMk)}
         <div class="glass-97 rounded-3xl p-5 flex flex-col">
           <div class="flex justify-between items-center gap-2 mb-3 shrink-0"><h3 class="text-sm font-extrabold text-white truncate">⚡ Movimientos • <span class="text-cyan-300">${formatMonthKeyShort(activeMk)}</span></h3><button onclick="switchTab('movements');" class="text-xs text-cyan-300 whitespace-nowrap shrink-0">Historial completo →</button></div>
-          <div class="krono-recent-scroll space-y-2.5 md:max-h-72 md:overflow-y-auto md:pr-1.5">${monthTxs.length ? monthTxs.slice(0, window.innerWidth < 768 ? 8 : monthTxs.length).map(t => `<div class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 whitespace-nowrap ${t.type==='yield'?(t.yieldSign===-1?'text-amber-300':'text-teal-300'):(t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300'))}">${t.type==='yield'?((t.yieldSign===-1?'-':'+')+formatMoneyExact(t.amount,t.currency)):((t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-'))+formatMoney(t.amount,t.currency))}</div></div>`).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
+          <div class="krono-recent-scroll space-y-2.5 md:max-h-72 md:overflow-y-auto md:pr-1.5">${monthTxs.length ? monthTxs.slice(0, window.innerWidth < 768 ? 8 : monthTxs.length).map(t => {
+            const safeTxId = escapeAttr(t.id).replace(/'/g, "\\'");
+            return `<div onclick="openTransactionInMovements('${safeTxId}')" title="Ver y remarcar en Movimientos" class="p-3 rounded-2xl bg-slate-950/40 border border-white/10 flex justify-between items-center gap-2 cursor-pointer"><div class="min-w-0"><div class="text-xs font-bold text-white truncate">${escapeAttr(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="text-xs font-extrabold mono shrink-0 whitespace-nowrap ${t.type==='yield'?(t.yieldSign===-1?'text-amber-300':'text-teal-300'):(t.type==='income'?'text-emerald-300':(t.type==='transfer'?'text-cyan-300':'text-rose-300'))}">${t.type==='yield'?((t.yieldSign===-1?'-':'+')+formatMoneyExact(t.amount,t.currency)):((t.type==='income'?'+':(t.type==='transfer'?'⇄ ':'-'))+formatMoney(t.amount,t.currency))}</div></div>`;
+          }).join('') : `<div class="text-xs text-slate-400 py-4 text-center">Sin movimientos en ${formatMonthKeyLabel(activeMk)}.</div>`}</div>
           ${window.innerWidth < 768 && monthTxs.length > 8 ? `<button type="button" onclick="switchTab('movements');" class="mt-3 w-full py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-cyan-300">Ver los ${monthTxs.length} movimientos →</button>` : ''}
         </div>
           `;
@@ -8252,14 +8640,22 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </div>`;
           }).join('')}</div>
         </div>` : ''}
-        <div class="glass-97 rounded-3xl p-5 space-y-2.5">${filtered.length ? filtered.map(t => {
-          const isTr = t.type === 'transfer';
-          const isY = t.type === 'yield';
-          const borderCls = isY ? 'border-teal-400/30' : (isTr ? 'border-cyan-400/20' : 'border-white/10');
-          const amtCls = isY ? (t.yieldSign === -1 ? 'text-amber-300' : 'text-teal-300') : (t.type === 'income' ? 'text-emerald-300' : (isTr ? 'text-cyan-300' : 'text-rose-300'));
-          const amtText = isY ? ((t.yieldSign === -1 ? '-' : '+') + formatMoneyExact(t.amount, t.currency)) : ((t.type === 'income' ? '+' : (isTr ? '⇄ ' : '-')) + formatMoney(t.amount, t.currency));
-          return `<div class="p-3.5 rounded-2xl bg-slate-950/40 border ${borderCls} flex justify-between items-center gap-2"><div class="min-w-0"><div class="flex items-center gap-1.5 min-w-0"><span class="text-sm font-bold text-white truncate">${escapeAttr(t.title)}</span>${isY ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/35 text-teal-200 shrink-0">${t.isYieldAdjustment ? 'Ajuste' : 'Rendimiento'}</span>` : ''}</div><div class="text-[11px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-extrabold mono ${amtCls}">${amtText}</span>${(!isTr && !isY) ? `<button type="button" onclick="openEditTransactionModal('${t.id}')" title="Modificar movimiento" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-[11px] text-cyan-200 font-bold">✏️</button>` : ''}<button type="button" onclick="deleteTransaction('${t.id}')" title="${isTr ? 'Deshacer transferencia' : 'Eliminar movimiento de la cuenta'}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-[11px] text-rose-200 font-bold">${isTr ? '↩️' : '🗑️'}</button></div></div>`;
-        }).join('') : '<div class="text-xs text-slate-400 py-8 text-center">Sin resultados para este filtro.</div>'}</div>
+        <div class="glass-97 rounded-3xl p-5 space-y-2.5">${(() => {
+          const dupTxIdSet = new Set();
+          detectExactDuplicateTransactions(DUPLICATE_TX_WINDOW_MS).forEach(d => {
+            if (!d.alreadyReviewed) { dupTxIdSet.add(String(d.tx.id)); dupTxIdSet.add(String(d.originalTx.id)); }
+          });
+          return filtered.length ? filtered.map(t => {
+            const isTr = t.type === 'transfer';
+            const isY = t.type === 'yield';
+            const isHi = ui.highlightedTxId && String(ui.highlightedTxId) === String(t.id);
+            const isDup = dupTxIdSet.has(String(t.id));
+            const borderCls = isHi ? 'krono-tx-highlight border-cyan-300' : (isDup ? 'border-rose-400/45' : (isY ? 'border-teal-400/30' : (isTr ? 'border-cyan-400/20' : 'border-white/10')));
+            const amtCls = isY ? (t.yieldSign === -1 ? 'text-amber-300' : 'text-teal-300') : (t.type === 'income' ? 'text-emerald-300' : (isTr ? 'text-cyan-300' : 'text-rose-300'));
+            const amtText = isY ? ((t.yieldSign === -1 ? '-' : '+') + formatMoneyExact(t.amount, t.currency)) : ((t.type === 'income' ? '+' : (isTr ? '⇄ ' : '-')) + formatMoney(t.amount, t.currency));
+            return `<div data-tx-id="${escapeAttr(t.id)}" class="p-3.5 rounded-2xl bg-slate-950/40 border ${borderCls} flex justify-between items-center gap-2"><div class="min-w-0"><div class="flex flex-wrap items-center gap-1.5 min-w-0"><span class="text-sm font-bold text-white truncate">${escapeAttr(t.title)}</span>${isHi ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-cyan-400/25 border border-cyan-300/60 text-cyan-100 shrink-0">📍 Seleccionado</span>' : ''}${isDup ? '<button type="button" onclick="openNotificationsModal(\'active\')" title="Ver detalle de posible duplicado" class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-400/45 text-rose-200 shrink-0">⚠️ Posible duplicado</button>' : ''}${isY ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-teal-500/20 border border-teal-400/35 text-teal-200 shrink-0">${t.isYieldAdjustment ? 'Ajuste' : 'Rendimiento'}</span>` : ''}</div><div class="text-[11px] text-slate-400 truncate">${escapeAttr(t.category)} • <span class="text-cyan-300">${escapeAttr(t.accountName)}</span> • ${escapeAttr(t.date)}</div></div><div class="flex items-center gap-2 shrink-0"><span class="text-sm font-extrabold mono ${amtCls}">${amtText}</span>${(!isTr && !isY) ? `<button type="button" onclick="openEditTransactionModal('${t.id}')" title="Modificar movimiento" class="px-2 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 border border-cyan-400/30 text-[11px] text-cyan-200 font-bold">✏️</button>` : ''}<button type="button" onclick="deleteTransaction('${t.id}')" title="${isTr ? 'Deshacer transferencia' : 'Eliminar movimiento de la cuenta'}" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/30 text-[11px] text-rose-200 font-bold">${isTr ? '↩️' : '🗑️'}</button></div></div>`;
+          }).join('') : '<div class="text-xs text-slate-400 py-8 text-center">Sin resultados para este filtro.</div>';
+        })()}</div>
       </div>`;
     }
 
@@ -8754,8 +9150,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
                     </div>
                     <span class="krono-sync-dot w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
                   </div>
-                  <div class="px-2.5 mb-2 flex items-center justify-between">
+                  <div class="px-2.5 mb-2 flex items-center justify-between gap-2">
                     <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400/80">Navegación</span>
+                    <button type="button" onclick="openNotificationsModal('all')" title="Centro de Notificaciones y Alertas" class="spring-btn px-2 py-1 rounded-xl bg-white/[0.06] hover:bg-amber-500/20 border border-white/10 hover:border-amber-400/40 text-[10px] font-bold text-slate-200 inline-flex items-center gap-1">
+                      <span>🔔</span>
+                      <span id="krono-desk-notif-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold mono leading-none">0</span>
+                    </button>
                   </div>
                   <nav id="krono-desk-nav" class="space-y-1.5"></nav>
                 </div>
@@ -8781,7 +9181,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <div class="max-w-5xl mx-auto p-3.5 sm:p-4 md:p-6 w-full">
                 <div class="flex md:hidden justify-between items-center gap-2 mb-4">
                   <div class="min-w-0"><div class="flex items-center gap-2"><h1 class="text-lg font-extrabold text-white truncate">Krono Finanzas</h1><span class="krono-sync-dot w-2 h-2 rounded-full bg-emerald-400"></span></div><span id="krono-mob-meta" class="text-[10px] font-bold mono text-cyan-300 block truncate">v${ver} • ${ui.syncStatusText}</span></div>
-                  <div class="flex gap-1.5 shrink-0"><button onclick="syncAllNow(true)" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-cyan-200 font-bold">🔄 Sync</button><button onclick="ui.showOtaModal=true;render();" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-emerald-200 font-bold">🚀 OTA</button></div>
+                  <div class="flex gap-1.5 shrink-0"><button type="button" onclick="openNotificationsModal('all')" title="Notificaciones" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-amber-200 font-bold inline-flex items-center gap-1"><span>🔔</span><span id="krono-mob-notif-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold mono leading-none">0</span></button><button onclick="syncAllNow(true)" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-cyan-200 font-bold">🔄 Sync</button><button onclick="ui.showOtaModal=true;render();" class="spring-btn px-2.5 py-1.5 rounded-xl glass-97 text-xs text-emerald-200 font-bold">🚀 OTA</button></div>
                 </div>
                 <div id="krono-tab-content"></div>
               </div>
@@ -8810,6 +9210,13 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (deskSyncCodeEl) deskSyncCodeEl.textContent = String(state.syncCode || '');
       const mobMetaEl = document.getElementById('krono-mob-meta');
       if (mobMetaEl) mobMetaEl.textContent = `v${ver} • ${ui.syncStatusText}`;
+      const notifCountNow = getNotificationsDigest().activeCount;
+      ['krono-desk-notif-badge', 'krono-mob-notif-badge'].forEach(bid => {
+        const bEl = document.getElementById(bid);
+        if (!bEl) return;
+        bEl.textContent = String(notifCountNow);
+        bEl.classList.toggle('hidden', notifCountNow <= 0);
+      });
 
       const tabContentEl = document.getElementById('krono-tab-content');
       if (tabContentEl) tabContentEl.innerHTML = renderActiveSection(totals, displayTotal);
@@ -9504,41 +9911,162 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ${(() => {
           if (!ui.showEditRepairModal) return '';
           const items = Array.isArray(ui.editRepairItems) ? ui.editRepairItems : [];
-          const pendingSelCount = items.filter(x => x.selected && !x.alreadyRepaired).length;
+          const pendingSelCount = items.filter(x => x.selected && !x.alreadyRepaired && !x.alreadyReviewed).length;
           return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-lg rounded-3xl p-6 border-2 border-emerald-400/50 space-y-3.5 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <h3 class="text-base font-extrabold text-white">🛠️ Historial de Ediciones Previas</h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">Analiza las ediciones guardadas en GitHub para aplicar las reversiones de saldo faltantes sin crear gastos falsos.</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Analiza las ediciones guardadas en GitHub para aplicar las reversiones de saldo faltantes o marcarlas como ya revisadas.</p>
               </div>
               <button type="button" onclick="closeTopModal(true)" class="text-slate-400">✕</button>
             </div>
             ${ui.editRepairLoading ? `<div class="p-6 text-center text-xs text-cyan-200 font-semibold">🔍 Analizando historial de sincronización en GitHub...</div>` : ''}
             ${ui.editRepairError ? `<div class="p-3 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-xs text-rose-200">${escapeAttr(ui.editRepairError)}</div>` : ''}
             ${!ui.editRepairLoading && !ui.editRepairError ? (
-              items.length ? `<div class="space-y-2 max-h-72 overflow-y-auto krono-box-scroll pr-1">${items.map(it => `<label class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-950/55 border ${it.alreadyRepaired ? 'border-emerald-400/25 opacity-75' : (it.selected ? 'border-cyan-400/45' : 'border-white/10')} ${it.alreadyRepaired ? '' : 'cursor-pointer'}">
-                <input type="checkbox" ${it.alreadyRepaired ? 'checked disabled' : (it.selected ? 'checked' : '')} onchange="toggleEditRepairItem('${escapeAttr(it.repairKey).replace(/'/g, "\\'")}', this.checked)" class="mt-0.5 accent-emerald-400 shrink-0" />
-                <div class="min-w-0 flex-1 text-xs space-y-0.5">
+              items.length ? `<div class="space-y-2 max-h-72 overflow-y-auto krono-box-scroll pr-1">${items.map(it => {
+                const isDone = Boolean(it.alreadyRepaired || it.alreadyReviewed);
+                const safeKey = escapeAttr(it.repairKey).replace(/'/g, "\\'");
+                return `<div class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-950/55 border ${isDone ? 'border-emerald-400/25 opacity-80' : (it.selected ? 'border-cyan-400/45' : 'border-white/10')}">
+                <input type="checkbox" ${isDone ? 'checked disabled' : (it.selected ? 'checked' : '')} onchange="toggleEditRepairItem('${safeKey}', this.checked)" class="mt-0.5 accent-emerald-400 shrink-0 ${isDone ? '' : 'cursor-pointer'}" />
+                <div class="min-w-0 flex-1 text-xs space-y-1">
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-bold text-white truncate">${escapeAttr(it.title)}</span>
                     <span class="mono font-extrabold shrink-0 ${it.missingDelta >= 0 ? 'text-emerald-300' : 'text-amber-300'}">${it.missingDelta >= 0 ? '+' : '-'}${formatMoney(Math.abs(it.missingDelta), it.oldAccountCurrency)}</span>
                   </div>
                   <div class="text-[10px] text-slate-300">${escapeAttr(it.prevSummary)} → ${escapeAttr(it.nextSummary)}</div>
-                  <div class="text-[10px] text-slate-400 flex flex-wrap items-center gap-1.5">
-                    <span>Impacto en <strong class="text-cyan-200">${escapeAttr(it.oldAccountName)}</strong></span>
-                    ${it.alreadyRepaired ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">✓ Ya corregido</span>' : ''}
-                    ${(!it.alreadyRepaired && it.hadLaterManualOverride) ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold">⚠️ Hubo ajuste manual posterior</span>' : ''}
+                  <div class="text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-1.5 pt-0.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span>Impacto en <strong class="text-cyan-200">${escapeAttr(it.oldAccountName)}</strong></span>
+                      ${it.alreadyRepaired ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">✓ Corregido</span>' : ''}
+                      ${(!it.alreadyRepaired && it.alreadyReviewed) ? '<span class="px-1.5 py-0.5 rounded bg-slate-500/25 text-slate-200 font-bold">✓ Ya revisado</span>' : ''}
+                      ${(!isDone && it.hadLaterManualOverride) ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold">⚠️ Ajuste manual posterior</span>' : ''}
+                    </div>
+                    ${!isDone ? `<button type="button" onclick="markEditRepairItemsReviewed(['${safeKey}'], false)" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-emerald-500/25 border border-white/15 text-[10px] font-bold text-slate-200 hover:text-emerald-100 shrink-0">✓ Marcar revisado</button>` : (!it.alreadyRepaired && it.alreadyReviewed ? `<button type="button" onclick="unmarkEditRepairItemReviewed('${safeKey}')" class="px-2 py-0.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-bold text-slate-300 shrink-0">↩️ Restaurar</button>` : '')}
                   </div>
                 </div>
-              </label>`).join('')}</div>`
+              </div>`;
+              }).join('')}</div>`
               : `<div class="p-5 rounded-2xl bg-slate-950/45 border border-white/10 text-center text-xs text-emerald-200 font-semibold">✅ No se detectaron ediciones con reversiones pendientes en el historial de GitHub.</div>`
             ) : ''}
             <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/10">
               <button type="button" onclick="repairMissedTransactionEditsFromGitHub(false)" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">🔄 Re-escanear</button>
-              <div class="flex gap-2">
-                <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="closeTopModal(true)" class="px-3.5 py-2 text-xs text-slate-300">Cerrar</button>
+                ${pendingSelCount > 0 ? `<button type="button" onclick="markSelectedEditRepairsReviewed()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-100 font-bold text-xs">✓ Revisados (${pendingSelCount})</button>` : ''}
                 ${pendingSelCount > 0 ? `<button type="button" onclick="applySelectedEditRepairs()" class="spring-btn px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold text-xs">Aplicar (${pendingSelCount})</button>` : ''}
               </div>
+            </div>
+          </div></div>`;
+        })()}
+        ${(() => {
+          if (!ui.showNotificationsModal) return '';
+          const nd = getNotificationsDigest();
+          const tab = ui.notifFilterTab || 'all';
+          const showActive = tab === 'all' || tab === 'active';
+          const showReviewed = tab === 'all' || tab === 'reviewed';
+          const hasAnyVisible = (showActive && nd.activeCount > 0) || (showReviewed && nd.reviewedCount > 0);
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-xl rounded-3xl p-5 sm:p-6 border-2 border-cyan-400/50 space-y-4 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-white">🔔 Centro de Notificaciones</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Todas tus alertas, duplicados, ediciones previas y vencimientos (incluso si los cerraste en el Panel).</p>
+              </div>
+              <button type="button" onclick="closeTopModal(true)" class="text-slate-400">✕</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-xs">
+                <button type="button" onclick="ui.notifFilterTab='all';render();" class="px-3 py-1.5 rounded-xl font-bold border ${tab==='all'?'bg-cyan-400/20 border-cyan-400/50 text-cyan-100':'bg-white/5 border-white/10 text-slate-300'}">Todas (${nd.totalCount})</button>
+                <button type="button" onclick="ui.notifFilterTab='active';render();" class="px-3 py-1.5 rounded-xl font-bold border ${tab==='active'?'bg-amber-500/20 border-amber-400/50 text-amber-100':'bg-white/5 border-white/10 text-slate-300'}">Activas (${nd.activeCount})</button>
+                <button type="button" onclick="ui.notifFilterTab='reviewed';render();" class="px-3 py-1.5 rounded-xl font-bold border ${tab==='reviewed'?'bg-emerald-500/20 border-emerald-400/50 text-emerald-100':'bg-white/5 border-white/10 text-slate-300'}">Revisadas (${nd.reviewedCount})</button>
+              </div>
+              ${ui.alertsDismissed && (nd.smartAlerts.length > 0 || nd.activeDuplicates.length > 0) ? `<button type="button" onclick="ui.alertsDismissed=false;render();spawnFloatingBurst('🔔 Alertas visibles nuevamente en Panel', true);" class="spring-btn px-2.5 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-400/35 text-cyan-200 font-bold text-[10px]">👁️ Mostrar en Panel</button>` : ''}
+            </div>
+            <div class="space-y-3.5 max-h-[56dvh] overflow-y-auto krono-box-scroll pr-1">
+              ${showActive && nd.activeDuplicates.length ? `<div class="space-y-2">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-rose-300">⚠️ Posibles Movimientos Duplicados (${nd.activeDuplicates.length})</div>
+                ${nd.activeDuplicates.map(d => {
+                  const safeTxId = escapeAttr(d.tx.id).replace(/'/g, "\\'");
+                  const safeDupKey = escapeAttr(d.dupKey).replace(/'/g, "\\'");
+                  return `<div class="p-3 rounded-2xl bg-rose-500/10 border border-rose-400/35 space-y-2 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-bold text-white truncate">${escapeAttr(d.tx.title)}</div>
+                        <div class="text-[10px] text-rose-200/90 mt-0.5">Repetido exacto (${d.diffLabel} de diferencia) • ${escapeAttr(d.tx.accountName)} • ${escapeAttr(d.tx.date)}</div>
+                      </div>
+                      <span class="mono font-extrabold text-rose-200 shrink-0">${d.tx.type==='income'?'+':(d.tx.type==='transfer'?'⇄ ':'-')}${formatMoney(d.tx.amount, d.tx.currency)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="openTransactionInMovements('${safeTxId}')" class="px-2.5 py-1 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-100 font-bold text-[10px]">📍 Ver en Movimientos</button>
+                      <button type="button" onclick="ui.showNotificationsModal=false;deleteTransaction('${safeTxId}')" class="px-2.5 py-1 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/45 text-rose-100 font-bold text-[10px]">🗑️ Eliminar duplicado</button>
+                      <button type="button" onclick="markDuplicateTxReviewed('${safeDupKey}')" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 font-bold text-[10px]">✓ Ya revisado</button>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+              ${showActive && nd.pendingEdits.length ? `<div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">🛠️ Ediciones Previas Pendientes (${nd.pendingEdits.length})</span>
+                  <button type="button" onclick="markAllPendingEditRepairsReviewed()" class="text-[10px] font-bold text-emerald-300 hover:text-emerald-200">✓ Marcar todas revisadas</button>
+                </div>
+                ${nd.pendingEdits.map(it => {
+                  const safeKey = escapeAttr(it.repairKey).replace(/'/g, "\\'");
+                  return `<div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/35 space-y-2 text-xs">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-bold text-white truncate">${escapeAttr(it.title)}</div>
+                        <div class="text-[10px] text-slate-300 mt-0.5">${escapeAttr(it.prevSummary)} → ${escapeAttr(it.nextSummary)}</div>
+                      </div>
+                      <span class="mono font-extrabold shrink-0 ${it.missingDelta >= 0 ? 'text-emerald-300' : 'text-amber-300'}">${it.missingDelta >= 0 ? '+' : '-'}${formatMoney(Math.abs(it.missingDelta), it.oldAccountCurrency)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" onclick="openEditRepairModal()" class="px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-100 font-bold text-[10px]">🛠️ Revisar / Aplicar</button>
+                      <button type="button" onclick="markEditRepairItemsReviewed(['${safeKey}'], false)" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-100 font-bold text-[10px]">✓ Ya revisado</button>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+              ${showActive && nd.smartAlerts.length ? `<div class="space-y-2">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">📌 Avisos Próximos y Presupuestos (${nd.smartAlerts.length})</div>
+                ${nd.smartAlerts.map(al => `<div class="p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs ${al.tone === 'rose' ? 'bg-rose-500/10 border-rose-400/35 text-rose-100' : 'bg-amber-500/10 border-amber-400/30 text-amber-100'}">
+                  <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <span class="shrink-0">${al.icon}</span>
+                    <span class="font-semibold break-words">${escapeAttr(al.text)}</span>
+                  </div>
+                  ${al.actionLabel ? `<button type="button" onclick="ui.showNotificationsModal=false;${al.actionOnClick}" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-[10px] font-extrabold text-white shrink-0">${al.actionLabel}</button>` : ''}
+                </div>`).join('')}
+              </div>` : ''}
+              ${showReviewed && (nd.reviewedDuplicates.length || nd.reviewedEdits.length) ? `<div class="space-y-2">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">✅ Historial Revisado (${nd.reviewedCount})</div>
+                ${nd.reviewedDuplicates.map(d => {
+                  const safeTxId = escapeAttr(d.tx.id).replace(/'/g, "\\'");
+                  const safeDupKey = escapeAttr(d.dupKey).replace(/'/g, "\\'");
+                  return `<div class="p-3 rounded-2xl bg-slate-950/55 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs opacity-80">
+                    <div class="min-w-0 flex-1">
+                      <div class="font-bold text-slate-200 truncate">⚠️ Duplicado revisado: ${escapeAttr(d.tx.title)} (${formatMoney(d.tx.amount, d.tx.currency)})</div>
+                      <div class="text-[10px] text-slate-400">${escapeAttr(d.tx.accountName)} • ${escapeAttr(d.tx.date)} (${d.diffLabel})</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="openTransactionInMovements('${safeTxId}')" class="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-cyan-200">📍 Ver</button>
+                      <button type="button" onclick="unmarkDuplicateTxReviewed('${safeDupKey}')" class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold text-slate-300">↩️ Restaurar</button>
+                    </div>
+                  </div>`;
+                }).join('')}
+                ${nd.reviewedEdits.map(it => {
+                  const safeKey = escapeAttr(it.repairKey).replace(/'/g, "\\'");
+                  return `<div class="p-3 rounded-2xl bg-slate-950/55 border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs opacity-80">
+                    <div class="min-w-0 flex-1">
+                      <div class="font-bold text-slate-200 truncate">🛠️ ${escapeAttr(it.title)} • ${it.alreadyRepaired ? 'Corregido' : 'Revisado'}</div>
+                      <div class="text-[10px] text-slate-400">${escapeAttr(it.prevSummary)} → ${escapeAttr(it.nextSummary)}</div>
+                    </div>
+                    ${(!it.alreadyRepaired && it.alreadyReviewed) ? `<button type="button" onclick="unmarkEditRepairItemReviewed('${safeKey}')" class="px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold text-slate-300 shrink-0">↩️ Restaurar</button>` : '<span class="text-[10px] font-bold text-emerald-300 shrink-0">✓ Aplicado</span>'}
+                  </div>`;
+                }).join('')}
+              </div>` : ''}
+              ${!hasAnyVisible ? `<div class="p-6 rounded-2xl bg-slate-950/45 border border-white/10 text-center text-xs text-slate-300">${tab === 'reviewed' ? 'Todavía no hay alertas marcadas como revisadas.' : '✅ Todo al día: no tenés alertas activas en este momento.'}</div>` : ''}
+            </div>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/10">
+              <button type="button" onclick="openEditRepairModal()" class="spring-btn px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-bold text-xs">🛠️ Revisar ediciones GitHub</button>
+              <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300 font-bold">Cerrar</button>
             </div>
           </div></div>`;
         })()}
