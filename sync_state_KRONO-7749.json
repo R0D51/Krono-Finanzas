@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796876953841,
+  "updatedAt": 1796877715112,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -635,5 +635,10 @@
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
   ],
+  "reviewedEditKeys": [
+    "tx_loan_1796791960714_803_1796843783315",
+    "tx_loan_1796792119950_490_1796843773971"
+  ],
+  "reviewedDuplicateKeys": [],
   "resetAt": 1796791441729
 }
