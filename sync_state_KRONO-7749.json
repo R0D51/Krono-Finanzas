@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796883647389,
+  "updatedAt": 1796883736061,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -131,7 +131,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 3300,
+      "balance": 4000,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -147,7 +147,7 @@
       "id": "acc_1796794105401",
       "name": "Mercado Pago",
       "currency": "UYU",
-      "balance": 35412.17,
+      "balance": 34712.17,
       "icon": "🫱🏼‍🫲🏼",
       "yieldEnabled": true,
       "yieldAnnualRate": 5.75,
@@ -304,19 +304,6 @@
     }
   ],
   "transactions": [
-    {
-      "id": "tx_1796883647367_381",
-      "title": "🤖 Ahorro: s",
-      "amount": 700,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Ahorro",
-      "accountId": "acc_1796794105401",
-      "accountName": "Efectivo → Mercado Pago",
-      "date": "10/12 03:20",
-      "timestamp": 1796883646188,
-      "fxRate": 41.5
-    },
     {
       "id": "tx_1796876906362_479",
       "title": "🤖 Ingreso",
@@ -649,7 +636,8 @@
     "debt_1795461189346_365": 1796155879414,
     "debt_demo_1": 1796155879414,
     "debt_demo_2": 1796155879414,
-    "tx_1796876927092_901": 1796876953840
+    "tx_1796876927092_901": 1796876953840,
+    "tx_1796883647367_381": 1796883736060
   },
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
