@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796884773511,
+  "updatedAt": 1796884805418,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -101,9 +101,21 @@
     "gtask_eTJrX3dFeTBTbmxEVGxGSQ",
     "gtask_MkxMSDVheGpraXVaMVhnTg",
     "gtask_QlVZQ0RUOURITEQ2MXhMOQ",
-    "gtask_MkUxR0U2clZjcERrdHdVSw"
+    "gtask_MkUxR0U2clZjcERrdHdVSw",
+    "gtask_d2ZnNXVtc21KWDBEZUVpRw",
+    "gtask_djNOdGdWWWtDMXMtUFRXZw"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_djNOdGdWWWtDMXMtUFRXZw",
+      "command": "Me ingresaron $100 dólares en efectivo",
+      "date": "10/12 03:40"
+    },
+    {
+      "id": "gtask_d2ZnNXVtc21KWDBEZUVpRw",
+      "command": "Me ingresaron $100 pesos en efectivo",
+      "date": "10/12 03:39"
+    },
     {
       "id": "gtask_MkUxR0U2clZjcERrdHdVSw",
       "command": "Me ingresaron $100 en efectivo",
@@ -143,11 +155,6 @@
       "id": "gtask_VUQyazl0eXR1TFQ4SVd1TQ",
       "command": "Gaste 172.9 pesos en comida",
       "date": "10/12 00:53"
-    },
-    {
-      "id": "gtask_M1B0REprX2ZNYTZWS3Y3Wg",
-      "command": "Me ingresaron 4,000 pesos en efectivo, pago del Facu",
-      "date": "09/12 11:12"
     }
   ],
   "accounts": [
@@ -182,6 +189,16 @@
       "yieldLastProcessedDate": "2026-12-10",
       "updatedAt": 1796876668537,
       "isSavings": true
+    },
+    {
+      "id": "acc_1796884805133_804",
+      "name": "Efectivo Dólares",
+      "currency": "USD",
+      "balance": 100,
+      "icon": "💵",
+      "isSavings": false,
+      "createdAt": 1796884805133,
+      "updatedAt": 1796884805133
     }
   ],
   "budgets": [
@@ -329,7 +346,20 @@
   ],
   "transactions": [
     {
-      "id": "tx_1796884773510_789",
+      "id": "tx_1796884805133_494",
+      "title": "🤖 Ingreso",
+      "amount": 100,
+      "currency": "USD",
+      "type": "income",
+      "category": "Ingreso",
+      "accountId": "acc_1796884805133_804",
+      "accountName": "Efectivo Dólares",
+      "date": "10/12 03:40",
+      "timestamp": 1796884810868,
+      "fxRate": 41.5
+    },
+    {
+      "id": "tx_1796884774495_894",
       "title": "🤖 Ingreso",
       "amount": 100,
       "currency": "UYU",
@@ -338,7 +368,7 @@
       "accountId": "acc_cash",
       "accountName": "Efectivo",
       "date": "10/12 03:39",
-      "timestamp": 1796884740982,
+      "timestamp": 1796884767825,
       "fxRate": 41.5
     },
     {
@@ -689,7 +719,8 @@
     "tx_1796876927092_901": 1796876953840,
     "tx_1796883647367_381": 1796883736060,
     "tx_1796883879030_912": 1796883919981,
-    "tx_1796884638648_664": 1796884714398
+    "tx_1796884638648_664": 1796884714398,
+    "tx_1796884773510_789": 1796884805417
   },
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
