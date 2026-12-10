@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796844811931,
+  "updatedAt": 1796873764565,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycbzph0baVBgM5c_KcyS54vzsykxTo_wm06hrryCdf2s9Zq0pVPjQJW1SYXqbj0IZx1Ls4w/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -122,7 +122,7 @@
       "id": "acc_1796794105401",
       "name": "Mercado Pago",
       "currency": "UYU",
-      "balance": 34879.58,
+      "balance": 34885.07,
       "icon": "🫱🏼‍🫲🏼",
       "yieldEnabled": true,
       "yieldAnnualRate": 5.75,
@@ -130,8 +130,8 @@
       "yieldBusinessDaysOnly": true,
       "yieldStartTs": 1796796522223,
       "yieldStartDate": "2026-12-09",
-      "yieldLastProcessedDate": "",
-      "updatedAt": 1796796522224
+      "yieldLastProcessedDate": "2026-12-10",
+      "updatedAt": 1796873764565
     }
   ],
   "budgets": [
@@ -278,6 +278,27 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_yield_acc_1796794105401_2026-12-10",
+      "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
+      "amount": 5.49,
+      "currency": "UYU",
+      "type": "yield",
+      "yieldSign": 1,
+      "isAutoYield": true,
+      "category": "Rendimientos",
+      "accountId": "acc_1796794105401",
+      "accountName": "Mercado Pago",
+      "date": "10/12 00:01",
+      "timestamp": 1796871660000,
+      "yieldCutoffDate": "2026-12-09",
+      "yieldCreditDate": "2026-12-10",
+      "yieldCutoffTs": 1796842800000,
+      "yieldDays": 1,
+      "yieldRate": 5.75,
+      "yieldBaseBalance": 34879.58,
+      "updatedAt": 1796873764565
+    },
     {
       "id": "tx_1796825535825_528",
       "title": "🤖 Pago del Facu",
@@ -565,11 +586,6 @@
     "debt_demo_1": 1796155879414,
     "debt_demo_2": 1796155879414
   },
-  "repairedEditKeys": [
-    "tx_loan_1796792225686_708_1796843759385",
-    "tx_loan_1796792173684_936_1796843768080",
-    "tx_loan_1796792119950_490_1796843773971",
-    "tx_loan_1796791960714_803_1796843783315"
-  ],
+  "repairedEditKeys": [],
   "resetAt": 1796791441729
 }
