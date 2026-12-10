@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.6.1
+    // KRONO OTA BOOTLOADER v6.6.2
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1040,15 +1040,15 @@ nav.md\:hidden button.bg-cyan-400 > span:first-child {
 }
 </style>
   <style id="krono-live-custom-css"></style>
-<style id="krono-spin-buttons-css">input[type=number] { -moz-appearance: textfield !important; padding-right: 1.85rem !important; }
+<style id="krono-spin-buttons-css">input[type=number] { -moz-appearance: textfield !important; padding-right: 0.38rem !important; }
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button {
   -webkit-appearance: none !important;
   appearance: none !important;
   opacity: 1 !important;
   width: 20px !important;
-  height: 26px !important;
-  margin: 0 2px 0 6px !important;
+  height: 24px !important;
+  margin: 0 0 0 4px !important;
   cursor: pointer !important;
   border-radius: 8px !important;
   background-color: rgba(34, 211, 238, 0.14) !important;
@@ -1075,7 +1075,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.6.1';
+    const APP_BASE_VERSION = '6.6.2';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1101,7 +1101,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL,
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: '',
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.1',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.2',
       autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -2967,9 +2967,42 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const cardOptsEl = document.getElementById('etx-card-opts');
       const submitBtn = document.getElementById('etx-submit-btn');
       if (!accEl) return;
-      const isCard = String(accEl.value || '').startsWith('card_ref::');
+      const val = String(accEl.value || '');
+      const isCard = val.startsWith('card_ref::');
       if (cardOptsEl) cardOptsEl.classList.toggle('hidden', !isCard);
       if (submitBtn) submitBtn.textContent = isCard ? 'Guardar en Tarjeta' : 'Guardar y Ajustar Cuenta';
+
+      if (isCard) {
+        const cardName = val.slice('card_ref::'.length).trim();
+        const etx = (state.transactions || []).find(t => t.id === ui.editingTxId);
+        autoFillCardDatesForInput({
+          cardName,
+          dueInputId: 'etx-due',
+          badgeId: 'etx-due-auto-badge',
+          dateInputId: 'etx-date',
+          paidInstInputId: 'etx-paid-inst',
+          fallbackDateMs: etx ? etx.timestamp : Date.now(),
+          isCreditCard: true
+        });
+        const sumEl = document.getElementById('etx-card-summary');
+        if (sumEl) {
+          const rawAmt = Math.abs(parseFloat(document.getElementById('etx-amount')?.value) || 0);
+          const cur = document.getElementById('etx-currency')?.value || 'UYU';
+          const amtMode = document.getElementById('etx-amount-mode')?.value || 'total';
+          const inst = Math.max(1, Math.min(120, parseInt(document.getElementById('etx-installments')?.value, 10) || 1));
+          const paidEl = document.getElementById('etx-paid-inst');
+          const paid = paidEl ? Math.max(0, Math.min(inst, parseInt(paidEl.value, 10) || 0)) : 0;
+          if (rawAmt > 0) {
+            const total = amtMode === 'installment' ? Number((rawAmt * inst).toFixed(2)) : rawAmt;
+            const perInst = Number((total / inst).toFixed(2));
+            sumEl.textContent = inst > 1
+              ? `${inst} cuotas de ${formatMoney(perInst, cur)} • Total ${formatMoney(total, cur)}${paid > 0 ? ' (' + paid + '/' + inst + ' pagas)' : ''}`
+              : `Pago único • ${formatMoney(total, cur)}`;
+          } else {
+            sumEl.textContent = inst > 1 ? `Plan en ${inst} cuotas` : 'Pago en 1 cuota';
+          }
+        }
+      }
     }
 
     function openNewTxModal(asRecurring = false) {
@@ -3010,14 +3043,22 @@ input[type=number]::-webkit-outer-spin-button:hover {
         amtModeEl.classList.toggle('opacity-50', isRec);
       }
       if (submitBtn) {
-        submitBtn.textContent = isRec ? 'Guardar Gasto Fijo' : 'Guardar';
+        submitBtn.textContent = isRec ? 'Guardar Gasto Fijo' : (m === 'credit_card' ? 'Guardar en Tarjeta' : 'Guardar');
       }
-      if (m === 'credit_card' && !isRec) {
-        const cName = (document.getElementById('tx-card-name')?.value || document.getElementById('tx-card-pick')?.value || '');
-        autoFillNewTxCardDates(cName);
+      if (m === 'credit_card') {
+        const pickEl = document.getElementById('tx-card-pick');
+        const nameEl = document.getElementById('tx-card-name');
+        const savedCards = Array.isArray(state.creditCards) ? state.creditCards : [];
+        if (savedCards.length && pickEl && nameEl && !pickEl.value && !nameEl.value.trim()) {
+          pickEl.value = savedCards[0].name;
+          nameEl.value = savedCards[0].name;
+        }
+        const cName = (nameEl?.value || pickEl?.value || '').trim();
+        if (!isRec) autoFillNewTxCardDates(cName);
       } else {
         autoFillNewTxCardDates('');
       }
+      updateNewTxCardPreview();
       if (m === 'loan') updateNewTxLoanUI();
       syncCategorySelectForType('tx', false);
       handleTxTitleAutoCategory('new');
@@ -3029,6 +3070,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const cardRow = document.getElementById('db-card-row');
       const lblEl = document.getElementById('db-loan-acc-label');
       const isPersonal = Boolean(methodEl && methodEl.value === 'personal');
+      const isCard = !methodEl || methodEl.value === 'credit_card';
       const isDebt = !kindEl || kindEl.value !== 'credit';
       if (loanBox) loanBox.classList.toggle('hidden', !isPersonal);
       if (cardRow) cardRow.classList.toggle('hidden', isPersonal);
@@ -3037,6 +3079,16 @@ input[type=number]::-webkit-outer-spin-button:hover {
           ? '🟢 Cuenta donde ingresa el préstamo (suma al saldo)'
           : '🔴 Cuenta de donde sale el dinero prestado (resta del saldo)';
       }
+      if (isCard) {
+        const pickEl = document.getElementById('db-card-pick');
+        const inpEl = document.getElementById('db-card');
+        const savedCards = Array.isArray(state.creditCards) ? state.creditCards : [];
+        if (savedCards.length && pickEl && inpEl && !pickEl.value && !inpEl.value.trim()) {
+          pickEl.value = savedCards[0].name;
+          inpEl.value = savedCards[0].name;
+        }
+      }
+      autoFillNewDebtCardDates();
     }
     function isDebtAlreadyCreditedToAccount(d) {
       if (!d) return true;
@@ -3373,6 +3425,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
               });
             }
           }
+          const matchedCardObj = findSavedCreditCardByName(cardName);
+          const autoDue = matchedCardObj ? formatCardClosingAndDueDates(matchedCardObj, txDateObj, 0) : '';
+          const finalCardDue = autoDue || dueDate;
           const ccDebtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
           state.debts.unshift({
             id: ccDebtId,
@@ -3385,7 +3440,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             amount: totalAmount,
             currency,
             kind: type === 'income' ? 'credit' : 'debt',
-            dueDate,
+            dueDate: finalCardDue,
             status: 'pending',
             notes,
             createdAt: txTs
@@ -3574,6 +3629,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (!tx) return;
       ui.editingTxId = txId;
       render();
+      setTimeout(() => updateEditTxCardUI(), 25);
     }
 
     function findLinkedDebtForTx(tx) {
@@ -3605,8 +3661,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (idx === -1) return;
       const oldTx = state.transactions[idx];
       const rawInputTitle = (document.getElementById('etx-title').value || '').trim() || 'Movimiento';
-      const newAmount = Math.abs(parseFloat(document.getElementById('etx-amount').value) || 0);
-      if (!newAmount || newAmount <= 0) return;
+      const rawNewAmount = Math.abs(parseFloat(document.getElementById('etx-amount').value) || 0);
+      if (!rawNewAmount || rawNewAmount <= 0) return;
       const newCurrency = document.getElementById('etx-currency').value || 'UYU';
       const newType = document.getElementById('etx-type').value || 'expense';
       const catEl = document.getElementById('etx-category');
@@ -3660,20 +3716,33 @@ input[type=number]::-webkit-outer-spin-button:hover {
       let finalAccountId = oldTx.accountId;
       let finalAccountName = oldTx.accountName;
       let finalLinkedDebtId = oldTx.linkedDebtId;
+      let newAmount = rawNewAmount;
 
       if (willBeCard) {
         if (!Array.isArray(state.debts)) state.debts = [];
         const instEl = document.getElementById('etx-installments');
         const instCount = Math.max(1, Math.min(120, parseInt(instEl ? instEl.value : String(existingDebt ? (existingDebt.installmentsCount || 1) : 1), 10) || 1));
+        const amtModeEl = document.getElementById('etx-amount-mode');
+        const etxAmtMode = amtModeEl ? amtModeEl.value : 'total';
+        newAmount = (etxAmtMode === 'installment' && instCount > 1) ? Number((rawNewAmount * instCount).toFixed(2)) : rawNewAmount;
+        const paidEl = document.getElementById('etx-paid-inst');
+        const paidInst = Math.max(0, Math.min(instCount, parseInt(paidEl ? paidEl.value : String(existingDebt ? (existingDebt.paidInstallments || 0) : 0), 10) || 0));
+        const notesEl = document.getElementById('etx-notes');
+        const etxNotes = notesEl ? (notesEl.value || '').trim() : (existingDebt ? (existingDebt.notes || '') : '');
+        const dueInputVal = document.getElementById('etx-due') ? (document.getElementById('etx-due').value || '').trim() : '';
+
         const cuotaTag = instCount > 1 ? ` • ${instCount} cuotas` : '';
         finalTitle = `💳 ${cleanBaseTitle} (${targetCardName}${cuotaTag})`;
         finalAccountId = 'card_' + targetCardName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
         finalAccountName = targetCardName;
         if (state.deletedIds && state.deletedIds['debt_tx_' + oldTx.id]) delete state.deletedIds['debt_tx_' + oldTx.id];
 
-        const cardObj = (state.creditCards || []).find(c => normalizeStr(c.name) === normalizeStr(targetCardName));
+        const cardObj = findSavedCreditCardByName(targetCardName);
+        const autoDueTxt = cardObj ? formatCardClosingAndDueDates(cardObj, new Date(newTs), paidInst) : '';
+        const finalDueTxt = autoDueTxt || dueInputVal;
+        const isFullyPaid = paidInst >= instCount;
+
         if (existingDebt) {
-          const cardChanged = normalizeStr(existingDebt.cardName || existingDebt.counterparty || '') !== normalizeStr(targetCardName);
           existingDebt.title = cleanBaseTitle;
           existingDebt.counterparty = targetCardName;
           existingDebt.cardName = targetCardName;
@@ -3682,13 +3751,21 @@ input[type=number]::-webkit-outer-spin-button:hover {
           existingDebt.currency = newCurrency;
           existingDebt.kind = newType === 'income' ? 'credit' : 'debt';
           existingDebt.installmentsCount = instCount;
+          existingDebt.paidInstallments = paidInst;
+          existingDebt.dueDate = finalDueTxt;
+          existingDebt.notes = etxNotes;
           existingDebt.createdAt = newTs;
           existingDebt.updatedAt = Date.now();
-          if (cardChanged) updateDebtDueDateForNextCycle(existingDebt);
+          if (isFullyPaid) {
+            existingDebt.status = 'settled';
+            if (!existingDebt.settledAt) existingDebt.settledAt = Date.now();
+          } else {
+            existingDebt.status = 'pending';
+            delete existingDebt.settledAt;
+          }
           finalLinkedDebtId = existingDebt.id;
         } else {
           const newDebtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-          const dueTxt = cardObj ? formatCardClosingAndDueDates(cardObj, new Date(newTs)) : '';
           state.debts.unshift({
             id: newDebtId,
             title: cleanBaseTitle,
@@ -3696,13 +3773,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
             paymentMethod: 'credit_card',
             cardName: targetCardName,
             installmentsCount: instCount,
-            paidInstallments: 0,
+            paidInstallments: paidInst,
             amount: newAmount,
             currency: newCurrency,
             kind: newType === 'income' ? 'credit' : 'debt',
-            dueDate: dueTxt,
-            status: 'pending',
-            notes: '',
+            dueDate: finalDueTxt,
+            status: isFullyPaid ? 'settled' : 'pending',
+            ...(isFullyPaid ? { settledAt: Date.now() } : {}),
+            notes: etxNotes,
             createdAt: newTs,
             updatedAt: Date.now()
           });
@@ -4974,13 +5052,27 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (!dateObj || isNaN(dateObj.getTime())) return '';
       return `${String(dateObj.getDate()).padStart(2, '0')}/${String(dateObj.getMonth() + 1).padStart(2, '0')}`;
     }
-    function formatCardClosingAndDueDates(cardObj, now = new Date()) {
+    function findSavedCreditCardByName(cardNameValue) {
+      const targetNorm = normalizeStr(String(cardNameValue || '').trim());
+      if (!targetNorm) return null;
+      const cards = Array.isArray(state.creditCards) ? state.creditCards : [];
+      return cards.find(c => normalizeStr(c && c.name) === targetNorm)
+        || cards.find(c => {
+          const cn = normalizeStr(c && c.name);
+          return cn && (cn.includes(targetNorm) || targetNorm.includes(cn));
+        })
+        || null;
+    }
+
+    function formatCardClosingAndDueDates(cardObj, now = new Date(), paidInstOffset = 0) {
       if (!cardObj) return '';
       const rawClose = String(cardObj.closingDay || '').trim();
       const rawDue = String(cardObj.dueDay || '').trim();
       const closeDay = parseClosingDayNumber(rawClose);
       const dueDay = parseClosingDayNumber(rawDue);
-      const y = now.getFullYear(), m = now.getMonth();
+      const refDt = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+      const y = refDt.getFullYear(), m = refDt.getMonth();
+      const offsetMonths = Math.max(0, parseInt(paidInstOffset, 10) || 0);
       const parts = [];
       let closeDateObj = null;
 
@@ -4989,9 +5081,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
           parts.push('Cierre ' + rawClose);
         } else if (closeDay) {
           const thisMonthClose = makeClampedMonthDate(y, m, closeDay, true);
-          closeDateObj = (now.getTime() <= thisMonthClose.getTime())
-            ? thisMonthClose
-            : makeClampedMonthDate(y, m + 1, closeDay, true);
+          const firstMonth = (refDt.getTime() <= thisMonthClose.getTime()) ? m : (m + 1);
+          closeDateObj = makeClampedMonthDate(y, firstMonth + offsetMonths, closeDay, true);
           parts.push('Cierre ' + formatShortDayMonth(closeDateObj));
         } else {
           parts.push('Cierre ' + rawClose);
@@ -5008,9 +5099,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
             dueDateObj = makeClampedMonthDate(closeDateObj.getFullYear(), closeDateObj.getMonth() + dueMonthOffset, dueDay, true);
           } else {
             const thisMonthDue = makeClampedMonthDate(y, m, dueDay, true);
-            dueDateObj = (now.getTime() <= thisMonthDue.getTime())
-              ? thisMonthDue
-              : makeClampedMonthDate(y, m + 1, dueDay, true);
+            const firstDueMonth = (refDt.getTime() <= thisMonthDue.getTime()) ? m : (m + 1);
+            dueDateObj = makeClampedMonthDate(y, firstDueMonth + offsetMonths, dueDay, true);
           }
           parts.push('Vto. ' + formatShortDayMonth(dueDateObj));
         } else {
@@ -5020,36 +5110,118 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       return parts.join(' • ');
     }
-    function autoFillNewTxCardDates(cardNameValue) {
-      const dueInput = document.getElementById('tx-due');
-      if (!dueInput) return;
-      const cleanName = String(cardNameValue || '').trim().toLowerCase();
-      if (!cleanName) {
+
+    function autoFillCardDatesForInput({ cardName, dueInputId, badgeId = '', dateInputId = '', paidInstInputId = '', fallbackDateMs = null, isCreditCard = true }) {
+      const dueInput = document.getElementById(dueInputId);
+      const badgeEl = badgeId ? document.getElementById(badgeId) : null;
+      if (!dueInput) return '';
+      if (!isCreditCard) {
+        dueInput.readOnly = false;
+        dueInput.classList.remove('text-violet-200', 'border-violet-400/35');
         if (dueInput.dataset.autofilled === '1') {
           dueInput.value = '';
           delete dueInput.dataset.autofilled;
         }
-        return;
+        if (badgeEl) badgeEl.classList.add('hidden');
+        return dueInput.value || '';
       }
-      const cards = Array.isArray(state.creditCards) ? state.creditCards : [];
-      const card = cards.find(c => String(c.name || '').trim().toLowerCase() === cleanName);
-      if (!card) {
-        if (dueInput.dataset.autofilled === '1') {
-          dueInput.value = '';
-          delete dueInput.dataset.autofilled;
-        }
-        return;
-      }
-      const dateInp = document.getElementById('tx-date');
-      const refDate = (dateInp && dateInp.value) ? parseDateInputToDate(dateInp.value, new Date()) : new Date();
-      const formatted = formatCardClosingAndDueDates(card, refDate);
+      const card = findSavedCreditCardByName(cardName);
+      const dateInp = dateInputId ? document.getElementById(dateInputId) : null;
+      const fallbackDate = (fallbackDateMs && Number(fallbackDateMs) > 1000000000) ? new Date(Number(fallbackDateMs)) : new Date();
+      const refDate = (dateInp && dateInp.value) ? parseDateInputToDate(dateInp.value, fallbackDate) : fallbackDate;
+      const paidInp = paidInstInputId ? document.getElementById(paidInstInputId) : null;
+      const paidOffset = paidInp ? Math.max(0, parseInt(paidInp.value, 10) || 0) : 0;
+      const formatted = card ? formatCardClosingAndDueDates(card, refDate, paidOffset) : '';
+
       if (formatted) {
         dueInput.value = formatted;
         dueInput.dataset.autofilled = '1';
-      } else if (dueInput.dataset.autofilled === '1') {
+        dueInput.readOnly = true;
+        dueInput.classList.add('text-violet-200', 'border-violet-400/35');
+        if (badgeEl) {
+          badgeEl.textContent = `✨ Auto (${card.name})`;
+          badgeEl.classList.remove('hidden');
+        }
+        return formatted;
+      }
+
+      dueInput.readOnly = false;
+      dueInput.classList.remove('text-violet-200', 'border-violet-400/35');
+      if (dueInput.dataset.autofilled === '1') {
         dueInput.value = '';
         delete dueInput.dataset.autofilled;
       }
+      if (badgeEl) {
+        if (card) {
+          badgeEl.textContent = '⚠️ Sin cierre/vto. configurado';
+          badgeEl.classList.remove('hidden');
+        } else {
+          badgeEl.classList.add('hidden');
+        }
+      }
+      return dueInput.value || '';
+    }
+
+    function autoFillNewTxCardDates(cardNameValue) {
+      const modeEl = document.getElementById('tx-pay-mode');
+      const isCard = Boolean(modeEl && modeEl.value === 'credit_card');
+      return autoFillCardDatesForInput({
+        cardName: cardNameValue,
+        dueInputId: 'tx-due',
+        badgeId: 'tx-due-auto-badge',
+        dateInputId: 'tx-date',
+        isCreditCard: isCard
+      });
+    }
+
+    function updateNewTxCardPreview() {
+      const prevEl = document.getElementById('tx-card-preview');
+      if (!prevEl) return;
+      const modeEl = document.getElementById('tx-pay-mode');
+      const m = modeEl ? modeEl.value : 'cash';
+      if (m === 'cash') { prevEl.classList.add('hidden'); return; }
+      const rawAmt = Math.abs(parseFloat(document.getElementById('tx-amount')?.value) || 0);
+      const cur = document.getElementById('tx-currency')?.value || 'UYU';
+      const amtMode = document.getElementById('tx-amount-mode')?.value || 'total';
+      const inst = Math.max(1, Math.min(120, parseInt(document.getElementById('tx-installments')?.value, 10) || 1));
+      if (rawAmt <= 0) {
+        prevEl.textContent = inst > 1 ? `Plan en ${inst} cuotas` : 'Pago en 1 cuota (próximo cierre)';
+        prevEl.classList.remove('hidden');
+        return;
+      }
+      const total = amtMode === 'installment' ? Number((rawAmt * inst).toFixed(2)) : rawAmt;
+      const perInst = Number((total / inst).toFixed(2));
+      prevEl.textContent = inst > 1
+        ? `${inst} cuotas de ${formatMoney(perInst, cur)} • Total ${formatMoney(total, cur)}`
+        : `Pago único • ${formatMoney(total, cur)}`;
+      prevEl.classList.remove('hidden');
+    }
+
+    function autoFillNewDebtCardDates() {
+      const methodEl = document.getElementById('db-method');
+      const isCard = !methodEl || methodEl.value === 'credit_card';
+      const cardVal = (document.getElementById('db-card')?.value || document.getElementById('db-card-pick')?.value || '').trim();
+      autoFillCardDatesForInput({
+        cardName: cardVal,
+        dueInputId: 'db-due',
+        badgeId: 'db-due-auto-badge',
+        isCreditCard: isCard
+      });
+    }
+
+    function autoFillEditDebtCardDates() {
+      const methodEl = document.getElementById('edb-method');
+      const isCard = Boolean(methodEl && methodEl.value === 'credit_card');
+      const cardVal = (document.getElementById('edb-card')?.value || document.getElementById('edb-card-pick')?.value || '').trim();
+      const ed = (Array.isArray(state.debts) ? state.debts : []).find(x => x.id === ui.editingDebtId);
+      autoFillCardDatesForInput({
+        cardName: cardVal,
+        dueInputId: 'edb-due',
+        badgeId: 'edb-due-auto-badge',
+        paidInstInputId: 'edb-paid-inst',
+        fallbackDateMs: ed ? getDebtOriginTimestamp(ed, Date.now()) : Date.now(),
+        isCreditCard: isCard
+      });
     }
     function getSavedCardMetaForDebt(d) {
       const cards = Array.isArray(state.creditCards) ? state.creditCards : [];
@@ -7046,6 +7218,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const totalAmount = amountMode === 'installment' ? Number((rawAmount * installmentsCount).toFixed(2)) : rawAmount;
       const debtId = 'debt_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
       const effectiveCardName = paymentMethod === 'personal' ? '' : cardName;
+      const cardMetaForDebt = effectiveCardName ? findSavedCreditCardByName(effectiveCardName) : null;
+      const autoDebtDue = cardMetaForDebt ? formatCardClosingAndDueDates(cardMetaForDebt, new Date(), 0) : '';
+      const finalDebtDue = autoDebtDue || dueDate;
       state.debts.unshift({
         id: debtId,
         title,
@@ -7057,7 +7232,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
         amount: totalAmount,
         currency,
         kind,
-        dueDate,
+        dueDate: finalDebtDue,
         status: 'pending',
         notes,
         createdAt: Date.now()
@@ -7330,6 +7505,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       ui.editingDebtId = id;
       ui.showEditDebtModal = true;
       render();
+      setTimeout(() => autoFillEditDebtCardDates(), 25);
     }
 
     function handleEditDebtSubmit(e) {
@@ -7364,7 +7540,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (paidInstallments > prevPaidInst) d.lastPaidAt = Date.now();
       else if (paidInstallments < prevPaidInst) delete d.lastPaidAt;
       const prevDueDate = String(d.dueDate || '').trim();
-      d.dueDate = dueDate;
+      const edCardMeta = (paymentMethod === 'credit_card' && cardName) ? findSavedCreditCardByName(cardName) : null;
+      const autoEdDue = edCardMeta ? formatCardClosingAndDueDates(edCardMeta, new Date(getDebtOriginTimestamp(d, Date.now())), paidInstallments) : '';
+      d.dueDate = autoEdDue || dueDate;
       d.notes = notes;
 
       if (paidInstallments >= installmentsCount) {
@@ -8509,7 +8687,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
               amount: totalAmt,
               currency: cur,
               kind,
-              dueDate: act.dueDate || '',
+              dueDate: (() => {
+                if (payMethod === 'credit_card' && cardName) {
+                  const cm = findSavedCreditCardByName(cardName);
+                  const ad = cm ? formatCardClosingAndDueDates(cm, new Date(effTs), 0) : '';
+                  if (ad) return ad;
+                }
+                return act.dueDate || '';
+              })(),
               status: 'pending',
               notes: '',
               createdAt: effTs
@@ -9149,7 +9334,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <h3 class="text-sm font-extrabold text-white">📌 Cuentas Pendientes, Prestado y Deudas</h3>
             <div class="flex items-center gap-3 shrink-0">
               <button onclick="openNewCardModal()" class="text-xs font-bold text-violet-300 hover:text-violet-200">+ Tarjeta</button>
-              <button onclick="ui.showNewDebtModal=true;render();" class="text-xs font-bold text-amber-300 hover:text-amber-200">+ Nueva deuda / prestado</button>
+              <button onclick="ui.showNewDebtModal=true;render();setTimeout(()=>updateNewDebtLoanUI(),25);" class="text-xs font-bold text-amber-300 hover:text-amber-200">+ Nueva deuda / prestado</button>
               <button onclick="switchTab('debts');" class="text-xs text-cyan-300">Ver todas →</button>
             </div>
           </div>
@@ -9627,7 +9812,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           <div class="flex flex-wrap gap-2">
             ${(() => { const unc = getUncreditedNonCardDebts(); return unc.length ? `<button type="button" onclick="openRetroLoanCreditModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold text-xs">💵 Cargar en Efectivo (${unc.length})</button>` : ''; })()}
             <button onclick="openNewCardModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 font-bold text-xs">+ Nueva tarjeta</button>
-            <button onclick="ui.showNewDebtModal=true;render();" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
+            <button onclick="ui.showNewDebtModal=true;render();setTimeout(()=>updateNewDebtLoanUI(),25);" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -10081,9 +10266,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
           const isCurrentlyOtherLedger = !isCurrentlyCard && /^debt_ledger|^loan_ledger/i.test(String(etx.accountId || ''));
           const linkedDebt = findLinkedDebtForTx(etx);
           const curInstCount = linkedDebt ? Math.max(1, parseInt(linkedDebt.installmentsCount, 10) || 1) : 1;
+          const curPaidInst = linkedDebt ? Math.max(0, Math.min(curInstCount, parseInt(linkedDebt.paidInstallments, 10) || 0)) : 0;
+          const curNotes = linkedDebt ? String(linkedDebt.notes || '') : '';
           const mAcc = (!isCurrentlyCard && !isCurrentlyOtherLedger) ? resolveMatchingAccountForTx(etx) : null;
+          const curCardName = isCurrentlyCard ? String(etx.accountName || (linkedDebt && linkedDebt.cardName) || 'Tarjeta de Crédito').trim() : '';
+          const curCardObj = isCurrentlyCard ? findSavedCreditCardByName(curCardName) : null;
+          const curAutoDue = curCardObj ? formatCardClosingAndDueDates(curCardObj, new Date(Number(etx.timestamp) || Date.now()), curPaidInst) : (linkedDebt ? String(linkedDebt.dueDate || '') : '');
           const selAccVal = isCurrentlyCard
-            ? ('card_ref::' + String(etx.accountName || (linkedDebt && linkedDebt.cardName) || 'Tarjeta de Crédito').trim())
+            ? ('card_ref::' + curCardName)
             : (isCurrentlyOtherLedger ? String(etx.accountId) : (mAcc ? mAcc.id : etx.accountId));
           const savedCards = Array.isArray(state.creditCards) ? state.creditCards : [];
           const hasCurrentCardInList = !isCurrentlyCard || savedCards.some(c => ('card_ref::' + String(c.name || '').trim()).toLowerCase() === selAccVal.toLowerCase());
@@ -10093,14 +10283,14 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <h3 class="text-base font-extrabold text-white">✏️ Modificar Movimiento</h3>
             <input id="etx-title" type="text" required value="${escapeAttr(etxCleanTitle)}" oninput="handleTxTitleAutoCategory('edit')" placeholder="Descripción" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" />
             <div class="grid grid-cols-2 gap-2">
-              <input id="etx-amount" type="number" step="0.01" required value="${escapeAttr(etx.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
-              <select id="etx-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+              <input id="etx-amount" type="number" step="0.01" required value="${escapeAttr(etx.amount)}" oninput="updateEditTxCardUI()" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
+              <select id="etx-currency" onchange="updateEditTxCardUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
                 <option value="UYU" ${etx.currency==='UYU'?'selected':''}>$ UYU</option>
                 <option value="USD" ${etx.currency==='USD'?'selected':''}>US$ USD</option>
               </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <select id="etx-type" onchange="syncCategorySelectForType('etx', true); handleTxTitleAutoCategory('edit');" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+              <select id="etx-type" onchange="syncCategorySelectForType('etx', true); handleTxTitleAutoCategory('edit'); updateEditTxCardUI();" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
                 <option value="expense" ${etxType!=='income'?'selected':''}>Gasto (-)</option>
                 <option value="income" ${etxType==='income'?'selected':''}>Ingreso (+)</option>
               </select>
@@ -10111,16 +10301,40 @@ input[type=number]::-webkit-outer-spin-button:hover {
                 ${isCurrentlyOtherLedger ? `<option value="${escapeAttr(selAccVal)}" selected>📌 ${escapeAttr(etx.accountName || 'Registro pendiente')}</option>` : ''}
               </select>
             </div>
-            <div id="etx-card-opts" class="${isCurrentlyCard ? '' : 'hidden'} p-2.5 rounded-2xl bg-violet-500/10 border border-violet-400/30 flex items-center justify-between gap-3">
-              <div class="text-[10px] text-violet-200 leading-snug">💳 Se asocia al cierre de la tarjeta en Pendientes (no descuenta de cuentas).</div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <label class="text-[10px] text-violet-200 font-bold">Cuotas</label>
-                <input id="etx-installments" type="number" min="1" max="120" value="${curInstCount}" class="w-16 bg-slate-950/85 border border-violet-400/40 rounded-lg px-2 py-1 text-xs text-white mono" />
-              </div>
-            </div>
             <div>
               <label class="text-[10px] text-slate-400 block mb-1">Fecha del movimiento</label>
-              <input id="etx-date" type="date" value="${toDateInputValue(etx.timestamp)}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+              <input id="etx-date" type="date" value="${toDateInputValue(etx.timestamp)}" onchange="updateEditTxCardUI()" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+            </div>
+            <div id="etx-card-opts" class="${isCurrentlyCard ? '' : 'hidden'} p-3 rounded-2xl bg-violet-500/10 border border-violet-400/35 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="text-[11px] font-extrabold text-violet-200">💳 Opciones de Crédito</span>
+                <span id="etx-card-summary" class="text-[10px] font-bold mono text-cyan-200"></span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Modo monto</label>
+                  <select id="etx-amount-mode" onchange="updateEditTxCardUI()" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white">
+                    <option value="total" selected>Monto Total</option>
+                    <option value="installment">Valor x Cuota</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Cuotas</label>
+                  <input id="etx-installments" type="number" min="1" max="120" value="${curInstCount}" oninput="updateEditTxCardUI()" class="w-full bg-slate-950/85 border border-violet-400/40 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Pagadas</label>
+                  <input id="etx-paid-inst" type="number" min="0" max="120" value="${curPaidInst}" oninput="updateEditTxCardUI()" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-2.5 py-2 text-xs text-white mono" />
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label class="text-[10px] text-slate-400">Cierre y Vencimiento</label>
+                  <span id="etx-due-auto-badge" class="${curAutoDue ? '' : 'hidden'} text-[10px] font-bold text-violet-300">✨ Auto</span>
+                </div>
+                <input id="etx-due" type="text" value="${escapeAttr(curAutoDue)}" ${curCardObj && curAutoDue ? 'readonly' : ''} placeholder="Configurá cierre y vto. en Tarjetas" class="w-full bg-slate-950/85 border ${curAutoDue ? 'border-violet-400/35 text-violet-200' : 'border-white/15 text-white'} rounded-xl px-3 py-2 text-xs mono" />
+              </div>
+              <input id="etx-notes" type="text" value="${escapeAttr(curNotes)}" placeholder="Notas de la compra en crédito (opcional)" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
             </div>
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
@@ -10168,12 +10382,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
             </select>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            <input id="tx-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
-            <select id="tx-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+            <input id="tx-amount" type="number" step="0.01" required oninput="updateNewTxCardPreview()" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" />
+            <select id="tx-amount-mode" onchange="updateNewTxCardPreview()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
               <option value="total">Monto Total</option>
               <option value="installment">Valor x Cuota</option>
             </select>
-            <select id="tx-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
+            <select id="tx-currency" onchange="updateNewTxCardPreview()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white">
               <option value="UYU">$ UYU</option>
               <option value="USD">US$ USD</option>
             </select>
@@ -10203,18 +10417,22 @@ input[type=number]::-webkit-outer-spin-button:hover {
               <select id="tx-loan-account" class="w-full bg-slate-950/80 border border-cyan-400/35 rounded-xl px-3 py-2.5 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 No mover saldo (solo registrar deuda)</option>'; })()}</select>
             </div>
           </div>
-          <div id="tx-box-financed" class="hidden space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-[145px_1fr] gap-2">
+          <div id="tx-box-financed" class="hidden space-y-2 p-3 rounded-2xl bg-violet-500/8 border border-violet-400/25">
+            <div id="tx-card-preview" class="hidden text-[10px] font-bold mono text-cyan-200"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-[135px_1fr] gap-2">
               <div>
-                <label class="text-[10px] text-slate-400 block mb-1">Cuotas (1 = pago único)</label>
-                <input id="tx-installments" type="number" min="1" max="120" value="1" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+                <label class="text-[10px] text-slate-400 block mb-1">Cuotas (1 = único)</label>
+                <input id="tx-installments" type="number" min="1" max="120" value="1" oninput="updateNewTxCardPreview()" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
               </div>
               <div>
-                <label class="text-[10px] text-slate-400 block mb-1">Vencimiento / Cierre</label>
-                <input id="tx-due" type="text" oninput="delete this.dataset.autofilled;" placeholder="Ej: Cierre 15/12 • Vto. 25/12" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
+                <div class="flex items-center justify-between gap-1.5 mb-1">
+                  <label class="text-[10px] text-slate-400">Cierre y Vencimiento</label>
+                  <span id="tx-due-auto-badge" class="hidden text-[10px] font-bold text-violet-300 truncate">✨ Auto</span>
+                </div>
+                <input id="tx-due" type="text" placeholder="Se carga automático según la tarjeta" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" />
               </div>
             </div>
-            <input id="tx-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+            <input id="tx-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/85 border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
           </div>
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2">
@@ -10554,9 +10772,9 @@ input[type=number]::-webkit-outer-spin-button:hover {
           if (!ed) return '';
           const instC = Math.max(1, parseInt(ed.installmentsCount, 10) || 1);
           const paidC = Math.max(0, Math.min(instC, parseInt(ed.paidInstallments, 10) || 0));
-          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleEditDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">✏️ Editar Deuda / Prestado</h3><button type="button" onclick="deleteDebtItem('${ed.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button></div><input id="edb-title" type="text" required value="${escapeAttr(ed.title)}" placeholder="Concepto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="edb-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt" ${ed.kind!=='credit'?'selected':''}>📉 Deuda / Debo (-)</option><option value="credit" ${ed.kind==='credit'?'selected':''}>📈 Me deben / Prestado (+)</option></select><select id="edb-method" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card" ${ed.paymentMethod==='credit_card'?'selected':''}>💳 Tarjeta de Crédito</option><option value="installment_plan" ${ed.paymentMethod==='installment_plan'?'selected':''}>🗓️ Plan / Cuotas</option><option value="personal" ${ed.paymentMethod==='personal'?'selected':''}>🤝 Préstamo / Persona</option><option value="general" ${ed.paymentMethod==='general'?'selected':''}>📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="edb-card-pick" onchange="const c=document.getElementById('edb-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}" ${String(ed.cardName||'').toLowerCase()===String(cc.name||'').toLowerCase()?'selected':''}>💳 ${escapeAttr(cc.name)}</option>`).join('')}</select></div><input id="edb-card" type="text" value="${escapeAttr(ed.cardName || '')}" placeholder="Tarjeta o banco" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="edb-counterparty" type="text" value="${escapeAttr(ed.counterparty || '')}" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="edb-amount" type="number" step="0.01" required value="${escapeAttr(ed.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="edb-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total" selected>Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="edb-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU" ${ed.currency==='UYU'?'selected':''}>$ UYU</option><option value="USD" ${ed.currency==='USD'?'selected':''}>US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400 block mb-1">Total cuotas</label><input id="edb-installments" type="number" min="1" max="120" value="${instC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div><div><label class="text-[10px] text-slate-400 block mb-1">Cuotas pagadas/cobradas</label><input id="edb-paid-inst" type="number" min="0" max="120" value="${paidC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input id="edb-due" type="text" value="${escapeAttr(ed.dueDate || '')}" placeholder="Vencimiento / Cierre" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><input id="edb-notes" type="text" value="${escapeAttr(ed.notes || '')}" placeholder="Notas adicionales" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar Cambios</button></div></form></div>`;
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleEditDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-white">✏️ Editar Deuda / Prestado</h3><button type="button" onclick="deleteDebtItem('${ed.id}')" class="px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 font-bold text-xs">🗑️ Borrar</button></div><input id="edb-title" type="text" required value="${escapeAttr(ed.title)}" placeholder="Concepto" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="edb-kind" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt" ${ed.kind!=='credit'?'selected':''}>📉 Deuda / Debo (-)</option><option value="credit" ${ed.kind==='credit'?'selected':''}>📈 Me deben / Prestado (+)</option></select><select id="edb-method" onchange="autoFillEditDebtCardDates()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card" ${ed.paymentMethod==='credit_card'?'selected':''}>💳 Tarjeta de Crédito</option><option value="installment_plan" ${ed.paymentMethod==='installment_plan'?'selected':''}>🗓️ Plan / Cuotas</option><option value="personal" ${ed.paymentMethod==='personal'?'selected':''}>🤝 Préstamo / Persona</option><option value="general" ${ed.paymentMethod==='general'?'selected':''}>📌 General</option></select></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="edb-card-pick" onchange="const c=document.getElementById('edb-card');if(c && this.value) c.value=this.value;autoFillEditDebtCardDates();" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}" ${String(ed.cardName||'').toLowerCase()===String(cc.name||'').toLowerCase()?'selected':''}>💳 ${escapeAttr(cc.name)}</option>`).join('')}</select></div><input id="edb-card" type="text" value="${escapeAttr(ed.cardName || '')}" oninput="autoFillEditDebtCardDates()" placeholder="Tarjeta o banco" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="edb-counterparty" type="text" value="${escapeAttr(ed.counterparty || '')}" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="edb-amount" type="number" step="0.01" required value="${escapeAttr(ed.amount)}" placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="edb-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total" selected>Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="edb-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU" ${ed.currency==='UYU'?'selected':''}>$ UYU</option><option value="USD" ${ed.currency==='USD'?'selected':''}>US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><div><label class="text-[10px] text-slate-400 block mb-1">Total cuotas</label><input id="edb-installments" type="number" min="1" max="120" value="${instC}" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div><div><label class="text-[10px] text-slate-400 block mb-1">Cuotas pagadas/cobradas</label><input id="edb-paid-inst" type="number" min="0" max="120" value="${paidC}" oninput="autoFillEditDebtCardDates()" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mono" /></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div><input id="edb-due" type="text" value="${escapeAttr(ed.dueDate || '')}" placeholder="Cierre / Vto. automático" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><span id="edb-due-auto-badge" class="hidden block text-[9px] text-violet-300 font-bold mt-0.5 px-1"></span></div><input id="edb-notes" type="text" value="${escapeAttr(ed.notes || '')}" placeholder="Notas adicionales" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar Cambios</button></div></form></div>`;
         })()}
-        ${ui.showNewDebtModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div id="db-card-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div id="db-loan-acc-box" class="hidden space-y-1.5 p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/30"><label id="db-loan-acc-label" class="text-[10px] font-bold text-cyan-200 block">🟢 Cuenta donde ingresa el préstamo (suma al saldo)</label><select id="db-loan-account" class="w-full bg-slate-950/85 border border-cyan-400/35 rounded-xl px-3 py-2 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 Solo registrar en Pendientes (sin mover saldo)</option>'; })()}</select></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="db-due" type="text" placeholder="Vencimiento / Cierre (ej: 30/11)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
+        ${ui.showNewDebtModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateDebtSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">📌 Nueva Deuda / Prestado / Tarjeta</h3><input id="db-title" type="text" required placeholder="Concepto (ej: Compra en cuotas, préstamo, tarjeta)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><select id="db-kind" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="debt">📉 Deuda / Debo (-)</option><option value="credit">📈 Me deben / Prestado (+)</option></select><select id="db-method" onchange="updateNewDebtLoanUI()" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="credit_card">💳 Tarjeta de Crédito</option><option value="installment_plan">🗓️ Plan / Cuotas</option><option value="personal">🤝 Préstamo / Persona</option><option value="general">📌 General</option></select></div><div id="db-card-row" class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="flex gap-1.5 items-center"><select id="db-card-pick" onchange="const c=document.getElementById('db-card');if(c && this.value) c.value=this.value;autoFillNewDebtCardDates();" class="flex-1 bg-slate-950/80 border border-white/15 rounded-xl px-2.5 py-2.5 text-xs text-cyan-200"><option value="">Elegir tarjeta...</option>${(Array.isArray(state.creditCards)?state.creditCards:[]).map(cc => `<option value="${escapeAttr(cc.name)}">💳 ${escapeAttr(cc.name)}</option>`).join('')}</select><button type="button" onclick="openNewCardModal()" title="Crear tarjeta" class="px-2.5 py-2.5 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 text-xs font-bold shrink-0">+</button></div><input id="db-card" type="text" oninput="autoFillNewDebtCardDates()" placeholder="Tarjeta o banco (ej: Itaú Visa)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /></div><div id="db-loan-acc-box" class="hidden space-y-1.5 p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-400/30"><label id="db-loan-acc-label" class="text-[10px] font-bold text-cyan-200 block">🟢 Cuenta donde ingresa el préstamo (suma al saldo)</label><select id="db-loan-account" class="w-full bg-slate-950/85 border border-cyan-400/35 rounded-xl px-3 py-2 text-xs text-white">${(() => { const defCash = pickDefaultCashAccount(state.defaultCurrency || 'UYU'); const defId = defCash ? defCash.id : ''; return state.accounts.map(a => `<option value="${a.id}" ${a.id === defId ? 'selected' : ''}>${escapeAttr(a.icon || '🏦')} ${escapeAttr(a.name)} (${a.currency})</option>`).join('') + '<option value="none">📌 Solo registrar en Pendientes (sin mover saldo)</option>'; })()}</select></div><input id="db-counterparty" type="text" placeholder="Comercio o persona (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-3 gap-2"><input id="db-amount" type="number" step="0.01" required placeholder="Monto" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><select id="db-amount-mode" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="total">Monto Total</option><option value="installment">Valor x Cuota</option></select><select id="db-currency" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white"><option value="UYU">$ UYU</option><option value="USD">US$ USD</option></select></div><div class="grid grid-cols-2 gap-2"><input id="db-installments" type="number" min="1" max="120" value="1" placeholder="Cantidad de cuotas (1 = pago único)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><div class="relative"><input id="db-due" type="text" placeholder="Cierre / Vto. automático" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><span id="db-due-auto-badge" class="hidden block text-[9px] text-violet-300 font-bold mt-0.5 px-1"></span></div></div><input id="db-notes" type="text" placeholder="Notas adicionales (opcional)" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
         ${ui.showNewBudgetModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="handleCreateBudgetSubmit(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">🎯 Nueva Categoría</h3><input id="bg-name" type="text" required placeholder="Nombre" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white" /><div class="grid grid-cols-2 gap-2"><input id="bg-limit" type="number" required placeholder="Tope ($ UYU)" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white mono" /><input id="bg-icon" type="text" value="🎯" class="bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white text-center" /></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cancelar</button><button type="submit" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Crear</button></div></form></div>` : ''}
         ${(() => {
           if (!ui.showPayCardClosingModal || !ui.payCardClosingName) return '';
