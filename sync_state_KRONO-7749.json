@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796963442390,
+  "updatedAt": 1796963474806,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -103,9 +103,15 @@
     "gtask_QlVZQ0RUOURITEQ2MXhMOQ",
     "gtask_MkUxR0U2clZjcERrdHdVSw",
     "gtask_d2ZnNXVtc21KWDBEZUVpRw",
-    "gtask_djNOdGdWWWtDMXMtUFRXZw"
+    "gtask_djNOdGdWWWtDMXMtUFRXZw",
+    "gtask_UXVpT1g1OUJ6Z0RaQkZqVw"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_UXVpT1g1OUJ6Z0RaQkZqVw",
+      "command": "Ingreso de $3400 pesos en efectivo",
+      "date": "11/12 01:31"
+    },
     {
       "id": "gtask_djNOdGdWWWtDMXMtUFRXZw",
       "command": "Me ingresaron $100 dólares en efectivo",
@@ -150,11 +156,6 @@
       "id": "gtask_Q2dkTnppeFZaVWFwSlo0TQ",
       "command": "Me ingresaron 1608 pesos en efectivo.",
       "date": "10/12 01:28"
-    },
-    {
-      "id": "gtask_VUQyazl0eXR1TFQ4SVd1TQ",
-      "command": "Gaste 172.9 pesos en comida",
-      "date": "10/12 00:53"
     }
   ],
   "accounts": [
@@ -162,7 +163,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 4700,
+      "balance": 8100,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -345,6 +346,19 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1796963474778_692",
+      "title": "🤖 Ingreso",
+      "amount": 3400,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Ingreso",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "11/12 01:31",
+      "timestamp": 1796963482129,
+      "fxRate": 41.5
+    },
     {
       "id": "tx_yield_acc_1796794105401_2026-12-11",
       "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
