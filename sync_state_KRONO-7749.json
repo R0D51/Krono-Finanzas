@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796963474806,
+  "updatedAt": 1797006548582,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -172,7 +172,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 8559,
+      "balance": 7909,
       "icon": "🏦"
     },
     {
@@ -346,6 +346,19 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1797006548581_526",
+      "title": "Pago Agenda Flor, pal Facu",
+      "amount": 650,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "General",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "11/12 13:29",
+      "timestamp": 1797006548000,
+      "fxRate": 41.5
+    },
     {
       "id": "tx_1796963474778_692",
       "title": "🤖 Ingreso",
@@ -746,12 +759,13 @@
     "debt_demo_2": 1796155879414
   },
   "repairedEditKeys": [
-    "tx_loan_1796792225686_708_1796843759385",
-    "tx_loan_1796792173684_936_1796843768080",
-    "tx_loan_1796792119950_490_1796843773971",
-    "tx_loan_1796791960714_803_1796843783315"
+    "tx_loan_1796792225686_708_1796843759385"
   ],
-  "reviewedEditKeys": [],
+  "reviewedEditKeys": [
+    "tx_loan_1796791960714_803_1796843783315",
+    "tx_loan_1796792119950_490_1796843773971",
+    "tx_loan_1796792173684_936_1796843768080"
+  ],
   "reviewedDuplicateKeys": [],
   "reviewedAlertKeys": [],
   "resetAt": 1796791441729
