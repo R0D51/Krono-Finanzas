@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1796884808000,
+  "updatedAt": 1796963442390,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -178,7 +178,7 @@
       "id": "acc_1796794105401",
       "name": "Mercado Pago",
       "currency": "UYU",
-      "balance": 34712.17,
+      "balance": 34717.64,
       "icon": "🫱🏼‍🫲🏼",
       "yieldEnabled": true,
       "yieldAnnualRate": 5.75,
@@ -186,8 +186,8 @@
       "yieldBusinessDaysOnly": true,
       "yieldStartTs": 1796796522223,
       "yieldStartDate": "2026-12-09",
-      "yieldLastProcessedDate": "2026-12-10",
-      "updatedAt": 1796876668537,
+      "yieldLastProcessedDate": "2026-12-11",
+      "updatedAt": 1796963442390,
       "isSavings": true
     },
     {
@@ -239,22 +239,6 @@
     }
   ],
   "debts": [
-    {
-      "id": "debt_init_1796792961343_0_588",
-      "title": "Tienda Mía",
-      "counterparty": "Itaú Visa",
-      "paymentMethod": "credit_card",
-      "cardName": "Itaú Visa",
-      "installmentsCount": 3,
-      "paidInstallments": 2,
-      "amount": 8953.74,
-      "currency": "UYU",
-      "kind": "debt",
-      "dueDate": "Cierre 03/01 • Vto. 14/01",
-      "status": "pending",
-      "notes": "Gasto / cuotas previas cargadas en la tarjeta",
-      "createdAt": 1793757599999
-    },
     {
       "id": "debt_1796792225686_242",
       "title": "Nano",
@@ -342,9 +326,46 @@
       "cashCreditedAt": 1796792787062,
       "skipAutoCashCredit": false,
       "updatedAt": 1796792787062
+    },
+    {
+      "id": "debt_init_1796792961343_0_588",
+      "title": "Tienda Mía",
+      "counterparty": "Itaú Visa",
+      "paymentMethod": "credit_card",
+      "cardName": "Itaú Visa",
+      "installmentsCount": 3,
+      "paidInstallments": 2,
+      "amount": 8953.74,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "Cierre 03/01 • Vto. 14/01",
+      "status": "pending",
+      "notes": "Gasto / cuotas previas cargadas en la tarjeta",
+      "createdAt": 1793757599999
     }
   ],
   "transactions": [
+    {
+      "id": "tx_yield_acc_1796794105401_2026-12-11",
+      "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
+      "amount": 5.47,
+      "currency": "UYU",
+      "type": "yield",
+      "yieldSign": 1,
+      "isAutoYield": true,
+      "category": "Rendimientos",
+      "accountId": "acc_1796794105401",
+      "accountName": "Mercado Pago",
+      "date": "11/12 00:01",
+      "timestamp": 1796958060000,
+      "yieldCutoffDate": "2026-12-10",
+      "yieldCreditDate": "2026-12-11",
+      "yieldCutoffTs": 1796929200000,
+      "yieldDays": 1,
+      "yieldRate": 5.75,
+      "yieldBaseBalance": 34712.17,
+      "updatedAt": 1796963442390
+    },
     {
       "id": "tx_1796884805133_494",
       "title": "🤖 Ingreso",
@@ -662,6 +683,12 @@
   "recurringExpenses": [],
   "savingsGoals": [],
   "deletedIds": {
+    "tx_1796884774495_894": 1796884807999,
+    "tx_1796884773510_789": 1796884805417,
+    "tx_1796884638648_664": 1796884714398,
+    "tx_1796883879030_912": 1796883919981,
+    "tx_1796883647367_381": 1796883736060,
+    "tx_1796876927092_901": 1796876953840,
     "tx_1796790845728_506": 1796791441730,
     "tx_1796790805144_335": 1796791441730,
     "tx_1796790791706_469": 1796791441730,
@@ -702,13 +729,7 @@
     "debt_1795461568642_995": 1796155879414,
     "debt_1795461189346_365": 1796155879414,
     "debt_demo_1": 1796155879414,
-    "debt_demo_2": 1796155879414,
-    "tx_1796876927092_901": 1796876953840,
-    "tx_1796883647367_381": 1796883736060,
-    "tx_1796883879030_912": 1796883919981,
-    "tx_1796884638648_664": 1796884714398,
-    "tx_1796884773510_789": 1796884805417,
-    "tx_1796884774495_894": 1796884807999
+    "debt_demo_2": 1796155879414
   },
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
