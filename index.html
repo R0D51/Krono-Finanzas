@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.6.3
+    // KRONO OTA BOOTLOADER v6.6.4
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -851,6 +851,19 @@ main .krono-tab-stage {
     bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
     font-size: 17px !important;
   }
+  .krono-modal-backdrop {
+    align-items: flex-start !important;
+    padding-top: max(14px, env(safe-area-inset-top, 14px)) !important;
+    padding-bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .krono-modal-card {
+    margin: auto 0 !important;
+    max-height: calc(100dvh - 28px) !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
 }
 
 /* Bars in 6-month charts animate upward smoothly on entry */
@@ -1075,7 +1088,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.6.3';
+    const APP_BASE_VERSION = '6.6.4';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1101,7 +1114,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL,
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: '',
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.3',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.4',
       autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1136,8 +1149,11 @@ input[type=number]::-webkit-outer-spin-button:hover {
     };
 
     let state = loadState();
-    let lastAnimatedTab = null, lastOpenModalKey = '', tabTransitionDir = 'none', isClosingModalAnim = false, githubStatePushTimer = null, isSyncingState = false, isPollingBridge = false;
+    let lastAnimatedTab = null, lastOpenModalKey = '', lastOpenBaseModalKey = '', lastOpenDialogKey = '', tabTransitionDir = 'none', isClosingModalAnim = false, githubStatePushTimer = null, isSyncingState = false, isPollingBridge = false;
     const NAV_TAB_ORDER = ['dashboard', 'movements', 'accounts', 'budgets', 'debts', 'settings'];
+    const tabBackStack = [];
+    let kronoBackGuardUserArmed = false;
+    let kronoAllowExitUntil = 0;
     let pendingInputModalCallback = null;
     let ui = {
       activeTab: 'dashboard', displayCurrency: state.defaultCurrency || 'UYU',
@@ -1221,8 +1237,82 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       return '';
     }
-    function switchTab(tabId) {
+    function armAndroidBackGuard(fromUserGesture = false) {
+      if (!window.history || typeof window.history.pushState !== 'function') return;
+      try {
+        const curState = window.history.state;
+        if (!curState || !curState.kronoGuard) {
+          window.history.replaceState({ kronoGuard: 'root' }, document.title, window.location.href);
+          window.history.pushState({ kronoGuard: 'active', ts: Date.now() }, document.title, window.location.href);
+          if (fromUserGesture) kronoBackGuardUserArmed = true;
+          return;
+        }
+        if (curState.kronoGuard === 'root' || (fromUserGesture && !kronoBackGuardUserArmed)) {
+          window.history.pushState({ kronoGuard: 'active', ts: Date.now() }, document.title, window.location.href);
+          if (fromUserGesture) kronoBackGuardUserArmed = true;
+        }
+      } catch (e) {}
+    }
+
+    function handleAndroidBackNavigation(fromPopstate = false) {
+      // 1. Si hay un desplegable abierto, cerrarlo primero
+      if (document.getElementById('krono-glass-dropdown') && typeof window.__kronoCloseGlassDropdown === 'function') {
+        window.__kronoCloseGlassDropdown(true);
+        armAndroidBackGuard(true);
+        return true;
+      }
+      // 2. Si hay un diálogo o modal abierto, cerrarlo en vez de salir de la app
+      if (getActiveModalKey()) {
+        closeTopModal(true);
+        armAndroidBackGuard(true);
+        return true;
+      }
+      // 3. Si estamos en otra pestaña distinta al Panel, volver a la pestaña anterior (o al Panel)
+      if (ui.activeTab && ui.activeTab !== 'dashboard') {
+        let prevTab = 'dashboard';
+        while (tabBackStack.length) {
+          const cand = tabBackStack.pop();
+          if (cand && cand !== ui.activeTab) { prevTab = cand; break; }
+        }
+        switchTab(prevTab, { fromBack: true });
+        armAndroidBackGuard(true);
+        return true;
+      }
+      // 4. En Panel raíz: doble gesto de retroceso para salir (evita cierres accidentales en Android)
+      const now = Date.now();
+      if (now < kronoAllowExitUntil) {
+        kronoAllowExitUntil = 0;
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.exitApp === 'function') {
+            window.Capacitor.Plugins.App.exitApp();
+            return false;
+          }
+          if (navigator.app && typeof navigator.app.exitApp === 'function') {
+            navigator.app.exitApp();
+            return false;
+          }
+        } catch (e) {}
+        if (!fromPopstate && window.history && typeof window.history.back === 'function') {
+          window.history.back();
+        }
+        return false;
+      }
+      kronoAllowExitUntil = now + 2200;
+      spawnFloatingBurst('⬅️ Retrocedé de nuevo para salir', true);
+      armAndroidBackGuard(true);
+      return true;
+    }
+    window.kronoHandleBackPress = () => handleAndroidBackNavigation(false);
+
+    function switchTab(tabId, opts = null) {
+      const fromBack = Boolean(opts && opts.fromBack);
       if (ui.activeTab !== tabId) {
+        if (!fromBack && ui.activeTab) {
+          if (tabBackStack[tabBackStack.length - 1] !== ui.activeTab) {
+            tabBackStack.push(ui.activeTab);
+            if (tabBackStack.length > 20) tabBackStack.shift();
+          }
+        }
         const oldIdx = NAV_TAB_ORDER.indexOf(ui.activeTab);
         const newIdx = NAV_TAB_ORDER.indexOf(tabId);
         tabTransitionDir = (oldIdx !== -1 && newIdx !== -1 && newIdx !== oldIdx)
@@ -1232,13 +1322,20 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
       if (tabId !== 'movements') ui.highlightedTxId = null;
       ui.activeTab = tabId;
+      if (tabId === 'dashboard' && !fromBack) tabBackStack.length = 0;
+      armAndroidBackGuard(true);
       render();
       const m = document.getElementById('krono-main-scroll');
       if (m) m.scrollTop = 0;
     }
-    function getActiveModalKey() {
+
+    function getDialogModalKey() {
       if (ui.confirmModal) return 'confirm';
       if (ui.inputModal) return 'input';
+      return '';
+    }
+
+    function getBaseModalKey() {
       if (ui.showVoiceWidgetOverlay) return 'voice';
       if (ui.showBulkImportModal) return 'bulkImport';
       if (ui.showNotificationsModal) return 'notifications';
@@ -1261,6 +1358,26 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (ui.editingTxId) return 'editTx:' + ui.editingTxId;
       if (ui.showOtaModal) return 'ota';
       return '';
+    }
+
+    function getActiveModalKey() {
+      return getDialogModalKey() || getBaseModalKey();
+    }
+
+    function isStaticFormModalKey(modalKey) {
+      if (!modalKey) return false;
+      return modalKey === 'newTx'
+        || modalKey.startsWith('editTx:')
+        || modalKey.startsWith('account:')
+        || modalKey.startsWith('reconcileYield:')
+        || modalKey === 'transfer'
+        || modalKey === 'newBudget'
+        || modalKey === 'newDebt'
+        || modalKey.startsWith('editDebt:')
+        || modalKey.startsWith('recurring:')
+        || modalKey.startsWith('goal:')
+        || modalKey.startsWith('goalContrib:')
+        || modalKey.startsWith('partialPay:');
     }
     function closeTopModalImmediate() {
       if (ui.confirmModal) { closeConfirmModal(); return true; }
@@ -1441,12 +1558,12 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
     if (syncChannel) {
       syncChannel.onmessage = (ev) => {
-        if (ev.data.type === 'SYNC_STATE') { state = ev.data.state; pulseSyncDot(); render(); }
+        if (ev.data.type === 'SYNC_STATE') { state = ev.data.state; pulseSyncDot(); render({ preserveModal: true }); }
         else if (ev.data.type === 'OTA_APPLIED') { window.location.reload(); }
       };
     }
     window.addEventListener('storage', (ev) => {
-      if (ev.key === STORAGE_KEY && ev.newValue) { state = JSON.parse(ev.newValue); pulseSyncDot(); render(); }
+      if (ev.key === STORAGE_KEY && ev.newValue) { state = JSON.parse(ev.newValue); pulseSyncDot(); render({ preserveModal: true }); }
       else if (ev.key === 'KRONO_OTA_CUSTOM_HTML' || ev.key === 'KRONO_OTA_VERSION_TAG') { window.location.reload(); }
     });
 
@@ -1810,7 +1927,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             localStorage.setItem('KRONO_LAST_SYNCED_AT', String(rTime));
             if (syncChannel) syncChannel.postMessage({ type: 'SYNC_STATE', state });
             ui.syncStatusText = 'Sync ' + new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' });
-            isSyncingState = false; pulseSyncDot(); spawnFloatingBurst('🔄 Datos sincronizados', true); render(); return true;
+            isSyncingState = false; pulseSyncDot(); spawnFloatingBurst('🔄 Datos sincronizados', true); render({ preserveModal: true }); return true;
           } else if (localDirty && remoteDirty) {
             const { mergedState, needsPushBack } = mergeCloudState(state, remote);
             state = mergedState;
@@ -1820,7 +1937,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             isSyncingState = false;
             if ((needsPushBack || state.updatedAt > rTime) && token) await pushStateToGitHubCloud(false);
             else localStorage.setItem('KRONO_LAST_SYNCED_AT', String(state.updatedAt));
-            pulseSyncDot(); spawnFloatingBurst('🔀 Cambios fusionados sin conflictos', true); render(); return true;
+            pulseSyncDot(); spawnFloatingBurst('🔀 Cambios fusionados sin conflictos', true); render({ preserveModal: true }); return true;
           } else if (lTime > rTime && token) {
             isSyncingState = false; await pushStateToGitHubCloud(false);
             if (manual) { spawnFloatingBurst('✅ Cuentas sincronizadas', true); render(); }
@@ -1906,7 +2023,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             state = mergedState;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             localStorage.setItem('KRONO_LAST_SYNCED_AT', String(state.updatedAt || Date.now()));
-            pulseSyncDot(); render();
+            pulseSyncDot(); render({ preserveModal: true });
           }
         }
         processAllYieldAccounts(Date.now(), !manual);
@@ -9181,6 +9298,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
     let lastFocusSyncAt = 0;
     async function triggerForegroundSync() {
+      if (getActiveModalKey()) return;
       const now = Date.now();
       if (now - lastFocusSyncAt < 15000) return;
       lastFocusSyncAt = now;
@@ -9191,10 +9309,32 @@ input[type=number]::-webkit-outer-spin-button:hover {
     }
     window.addEventListener('focus', triggerForegroundSync);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') triggerForegroundSync(); });
+
+    // Android / Mobile Back Gesture Interception (PWA, TWA, Chrome, WebView, Capacitor, Cordova)
+    window.addEventListener('popstate', () => {
+      handleAndroidBackNavigation(true);
+    });
+    document.addEventListener('backbutton', (e) => {
+      if (e && typeof e.preventDefault === 'function') e.preventDefault();
+      handleAndroidBackNavigation(false);
+    }, false);
+    const armGuardOnceOnGesture = () => {
+      armAndroidBackGuard(true);
+    };
+    window.addEventListener('pointerdown', armGuardOnceOnGesture, { passive: true, capture: true });
+    window.addEventListener('touchstart', armGuardOnceOnGesture, { passive: true, capture: true });
+
+    // Only re-render dashboard on actual mobile/desktop width breakpoint crossing (NEVER when Android virtual keyboard changes height!)
+    let lastViewportIsMobile = window.innerWidth < 768;
     let resizeRenderTimer = null;
     window.addEventListener('resize', () => {
+      const nowIsMobile = window.innerWidth < 768;
+      if (nowIsMobile === lastViewportIsMobile) return;
+      lastViewportIsMobile = nowIsMobile;
       if (resizeRenderTimer) clearTimeout(resizeRenderTimer);
-      resizeRenderTimer = setTimeout(() => { if (ui.activeTab === 'dashboard') render(); }, 180);
+      resizeRenderTimer = setTimeout(() => {
+        if (ui.activeTab === 'dashboard') render({ preserveModal: true });
+      }, 220);
     }, { passive: true });
 
     window.KronoAppFunctions = {
@@ -9333,7 +9473,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             query: params.get('query') || params.get('q')
           };
           await window.KronoAppFunctions.executeAppFunction(appFnName, fnParams);
-          try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+          try { window.history.replaceState({ kronoGuard: 'root' }, document.title, window.location.pathname); armAndroidBackGuard(false); } catch (e) {}
         }, 250);
       }
       const extCmd = params.get('gemini') || params.get('cmd');
@@ -9342,7 +9482,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
           await pullStateFromGitHubCloud(false);
           processAutoRecurringExpenses(true);
           processGeminiCommand(decodeURIComponent(extCmd), true);
-          try { window.history.replaceState({}, document.title, window.location.pathname); } catch (e) {}
+          try { window.history.replaceState({ kronoGuard: 'root' }, document.title, window.location.pathname); armAndroidBackGuard(false); } catch (e) {}
         }, 300);
       } else {
         setTimeout(async () => {
@@ -9361,9 +9501,15 @@ input[type=number]::-webkit-outer-spin-button:hover {
       if (state.autoCheckOta && cleanRepoSlug()) {
         setTimeout(() => checkGitHubReleaseOtaUpdate(false), 2500);
       }
-      setInterval(() => { if (!document.hidden) { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); } }, 45000);
-      setInterval(() => { if (!document.hidden && state.autoCheckOta && cleanRepoSlug()) checkGitHubReleaseOtaUpdate(false); }, 180000);
-      setInterval(() => { if (!document.hidden) { processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); } }, 300000);
+      armAndroidBackGuard(false);
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && typeof window.Capacitor.Plugins.App.addListener === 'function') {
+          window.Capacitor.Plugins.App.addListener('backButton', () => { handleAndroidBackNavigation(false); });
+        }
+      } catch (e) {}
+      setInterval(() => { if (!document.hidden && !getActiveModalKey()) { pullFromCloudBridge(false); pullStateFromGitHubCloud(false); } }, 45000);
+      setInterval(() => { if (!document.hidden && !getActiveModalKey() && state.autoCheckOta && cleanRepoSlug()) checkGitHubReleaseOtaUpdate(false); }, 180000);
+      setInterval(() => { if (!document.hidden && !getActiveModalKey()) { processAllYieldAccounts(Date.now(), false); processAutoRecurringExpenses(false); } }, 300000);
       if (window.KronoAppFunctions && typeof window.KronoAppFunctions.flushQueuedCalls === 'function') { window.KronoAppFunctions.flushQueuedCalls(); }
       if (!window.__KRONO_PASTE_SCAN_V6580__) {
         window.__KRONO_PASTE_SCAN_V6580__ = true;
@@ -10292,30 +10438,49 @@ input[type=number]::-webkit-outer-spin-button:hover {
       }
     }
 
-    function render() {
+    function render(opts = null) {
       const root = document.getElementById('app-root'); if (!root) return;
       const prevMain = document.getElementById('krono-main-scroll');
       const savedMainScroll = (prevMain && !window.__KRONO_SCROLL_TOP_NEXT__) ? prevMain.scrollTop : 0;
       window.__KRONO_SCROLL_TOP_NEXT__ = false;
 
       const activeModalKey = getActiveModalKey();
-      const modalJustOpened = Boolean(activeModalKey && activeModalKey !== lastOpenModalKey);
-      if (activeModalKey !== lastOpenModalKey && typeof window.__kronoCloseGlassDropdown === 'function') window.__kronoCloseGlassDropdown(true);
+      const baseModalKey = getBaseModalKey();
+      const dialogKey = getDialogModalKey();
+      const modalJustOpened = Boolean(baseModalKey && baseModalKey !== lastOpenBaseModalKey);
+      const dialogJustOpened = Boolean(dialogKey && dialogKey !== lastOpenDialogKey);
+      if (activeModalKey !== lastOpenModalKey) {
+        if (typeof window.__kronoCloseGlassDropdown === 'function') window.__kronoCloseGlassDropdown(true);
+        if (activeModalKey) armAndroidBackGuard(true);
+      }
       const modalAnimClass = modalJustOpened ? ' krono-modal-enter' : '';
+      const dialogAnimClass = dialogJustOpened ? ' krono-modal-enter' : '';
+      const prevModalsLayer = document.getElementById('krono-modals-layer');
+      const skipBaseModalRewrite = Boolean(
+        baseModalKey
+        && baseModalKey === lastOpenBaseModalKey
+        && prevModalsLayer
+        && prevModalsLayer.childElementCount > 0
+        && ((opts && opts.preserveModal) || (isStaticFormModalKey(baseModalKey) && !(opts && opts.forceModalRerender)))
+      );
+
       let savedModalScroll = 0;
-      if (activeModalKey && activeModalKey === lastOpenModalKey) {
-        const prevModalScroll = root.querySelector('.krono-modal-card.overflow-y-auto, .krono-modal-card .overflow-y-auto');
+      if (!skipBaseModalRewrite && baseModalKey && baseModalKey === lastOpenBaseModalKey && prevModalsLayer) {
+        const prevModalScroll = prevModalsLayer.querySelector('.krono-modal-card.overflow-y-auto, .krono-modal-card .overflow-y-auto');
         if (prevModalScroll) savedModalScroll = prevModalScroll.scrollTop;
       }
 
       let focusSnap = null;
       const ae = document.activeElement;
       if (ae && root.contains(ae) && ae.id && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) {
-        focusSnap = {
-          id: ae.id,
-          start: (typeof ae.selectionStart === 'number') ? ae.selectionStart : null,
-          end: (typeof ae.selectionEnd === 'number') ? ae.selectionEnd : null
-        };
+        const focusInsidePreservedModal = Boolean(skipBaseModalRewrite && prevModalsLayer && prevModalsLayer.contains(ae));
+        if (!focusInsidePreservedModal) {
+          focusSnap = {
+            id: ae.id,
+            start: (typeof ae.selectionStart === 'number') ? ae.selectionStart : null,
+            end: (typeof ae.selectionEnd === 'number') ? ae.selectionEnd : null
+          };
+        }
       }
 
       const totals = getTotals(), displayTotal = ui.displayCurrency === 'USD' ? formatMoney(totals.totalUSD, 'USD') : formatMoney(totals.totalUYU, 'UYU'), ver = getCurrentInstalledVersion();
@@ -10334,7 +10499,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
 
       const renderMobileNavHtml = () => nav.map(i => `<button onclick="switchTab('${i.id}');" class="flex flex-col items-center justify-center py-1.5 px-0.5 rounded-xl text-[9px] leading-tight font-bold min-w-0 ${ui.activeTab===i.id?'bg-cyan-400 text-slate-950':'text-slate-300'}"><span class="text-base leading-none">${i.icon}</span><span class="mt-1 truncate max-w-full">${i.label}</span></button>`).join('');
 
-      if (!document.getElementById('krono-tab-content') || !document.getElementById('krono-modals-layer')) {
+      if (!document.getElementById('krono-tab-content') || !document.getElementById('krono-modals-layer') || !document.getElementById('krono-dialog-layer')) {
         root.innerHTML = `
           <div class="flex-1 h-full max-h-full flex flex-col md:flex-row w-full max-w-[100vw] overflow-hidden">
             <aside class="hidden md:flex md:w-[286px] md:flex-col md:fixed md:inset-y-0 left-0 z-30 p-3.5">
@@ -10392,6 +10557,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
             <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 p-2"><div id="krono-mob-nav" class="glass-97 rounded-2xl px-1 py-1.5 grid grid-cols-6 gap-0.5"></div></nav>
           </div>
           <div id="krono-modals-layer"></div>
+          <div id="krono-dialog-layer"></div>
         `;
       }
 
@@ -10424,10 +10590,19 @@ input[type=number]::-webkit-outer-spin-button:hover {
       const tabContentEl = document.getElementById('krono-tab-content');
       if (tabContentEl) tabContentEl.innerHTML = renderActiveSection(totals, displayTotal);
 
+      const dialogLayerEl = document.getElementById('krono-dialog-layer');
+      if (dialogLayerEl) {
+        const skipDialogRewrite = Boolean(dialogKey && dialogKey === lastOpenDialogKey && dialogLayerEl.childElementCount > 0 && (opts && opts.preserveModal));
+        if (!skipDialogRewrite) {
+          dialogLayerEl.innerHTML = `
+            ${ui.inputModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${dialogAnimClass}"><form onsubmit="submitInputModal(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${dialogAnimClass}"><h3 class="text-base font-extrabold text-white">${escapeAttr(ui.inputModal.title)}</h3><label class="text-xs text-slate-300 block">${escapeAttr(ui.inputModal.label)}</label><input id="krono-input-modal-field" type="${ui.inputModal.inputType}" ${ui.inputModal.inputType==='number'?'step="any"':''} required value="${escapeAttr(ui.inputModal.value)}" placeholder="${escapeAttr(ui.inputModal.placeholder)}" class="w-full bg-slate-950/80 border border-cyan-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white ${ui.inputModal.inputType==='number'?'mono':''} focus:outline-none focus:border-cyan-400" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300 hover:text-white">Cancelar</button><button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
+            ${ui.confirmModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${dialogAnimClass}"><div class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${ui.confirmModal.danger ? 'border-rose-400/50' : 'border-cyan-400/50'} space-y-3 krono-modal-card${dialogAnimClass}"><h3 class="text-base font-extrabold text-white">${escapeAttr(ui.confirmModal.title)}</h3><p class="text-xs text-slate-300 leading-relaxed">${escapeAttr(ui.confirmModal.message)}</p><div class="flex justify-end gap-2 pt-3"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">${escapeAttr(ui.confirmModal.cancelText || 'Cancelar')}</button><button type="button" onclick="executeConfirmModal()" class="spring-btn px-5 py-2 rounded-xl ${ui.confirmModal.danger ? 'bg-rose-500 text-white' : 'bg-cyan-400 text-slate-950'} font-extrabold text-xs">${escapeAttr(ui.confirmModal.confirmText || 'Confirmar')}</button></div></div></div>` : ''}
+          `;
+        }
+      }
+
       const modalsLayerEl = document.getElementById('krono-modals-layer');
-      if (modalsLayerEl) modalsLayerEl.innerHTML = `
-        ${ui.inputModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><form onsubmit="submitInputModal(event)" class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${escapeAttr(ui.inputModal.title)}</h3><label class="text-xs text-slate-300 block">${escapeAttr(ui.inputModal.label)}</label><input id="krono-input-modal-field" type="${ui.inputModal.inputType}" ${ui.inputModal.inputType==='number'?'step="any"':''} required value="${escapeAttr(ui.inputModal.value)}" placeholder="${escapeAttr(ui.inputModal.placeholder)}" class="w-full bg-slate-950/80 border border-cyan-400/40 rounded-xl px-3.5 py-2.5 text-sm text-white ${ui.inputModal.inputType==='number'?'mono':''} focus:outline-none focus:border-cyan-400" /><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300 hover:text-white">Cancelar</button><button type="submit" class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Guardar</button></div></form></div>` : ''}
-        ${ui.confirmModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-md rounded-3xl p-6 border-2 ${ui.confirmModal.danger ? 'border-rose-400/50' : 'border-cyan-400/50'} space-y-3 krono-modal-card${modalAnimClass}"><h3 class="text-base font-extrabold text-white">${escapeAttr(ui.confirmModal.title)}</h3><p class="text-xs text-slate-300 leading-relaxed">${escapeAttr(ui.confirmModal.message)}</p><div class="flex justify-end gap-2 pt-3"><button type="button" onclick="closeTopModal(true)" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">${escapeAttr(ui.confirmModal.cancelText || 'Cancelar')}</button><button type="button" onclick="executeConfirmModal()" class="spring-btn px-5 py-2 rounded-xl ${ui.confirmModal.danger ? 'bg-rose-500 text-white' : 'bg-cyan-400 text-slate-950'} font-extrabold text-xs">${escapeAttr(ui.confirmModal.confirmText || 'Confirmar')}</button></div></div></div>` : ''}
+      if (modalsLayerEl && !skipBaseModalRewrite) modalsLayerEl.innerHTML = `
         ${ui.showOtaModal ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-xl rounded-3xl p-5 border-2 border-cyan-400/50 krono-modal-card${modalAnimClass}"><div class="flex justify-between mb-2"><h3 class="text-base font-extrabold text-white">🚀 Actualizador OTA</h3><span class="text-xs mono text-cyan-300">v${ver}</span></div><input id="ota-release-notes" type="text" placeholder="Notas opcionales..." value="${escapeAttr(ui.releaseNotesInput)}" oninput="ui.releaseNotesInput=this.value;" class="w-full bg-slate-950/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white mb-2" /><textarea id="ota-paste-box" rows="5" placeholder='Pegá aquí el JSON {"version","html"}...' class="w-full p-3 rounded-2xl bg-slate-950/80 border border-white/15 text-xs text-white mono mb-3"></textarea>${ui.otaStatusMsg ? `<div class="p-2.5 rounded-xl bg-slate-950/80 text-xs text-cyan-200 mb-3">${escapeAttr(ui.otaStatusMsg)}</div>` : ''}<div class="flex justify-between gap-2"><button onclick="publishGitHubRelease()" class="px-3 py-2 rounded-xl bg-violet-500/30 text-violet-200 font-bold text-xs">🏷️ Publicar Release</button><div class="flex gap-2"><button onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button><button onclick="handleOtaPasteApply()" class="px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Instalar</button></div></div></div></div>` : ''}
                 ${(() => {
           if (!ui.editingTxId) return '';
@@ -11415,6 +11590,8 @@ input[type=number]::-webkit-outer-spin-button:hover {
         ${ui.showVoiceWidgetOverlay ? `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4 text-center${modalAnimClass}"><div class="glass-97 w-full max-w-sm rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3 krono-modal-card${modalAnimClass}"><div class="text-4xl">${ui.isListening?'🎙️':'✨'}</div><h3 class="text-base font-extrabold text-white">${ui.isListening?'Escuchando...':'Dictado por Voz'}</h3>${ui.voiceHintMsg?`<p class="text-[11px] text-amber-200 bg-amber-500/15 rounded-xl p-2">${escapeAttr(ui.voiceHintMsg)}</p>`:''}<input id="voice-overlay-manual-input" type="text" value="${escapeAttr(ui.voiceTranscript)}" oninput="ui.voiceTranscript=this.value;" onkeydown="if(event.key==='Enter')submitVoiceOverlayInput();" placeholder="Dictá con el teclado o escribí..." class="w-full bg-slate-950/85 border border-cyan-400/50 rounded-2xl px-3.5 py-3 text-xs text-white" /><div class="grid grid-cols-2 gap-2.5 pt-1"><button onclick="submitVoiceOverlayInput()" class="spring-btn py-2.5 rounded-2xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Procesar</button><button onclick="closeTopModal(true)" class="py-2.5 rounded-2xl bg-white/10 text-slate-300 font-bold text-xs">Cerrar</button></div></div></div>` : ''}
       `;
       lastOpenModalKey = activeModalKey;
+      lastOpenBaseModalKey = baseModalKey;
+      lastOpenDialogKey = dialogKey;
       ui.monthTransitionDir = '';
 
       const nextMain = document.getElementById('krono-main-scroll');
@@ -11686,7 +11863,7 @@ input[type=number]::-webkit-outer-spin-button:hover {
               resetMovementFilters();
             }
             window.__KRONO_KEEP_MOV_FILTERS__ = false;
-            return origSwitchTab.call(this, tabId);
+            return origSwitchTab.apply(this, arguments);
           };
           window.switchTab.__kronoWrapped6575 = true;
         }
