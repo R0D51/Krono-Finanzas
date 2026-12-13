@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797174928864,
+  "updatedAt": 1797175170347,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -110,9 +110,15 @@
     "gtask_LTZIcENWUmVESUxic2lXZA",
     "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ",
     "gtask_U1Q0M29fTTNQeU1CNW9PTw",
-    "gtask_NVpaU0NWMk12NUxnSmI2aA"
+    "gtask_NVpaU0NWMk12NUxnSmI2aA",
+    "gtask_TEhGNktEbGw1cWNBdkptTA"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_TEhGNktEbGw1cWNBdkptTA",
+      "command": "Ingreso: $1000 pesos a Itaú por trabajo eléctrico",
+      "date": "13/12 12:19"
+    },
     {
       "id": "gtask_NVpaU0NWMk12NUxnSmI2aA",
       "command": "Bruno me prestó $1608 pesos en Itaú",
@@ -157,11 +163,6 @@
       "id": "gtask_d2ZnNXVtc21KWDBEZUVpRw",
       "command": "Me ingresaron $100 pesos en efectivo",
       "date": "10/12 03:39"
-    },
-    {
-      "id": "gtask_MkUxR0U2clZjcERrdHdVSw",
-      "command": "Me ingresaron $100 en efectivo",
-      "date": "10/12 03:39"
     }
   ],
   "accounts": [
@@ -178,7 +179,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 11125,
+      "balance": 12125,
       "icon": "🏦"
     },
     {
@@ -412,6 +413,19 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1797175170318_970",
+      "title": "🤖 Trabajo eléctrico",
+      "amount": 1000,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Ventas / Freelance",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "13/12 12:19",
+      "timestamp": 1797175162463,
+      "fxRate": 41.5
+    },
     {
       "id": "tx_loan_ai_1797174928845_511",
       "title": "🤖 🤝 Préstamo recibido: Préstamo de Bruno (Bruno)",
