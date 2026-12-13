@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797174720717,
+  "updatedAt": 1797174722829,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -106,9 +106,21 @@
     "gtask_djNOdGdWWWtDMXMtUFRXZw",
     "gtask_UXVpT1g1OUJ6Z0RaQkZqVw",
     "gtask_N09sVFBqTzltYWYwa2pfeA",
-    "gtask_ZDdTTlp3SEg4WGFXMTdtNA"
+    "gtask_ZDdTTlp3SEg4WGFXMTdtNA",
+    "gtask_LTZIcENWUmVESUxic2lXZA",
+    "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ",
+      "command": "El Santi me prestó $1,608 pesos para la casa",
+      "date": "13/12 12:11"
+    },
+    {
+      "id": "gtask_LTZIcENWUmVESUxic2lXZA",
+      "command": "Me pagó en efectivo el Santi $1608 pesos",
+      "date": "13/12 12:10"
+    },
     {
       "id": "gtask_ZDdTTlp3SEg4WGFXMTdtNA",
       "command": "Me transfirió Leo $1500 pesos a la cuenta",
@@ -148,16 +160,6 @@
       "id": "gtask_MkxMSDVheGpraXVaMVhnTg",
       "command": "Me ingresaron $100",
       "date": "10/12 03:23"
-    },
-    {
-      "id": "gtask_eTJrX3dFeTBTbmxEVGxGSQ",
-      "command": "Me ingresaron 700 pesos en efectivo",
-      "date": "10/12 03:23"
-    },
-    {
-      "id": "gtask_SkFMb2tDUUpMa0FOWHp5Qg",
-      "command": "Me ingresaron 700 pesos en efectivo con razón de ser ahorros",
-      "date": "10/12 03:20"
     }
   ],
   "accounts": [
@@ -165,7 +167,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 8100,
+      "balance": 11316,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -242,6 +244,26 @@
     }
   ],
   "debts": [
+    {
+      "id": "debt_1797174722800_432",
+      "title": "El Santi",
+      "counterparty": "El Santi",
+      "paymentMethod": "personal",
+      "cardName": "",
+      "installmentsCount": 1,
+      "paidInstallments": 0,
+      "amount": 1608,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "",
+      "status": "pending",
+      "notes": "",
+      "createdAt": 1797174664145,
+      "cashCredited": true,
+      "cashCreditedAccountId": "acc_cash",
+      "cashCreditedAmount": 1608,
+      "cashCreditedAt": 1797174722801
+    },
     {
       "id": "debt_1796792225686_242",
       "title": "Nano",
@@ -348,6 +370,34 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_loan_ai_1797174722801_625",
+      "title": "🤖 🤝 Préstamo recibido: El Santi (El Santi)",
+      "amount": 1608,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "13/12 12:11",
+      "timestamp": 1797174664145,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "linkedDebtId": "debt_1797174722800_432"
+    },
+    {
+      "id": "tx_1797174721747_726",
+      "title": "🤖 Santi",
+      "amount": 1608,
+      "currency": "UYU",
+      "type": "income",
+      "category": "General",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "13/12 12:10",
+      "timestamp": 1797174635615,
+      "fxRate": 41.5
+    },
     {
       "id": "tx_1797174720716_730",
       "title": "🤖 Transferencia de Leo",
