@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797192196850,
+  "updatedAt": 1797192272706,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -416,16 +416,17 @@
   "transactions": [
     {
       "id": "tx_1797192196820_324",
-      "title": "🤖 Gasto",
+      "title": "Comida",
       "amount": 212,
       "currency": "UYU",
       "type": "expense",
-      "category": "General",
+      "category": "Comida y Salidas",
       "accountId": "acc_1796791468742",
       "accountName": "Itaú Debito",
       "date": "13/12 16:05",
       "timestamp": 1797188750366,
-      "fxRate": 41.5
+      "fxRate": 41.5,
+      "updatedAt": 1797192272706
     },
     {
       "id": "tx_1797175170318_970",
