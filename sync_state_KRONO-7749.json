@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797174783934,
+  "updatedAt": 1797174877391,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -108,9 +108,15 @@
     "gtask_N09sVFBqTzltYWYwa2pfeA",
     "gtask_ZDdTTlp3SEg4WGFXMTdtNA",
     "gtask_LTZIcENWUmVESUxic2lXZA",
-    "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ"
+    "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ",
+    "gtask_U1Q0M29fTTNQeU1CNW9PTw"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_U1Q0M29fTTNQeU1CNW9PTw",
+      "command": "Préstamo de Leo: $1608 pesos (Itaú)",
+      "date": "13/12 12:13"
+    },
     {
       "id": "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ",
       "command": "El Santi me prestó $1,608 pesos para la casa",
@@ -155,11 +161,6 @@
       "id": "gtask_QlVZQ0RUOURITEQ2MXhMOQ",
       "command": "Me ingresaron $100 pesos en efectivo",
       "date": "10/12 03:37"
-    },
-    {
-      "id": "gtask_MkxMSDVheGpraXVaMVhnTg",
-      "command": "Me ingresaron $100",
-      "date": "10/12 03:23"
     }
   ],
   "accounts": [
@@ -176,7 +177,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 9517,
+      "balance": 11125,
       "icon": "🏦"
     },
     {
@@ -244,6 +245,26 @@
     }
   ],
   "debts": [
+    {
+      "id": "debt_1797174877371_452",
+      "title": "Préstamo de Leo",
+      "counterparty": "Leo",
+      "paymentMethod": "personal",
+      "cardName": "",
+      "installmentsCount": 1,
+      "paidInstallments": 0,
+      "amount": 1608,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "",
+      "status": "pending",
+      "notes": "",
+      "createdAt": 1797174813523,
+      "cashCredited": true,
+      "cashCreditedAccountId": "acc_1796791468742",
+      "cashCreditedAmount": 1608,
+      "cashCreditedAt": 1797174877372
+    },
     {
       "id": "debt_1797174722800_432",
       "title": "El Santi",
@@ -370,6 +391,21 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_loan_ai_1797174877372_772",
+      "title": "🤖 🤝 Préstamo recibido: Préstamo de Leo (Leo)",
+      "amount": 1608,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Préstamo",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "13/12 12:13",
+      "timestamp": 1797174813523,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "linkedDebtId": "debt_1797174877371_452"
+    },
     {
       "id": "tx_loan_ai_1797174722801_625",
       "title": "🤖 🤝 Préstamo recibido: El Santi (El Santi)",
