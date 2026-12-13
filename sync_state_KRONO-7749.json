@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797174743577,
+  "updatedAt": 1797174783934,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -176,7 +176,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 11017,
+      "balance": 9517,
       "icon": "🏦"
     },
     {
@@ -384,19 +384,6 @@
       "fxRate": 41.5,
       "isLoanPrincipal": true,
       "linkedDebtId": "debt_1797174722800_432"
-    },
-    {
-      "id": "tx_1797174720716_730",
-      "title": "🤖 Transferencia de Leo",
-      "amount": 1500,
-      "currency": "UYU",
-      "type": "income",
-      "category": "Reembolso",
-      "accountId": "acc_1796791468742",
-      "accountName": "Itaú Debito",
-      "date": "13/12 12:10",
-      "timestamp": 1797174616673,
-      "fxRate": 41.5
     },
     {
       "id": "tx_1797174698196_418",
@@ -822,7 +809,8 @@
     "debt_1795461189346_365": 1796155879414,
     "debt_demo_1": 1796155879414,
     "debt_demo_2": 1796155879414,
-    "tx_1797174721747_726": 1797174743576
+    "tx_1797174721747_726": 1797174743576,
+    "tx_1797174720716_730": 1797174783934
   },
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
