@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797192272706,
+  "updatedAt": 1797213658257,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -112,9 +112,33 @@
     "gtask_U1Q0M29fTTNQeU1CNW9PTw",
     "gtask_NVpaU0NWMk12NUxnSmI2aA",
     "gtask_TEhGNktEbGw1cWNBdkptTA",
-    "gtask_UkVqTDRvWF9rWjB3NGt0Sw"
+    "gtask_UkVqTDRvWF9rWjB3NGt0Sw",
+    "gtask_RFFONjJnZng1RFc3UERJQg",
+    "gtask_Xzhrd3dLYXhTLUNzQzhqbg",
+    "gtask_cnJJaG5YaDVOWnVRd1Q1cA",
+    "gtask_T1dfRnJ4S1J1YnV2YWtvZA"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_T1dfRnJ4S1J1YnV2YWtvZA",
+      "command": "Gasté $645 pesos en gomitas (en débito)",
+      "date": "13/12 23:00"
+    },
+    {
+      "id": "gtask_cnJJaG5YaDVOWnVRd1Q1cA",
+      "command": "Gasté $3880 pesos en regalo de mamá y Flor (crédito a 1 cuota)",
+      "date": "13/12 23:00"
+    },
+    {
+      "id": "gtask_Xzhrd3dLYXhTLUNzQzhqbg",
+      "command": "Gasté $300 pesos en nafta (con débito)",
+      "date": "13/12 22:59"
+    },
+    {
+      "id": "gtask_RFFONjJnZng1RFc3UERJQg",
+      "command": "Gasté $3407 pesos en ropa (jersey blanco y jersey café para la fiesta, para mí, en 1 cuota con tarjeta de crédito)",
+      "date": "13/12 22:58"
+    },
     {
       "id": "gtask_UkVqTDRvWF9rWjB3NGt0Sw",
       "command": "Gasté $212 pesos en débito",
@@ -144,26 +168,6 @@
       "id": "gtask_LTZIcENWUmVESUxic2lXZA",
       "command": "Me pagó en efectivo el Santi $1608 pesos",
       "date": "13/12 12:10"
-    },
-    {
-      "id": "gtask_ZDdTTlp3SEg4WGFXMTdtNA",
-      "command": "Me transfirió Leo $1500 pesos a la cuenta",
-      "date": "13/12 12:10"
-    },
-    {
-      "id": "gtask_N09sVFBqTzltYWYwa2pfeA",
-      "command": "Me ingresaron $1608 pesos en débito",
-      "date": "11/12 21:06"
-    },
-    {
-      "id": "gtask_UXVpT1g1OUJ6Z0RaQkZqVw",
-      "command": "Ingreso de $3400 pesos en efectivo",
-      "date": "11/12 01:31"
-    },
-    {
-      "id": "gtask_djNOdGdWWWtDMXMtUFRXZw",
-      "command": "Me ingresaron $100 dólares en efectivo",
-      "date": "10/12 03:40"
     }
   ],
   "accounts": [
@@ -180,7 +184,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 11805,
+      "balance": 10860,
       "icon": "🏦"
     },
     {
@@ -248,6 +252,38 @@
     }
   ],
   "debts": [
+    {
+      "id": "debt_1797213658251_820",
+      "title": "regalo de mamá y Flor",
+      "counterparty": "Itaú Visa",
+      "paymentMethod": "credit_card",
+      "cardName": "Itaú Visa",
+      "installmentsCount": 1,
+      "paidInstallments": 0,
+      "amount": 3880,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "Cierre 03/01 • Vto. 14/01",
+      "status": "pending",
+      "notes": "",
+      "createdAt": 1797213604376
+    },
+    {
+      "id": "debt_1797213658246_484",
+      "title": "ropa (jersey blanco y jersey café para la fiesta, para mí)",
+      "counterparty": "Itaú Visa",
+      "paymentMethod": "credit_card",
+      "cardName": "Itaú Visa",
+      "installmentsCount": 1,
+      "paidInstallments": 0,
+      "amount": 3407,
+      "currency": "UYU",
+      "kind": "debt",
+      "dueDate": "Cierre 03/01 • Vto. 14/01",
+      "status": "pending",
+      "notes": "",
+      "createdAt": 1797213518331
+    },
     {
       "id": "debt_1797174928845_174",
       "title": "Préstamo de Bruno",
@@ -414,6 +450,60 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1797213658255_953",
+      "title": "🤖 gomitas",
+      "amount": 645,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Comida y Salidas",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "13/12 23:00",
+      "timestamp": 1797213624351,
+      "fxRate": 41.5
+    },
+    {
+      "id": "tx_ai_1797213658251_438",
+      "title": "🤖 💳 regalo de mamá y Flor (Itaú Visa)",
+      "amount": 3880,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Regalos",
+      "accountId": "card_ita_visa",
+      "accountName": "Itaú Visa",
+      "date": "13/12 23:00",
+      "timestamp": 1797213604376,
+      "fxRate": 41.5,
+      "linkedDebtId": "debt_1797213658251_820"
+    },
+    {
+      "id": "tx_1797213658250_531",
+      "title": "🤖 nafta",
+      "amount": 300,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Nafta",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "13/12 22:59",
+      "timestamp": 1797213567054,
+      "fxRate": 41.5
+    },
+    {
+      "id": "tx_ai_1797213658246_915",
+      "title": "🤖 💳 ropa (jersey blanco y jersey café para la fiesta, para mí) (Itaú Visa)",
+      "amount": 3407,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Comida y Salidas",
+      "accountId": "card_ita_visa",
+      "accountName": "Itaú Visa",
+      "date": "13/12 22:58",
+      "timestamp": 1797213518331,
+      "fxRate": 41.5,
+      "linkedDebtId": "debt_1797213658246_484"
+    },
     {
       "id": "tx_1797192196820_324",
       "title": "Comida",
