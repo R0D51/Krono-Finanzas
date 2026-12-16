@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797455206322,
+  "updatedAt": 1797455210368,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -176,7 +176,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 9708,
+      "balance": 10833,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -185,7 +185,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 12700,
+      "balance": 13720,
       "icon": "🏦"
     },
     {
@@ -487,40 +487,6 @@
       "isDebtAdjustment": true,
       "linkedDebtId": "debt_1797174722800_432",
       "updatedAt": 1797454972988
-    },
-    {
-      "id": "tx_loan_adj_1797454929865_548",
-      "title": "🤝 Ajuste préstamo: El Santi ($ 2.625 → $ 1.500)",
-      "amount": 1125,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Préstamo",
-      "accountId": "acc_cash",
-      "accountName": "Efectivo",
-      "date": "16/12 18:02",
-      "timestamp": 1797454929865,
-      "fxRate": 41.5,
-      "isLoanPrincipal": true,
-      "isDebtAdjustment": true,
-      "linkedDebtId": "debt_1797174722800_432",
-      "updatedAt": 1797454929865
-    },
-    {
-      "id": "tx_loan_adj_1797454921783_642",
-      "title": "🤝 Ajuste préstamo: Préstamo de Bruno ($ 2.628 → $ 1.608)",
-      "amount": 1020,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Préstamo",
-      "accountId": "acc_1796791468742",
-      "accountName": "Itaú Debito",
-      "date": "16/12 18:02",
-      "timestamp": 1797454921783,
-      "fxRate": 41.5,
-      "isLoanPrincipal": true,
-      "isDebtAdjustment": true,
-      "linkedDebtId": "debt_1797174928845_174",
-      "updatedAt": 1797454921783
     },
     {
       "id": "tx_1797432006684_806",
@@ -1149,7 +1115,9 @@
     "tx_loan_sync_debt_1796792225686_242_262800_p": 1797455201015,
     "tx_loan_sync_debt_1796792119950_887_262500_p": 1797455203776,
     "tx_loan_adj_1797454891358_974": 1797455205090,
-    "tx_loan_adj_1797454898463_622": 1797455206321
+    "tx_loan_adj_1797454898463_622": 1797455206321,
+    "tx_loan_adj_1797454921783_642": 1797455207494,
+    "tx_loan_adj_1797454929865_548": 1797455210367
   },
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
