@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797459661785,
+  "updatedAt": 1797459996543,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -302,12 +302,12 @@
       "createdAt": 1797174899881,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_1796791468742",
-      "cashCreditedAmount": 1608,
+      "cashCreditedAmount": 2628,
       "cashCreditedAt": 1797455392285,
       "reconciledLoanPrincipal": 2628,
       "reconciledLoanCurrency": "UYU",
       "reconciledLoanKind": "debt",
-      "updatedAt": 1797458567061,
+      "updatedAt": 1797459996542,
       "skipAutoCashCredit": false
     },
     {
@@ -635,7 +635,7 @@
       "amount": 2628,
       "currency": "UYU",
       "type": "income",
-      "category": "Ingreso",
+      "category": "Préstamo",
       "accountId": "acc_1796791468742",
       "accountName": "Itaú Debito",
       "date": "13/12 12:14",
@@ -1113,7 +1113,8 @@
     "pend_loan_sync_debt_1797174722800_432_262500_UYU_debt_0",
     "pend_loan_sync_debt_1796792225686_242_262800_UYU_debt_0",
     "pend_loan_sync_debt_1796792119950_887_262800_UYU_debt_0",
-    "pend_loan_sync_debt_1797174877371_452_150000_UYU_debt_0"
+    "pend_loan_sync_debt_1797174877371_452_150000_UYU_debt_0",
+    "pend_loan_sync_debt_1797174928845_174_262800_UYU_debt_0"
   ],
   "reviewedEditKeys": [
     "tx_loan_1796791960714_803_1796843783315",
