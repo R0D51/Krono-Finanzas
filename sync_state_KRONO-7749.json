@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797454929866,
+  "updatedAt": 1797454972990,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -176,7 +176,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 9600,
+      "balance": 9708,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -342,7 +342,7 @@
       "cardName": "",
       "installmentsCount": 1,
       "paidInstallments": 0,
-      "amount": 1500,
+      "amount": 1608,
       "currency": "UYU",
       "kind": "debt",
       "dueDate": "",
@@ -351,12 +351,12 @@
       "createdAt": 1797174664145,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_cash",
-      "cashCreditedAmount": 1500,
-      "cashCreditedAt": 1797454929865,
-      "reconciledLoanPrincipal": 1500,
+      "cashCreditedAmount": 1608,
+      "cashCreditedAt": 1797454972988,
+      "reconciledLoanPrincipal": 1608,
       "reconciledLoanCurrency": "UYU",
       "reconciledLoanKind": "debt",
-      "updatedAt": 1797454929865,
+      "updatedAt": 1797454972988,
       "skipAutoCashCredit": false
     },
     {
@@ -471,6 +471,23 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_loan_adj_1797454972988_693",
+      "title": "🤝 Ajuste préstamo: El Santi ($ 1.500 → $ 1.608)",
+      "amount": 108,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "16/12 18:02",
+      "timestamp": 1797454972988,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1797174722800_432",
+      "updatedAt": 1797454972988
+    },
     {
       "id": "tx_loan_adj_1797454929865_548",
       "title": "🤝 Ajuste préstamo: El Santi ($ 2.625 → $ 1.500)",
