@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.6.9
+    // KRONO OTA BOOTLOADER v6.6.10
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1101,7 +1101,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.6.9';
+    const APP_BASE_VERSION = '6.6.10';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1127,7 +1127,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL,
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: '',
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.9',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.10',
       autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -1155,6 +1155,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
       savingsGoals: [],
       deletedIds: {},
       repairedEditKeys: [],
+      repairedPendingEditKeys: [],
       reviewedEditKeys: [],
       reviewedDuplicateKeys: [],
       reviewedAlertKeys: [],
@@ -1184,6 +1185,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
       showPartialPayModal: false, partialPayDebtId: null,
       showRetroLoanModal: false, retroLoanSelectedIds: [],
       showEditRepairModal: false, editRepairLoading: false, editRepairItems: [], editRepairSummary: null, editRepairError: '',
+      showPendingRepairModal: false, pendingRepairLoading: false, pendingRepairItems: [], pendingRepairSummary: null, pendingRepairError: '',
       showNotificationsModal: false, notifFilterTab: 'all', highlightedTxId: null,
       showBulkImportModal: false, bulkImportItems: [], bulkImportLoading: false, bulkImportStatus: '', bulkImportTone: 'info',
       aiMonthlyAnalysis: null, aiMonthlyLoading: false, aiMonthlyError: '',
@@ -1352,6 +1354,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
       if (ui.showVoiceWidgetOverlay) return 'voice';
       if (ui.showBulkImportModal) return 'bulkImport';
       if (ui.showNotificationsModal) return 'notifications';
+      if (ui.showPendingRepairModal) return 'pendingRepair';
       if (ui.showEditRepairModal) return 'editRepair';
       if (ui.showRetroLoanModal) return 'retroLoan';
       if (ui.showPartialPayModal) return 'partialPay:' + (ui.partialPayDebtId || '');
@@ -1398,6 +1401,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
       if (ui.showVoiceWidgetOverlay) { stopVoiceCapture(); ui.showVoiceWidgetOverlay = false; render(); return true; }
       if (ui.showBulkImportModal) { closeBulkImportModal(); return true; }
       if (ui.showNotificationsModal) { ui.showNotificationsModal = false; render(); return true; }
+      if (ui.showPendingRepairModal) { ui.showPendingRepairModal = false; render(); return true; }
       if (ui.showEditRepairModal) { ui.showEditRepairModal = false; render(); return true; }
       if (ui.showRetroLoanModal) { ui.showRetroLoanModal = false; ui.retroLoanSelectedIds = []; render(); return true; }
       if (ui.showPartialPayModal) { ui.showPartialPayModal = false; ui.partialPayDebtId = null; render(); return true; }
@@ -1459,6 +1463,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
             savingsGoals: Array.isArray(parsed.savingsGoals) ? parsed.savingsGoals : [],
             deletedIds: (parsed.deletedIds && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {},
             repairedEditKeys: Array.isArray(parsed.repairedEditKeys) ? parsed.repairedEditKeys : [],
+            repairedPendingEditKeys: Array.isArray(parsed.repairedPendingEditKeys) ? parsed.repairedPendingEditKeys : [],
             reviewedEditKeys: Array.isArray(parsed.reviewedEditKeys) ? parsed.reviewedEditKeys : [],
             reviewedDuplicateKeys: Array.isArray(parsed.reviewedDuplicateKeys) ? parsed.reviewedDuplicateKeys : [],
             reviewedAlertKeys: Array.isArray(parsed.reviewedAlertKeys) ? parsed.reviewedAlertKeys : [],
@@ -1696,7 +1701,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
           syncCode: state.syncCode, updatedAt: state.updatedAt, cloudWebhookUrl: state.cloudWebhookUrl || DEFAULT_CLOUD_WEBHOOK_URL,
           exchangeRate: state.exchangeRate, defaultCurrency: state.defaultCurrency,
           processedCommandIds: state.processedCommandIds || [], externalCommandHistory: state.externalCommandHistory || [],
-          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, repairedEditKeys: state.repairedEditKeys || [], reviewedEditKeys: state.reviewedEditKeys || [], reviewedDuplicateKeys: state.reviewedDuplicateKeys || [], reviewedAlertKeys: state.reviewedAlertKeys || [], resetAt: Number(state.resetAt) || 0
+          accounts: state.accounts, budgets: state.budgets, creditCards: state.creditCards || [], debts: state.debts || [], transactions: state.transactions, recurringExpenses: state.recurringExpenses || [], savingsGoals: state.savingsGoals || [], deletedIds: state.deletedIds || {}, repairedEditKeys: state.repairedEditKeys || [], repairedPendingEditKeys: state.repairedPendingEditKeys || [], reviewedEditKeys: state.reviewedEditKeys || [], reviewedDuplicateKeys: state.reviewedDuplicateKeys || [], reviewedAlertKeys: state.reviewedAlertKeys || [], resetAt: Number(state.resetAt) || 0
         };
         await pushSingleFileToGitHub(repo, branch, path, JSON.stringify(payload, null, 2), `🔄 Sync ${state.syncCode}`, token);
         localStorage.setItem('KRONO_LAST_SYNCED_AT', String(state.updatedAt || Date.now()));
@@ -1887,6 +1892,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
         cloudWebhookUrl: (remoteIsPrimary && remoteSt.cloudWebhookUrl) ? remoteSt.cloudWebhookUrl : localSt.cloudWebhookUrl,
         processedCommandIds: Array.from(new Set([...(localSt.processedCommandIds || []), ...(remoteSt.processedCommandIds || [])])).slice(-200),
         repairedEditKeys: Array.from(new Set([...(localSt.repairedEditKeys || []), ...(remoteSt.repairedEditKeys || [])])).slice(-300),
+        repairedPendingEditKeys: Array.from(new Set([...(localSt.repairedPendingEditKeys || []), ...(remoteSt.repairedPendingEditKeys || [])])).slice(-300),
         reviewedEditKeys: Array.from(new Set([...(localSt.reviewedEditKeys || []), ...(remoteSt.reviewedEditKeys || [])])).slice(-300),
         reviewedDuplicateKeys: Array.from(new Set([...(localSt.reviewedDuplicateKeys || []), ...(remoteSt.reviewedDuplicateKeys || [])])).slice(-300),
         reviewedAlertKeys: Array.from(new Set([...(localSt.reviewedAlertKeys || []), ...(remoteSt.reviewedAlertKeys || [])])).slice(-300),
@@ -1931,6 +1937,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
             if (remote.cloudWebhookUrl) state.cloudWebhookUrl = remote.cloudWebhookUrl;
             if (Array.isArray(remote.processedCommandIds)) state.processedCommandIds = Array.from(new Set([...(state.processedCommandIds||[]), ...remote.processedCommandIds])).slice(-200);
             if (Array.isArray(remote.repairedEditKeys)) state.repairedEditKeys = Array.from(new Set([...(state.repairedEditKeys||[]), ...remote.repairedEditKeys])).slice(-300);
+            if (Array.isArray(remote.repairedPendingEditKeys)) state.repairedPendingEditKeys = Array.from(new Set([...(state.repairedPendingEditKeys||[]), ...remote.repairedPendingEditKeys])).slice(-300);
             if (Array.isArray(remote.reviewedEditKeys)) state.reviewedEditKeys = Array.from(new Set([...(state.reviewedEditKeys||[]), ...remote.reviewedEditKeys])).slice(-300);
             if (Array.isArray(remote.reviewedDuplicateKeys)) state.reviewedDuplicateKeys = Array.from(new Set([...(state.reviewedDuplicateKeys||[]), ...remote.reviewedDuplicateKeys])).slice(-300);
             if (Array.isArray(remote.reviewedAlertKeys)) state.reviewedAlertKeys = Array.from(new Set([...(state.reviewedAlertKeys||[]), ...remote.reviewedAlertKeys])).slice(-300);
@@ -4781,6 +4788,736 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
         };
       }
       ui.showEditRepairModal = false;
+      render();
+    }
+
+    // === AUDITORÍA Y APLICACIÓN RETROACTIVA DE EDICIONES/ELIMINACIONES DE MOVIMIENTOS EN PENDIENTES (v6.6.10) ===
+    function findDebtInListForTx(tx, debtsList) {
+      if (!tx || !Array.isArray(debtsList) || !debtsList.length) return null;
+      const tId = String(tx.id || '');
+      if (tx.linkedDebtId) {
+        const byId = debtsList.find(d => d && String(d.id) === String(tx.linkedDebtId));
+        if (byId) return byId;
+      }
+      const bySync = debtsList.find(d => d && (
+        String(d.id || '').includes(tId) ||
+        tId === 'tx_loan_retro_' + d.id ||
+        tId.startsWith('tx_loan_sync_' + d.id + '_')
+      ));
+      if (bySync) return bySync;
+
+      if (/^card_/i.test(String(tx.accountId || ''))) {
+        const amt = Math.abs(Number(tx.amount) || 0);
+        const cur = tx.currency || 'UYU';
+        const cNorm = normalizeStr(tx.accountName || '');
+        const cleanT = normalizeStr(String(tx.title || '').replace(/^[🤖💳\s]+/u, '').replace(/\s*\([^()]+\)\s*$/, '').trim());
+        const exactCard = debtsList.find(d => d &&
+          (d.paymentMethod === 'credit_card' || String(d.cardName || '').trim()) &&
+          (!cNorm || normalizeStr(d.cardName || d.counterparty || '') === cNorm) &&
+          (cleanT.length >= 2 && (normalizeStr(d.title || '') === cleanT || cleanT.includes(normalizeStr(d.title || '')) || normalizeStr(d.title || '').includes(cleanT)))
+        );
+        if (exactCard) return exactCard;
+        return debtsList.find(d => d &&
+          Math.abs((Number(d.amount) || 0) - amt) < 0.05 &&
+          (d.currency || 'UYU') === cur &&
+          (!cNorm || normalizeStr(d.cardName || d.counterparty || '') === cNorm)
+        ) || null;
+      }
+
+      const rawTitle = String(tx.title || '');
+      const looksLoanOrSettle = Boolean(
+        tx.isLoanPrincipal || tx.isDebtAdjustment || tx.isDebtSettlement ||
+        tId.startsWith('tx_loan_') || tx.category === 'Préstamo' ||
+        /^🤝|^(?:🤖\s*)?(?:pr[eé]stamo|ajuste\s+pr[eé]stamo|reasignaci[oó]n\s+pr[eé]stamo|abono\s+parcial|cobro\s+parcial|pago|cobro)\b/i.test(rawTitle.trim())
+      );
+      if (looksLoanOrSettle) {
+        const strippedTitle = rawTitle
+          .replace(/^[🤖💳🤝📈📉✅✓\s]+/gu, '')
+          .replace(/^(?:pr[eé]stamo\s+(?:recibido|otorgado)|pr[eé]stamo|ajuste\s+pr[eé]stamo|reasignaci[oó]n\s+pr[eé]stamo|abono\s+parcial|cobro\s+parcial|pago|cobro)\s*:\s*/i, '')
+          .replace(/\s*\([^()]+\)\s*$/, '')
+          .replace(/\s*\[[^\[\]]+\]\s*$/, '')
+          .trim();
+        const normStripped = normalizeStr(strippedTitle);
+        const normFull = normalizeStr(rawTitle);
+        const cur = tx.currency || 'UYU';
+        const isSettle = isLoanSettlementTx(tx);
+        const candidates = debtsList.filter(d => {
+          if (!d) return false;
+          if (!isSettle && (d.paymentMethod === 'credit_card' || String(d.cardName || '').trim())) return false;
+          const dTitle = normalizeStr(d.title || '');
+          const dParty = normalizeStr(d.counterparty || '');
+          if (dTitle.length >= 3 && (normStripped === dTitle || normFull.includes(dTitle) || (normStripped.length >= 3 && dTitle.includes(normStripped)))) return true;
+          if (dParty.length >= 3 && !['por pagar', 'por cobrar', 'prestamo'].includes(dParty) && normFull.includes(dParty)) return true;
+          return false;
+        });
+        if (candidates.length === 1) return candidates[0];
+        if (candidates.length > 1) {
+          const exactTitle = candidates.find(d => normalizeStr(d.title || '') === normStripped && (d.currency || 'UYU') === cur);
+          if (exactTitle) return exactTitle;
+          const sameCur = candidates.find(d => (d.currency || 'UYU') === cur);
+          return sameCur || candidates[0];
+        }
+      }
+      return null;
+    }
+
+    async function fetchGitHubSyncSnapshots(limit = 35) {
+      const repo = cleanRepoSlug();
+      if (!repo) return [];
+      const branch = (state.githubBranch || 'main').trim() || 'main';
+      const path = getSyncStateFilePath();
+      const headers = getGitHubHeaders();
+      const res = await fetch(`https://api.github.com/repos/${repo}/commits?path=${encodeURIComponent(path)}&sha=${encodeURIComponent(branch)}&per_page=${Math.min(50, limit + 5)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+      if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+      const commits = await res.json();
+      if (!Array.isArray(commits) || commits.length < 2) return [];
+
+      const ordered = commits.slice(0, limit).reverse();
+      const snapshots = [];
+      for (let start = 0; start < ordered.length; start += 6) {
+        const batch = ordered.slice(start, start + 6);
+        const results = await Promise.all(batch.map(async c => {
+          try {
+            const cr = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(c.sha)}`, { headers, cache: 'force-cache' });
+            if (!cr.ok) return null;
+            const meta = await cr.json();
+            if (!meta || !meta.content) return null;
+            const parsed = JSON.parse(base64ToUtf8(meta.content));
+            return { sha: c.sha, state: parsed };
+          } catch (e) { return null; }
+        }));
+        results.forEach(r => { if (r && r.state) snapshots.push(r); });
+      }
+      return snapshots;
+    }
+
+    function computeLoanTargetFromUserTxs(d, userTxs) {
+      const rate = Number(state.exchangeRate) || 41.5;
+      const convCur = (val, fromCur, toCur, fx = rate) => {
+        if (fromCur === toCur) return val;
+        if (fromCur === 'USD' && toCur === 'UYU') return val * fx;
+        if (fromCur === 'UYU' && toCur === 'USD') return val / fx;
+        return val;
+      };
+      const prevCur = d.currency || 'UYU';
+      const targetCur = (userTxs.length === 1) ? (userTxs[0].currency || prevCur) : prevCur;
+      const netSigned = Number(userTxs.reduce((sum, t) => {
+        const amt = Math.abs(Number(t.amount) || 0);
+        const tCur = t.currency || 'UYU';
+        const tFx = Number(t.fxRate) || rate;
+        const sgn = (t.type === 'income') ? 1 : -1;
+        return sum + (sgn * convCur(amt, tCur, targetCur, tFx));
+      }, 0).toFixed(2));
+      const newKind = netSigned >= 0 ? 'debt' : 'credit';
+      const absPrincipal = Number(Math.abs(netSigned).toFixed(2));
+      const partialSum = getDebtPartialPaymentsTotalInDebtCurrency(d);
+      const newRemaining = Number(Math.max(0, absPrincipal - partialSum).toFixed(2));
+      return { netSigned, targetCur, newKind, absPrincipal, partialSum, newRemaining };
+    }
+
+    function detectMissedPendingEditsFromSnapshotsAndLocal(snapshots, minResetAt = 0, existingRepairedKeys = []) {
+      const repairedSet = new Set(Array.isArray(existingRepairedKeys) ? existingRepairedKeys : []);
+      const currDebts = Array.isArray(state.debts) ? state.debts : [];
+      const currDebtsById = new Map(currDebts.filter(d => d && d.id).map(d => [String(d.id), d]));
+      const currTxs = Array.isArray(state.transactions) ? state.transactions : [];
+      const currTxsById = new Map(currTxs.filter(t => t && t.id).map(t => [String(t.id), t]));
+      const rate = Number(state.exchangeRate) || 41.5;
+
+      const convCur = (val, fromCur, toCur, fx = rate) => {
+        if (fromCur === toCur) return val;
+        if (fromCur === 'USD' && toCur === 'UYU') return val * fx;
+        if (fromCur === 'UYU' && toCur === 'USD') return val / fx;
+        return val;
+      };
+
+      const findingsByKey = new Map();
+      const debtHasManualEditAfter = new Map(); // debtId -> latest ts where debt changed directly in Pendientes
+      const debtMissedLoanEvent = new Map();    // debtId -> { latestTs, detail, txId, source, preferredAccId }
+
+      // 1. Scan chronological GitHub snapshots for missed edits & deletions
+      if (Array.isArray(snapshots) && snapshots.length >= 2) {
+        for (let i = 1; i < snapshots.length; i++) {
+          const prevSt = snapshots[i - 1].state;
+          const nextSt = snapshots[i].state;
+          if (!prevSt || !nextSt) continue;
+          const stTs = Number(nextSt.updatedAt) || 0;
+          if (minResetAt > 0 && stTs > 0 && stTs <= minResetAt) continue;
+
+          const prevTxs = Array.isArray(prevSt.transactions) ? prevSt.transactions : [];
+          const nextTxs = Array.isArray(nextSt.transactions) ? nextSt.transactions : [];
+          const prevDebts = Array.isArray(prevSt.debts) ? prevSt.debts : [];
+          const nextDebts = Array.isArray(nextSt.debts) ? nextSt.debts : [];
+          const prevTxMap = new Map(prevTxs.filter(t => t && t.id).map(t => [String(t.id), t]));
+          const nextTxMap = new Map(nextTxs.filter(t => t && t.id).map(t => [String(t.id), t]));
+          const prevDebtMap = new Map(prevDebts.filter(d => d && d.id).map(d => [String(d.id), d]));
+          const nextDebtMap = new Map(nextDebts.filter(d => d && d.id).map(d => [String(d.id), d]));
+
+          // Track direct manual edits to debts in Pendientes
+          for (const nd of nextDebts) {
+            if (!nd || !nd.id) continue;
+            const pd = prevDebtMap.get(String(nd.id));
+            if (!pd) continue;
+            const debtChanged = (
+              Math.abs((Number(nd.amount) || 0) - (Number(pd.amount) || 0)) >= 0.01 ||
+              String(nd.currency || 'UYU') !== String(pd.currency || 'UYU') ||
+              String(nd.kind || 'debt') !== String(pd.kind || 'debt')
+            );
+            if (debtChanged) {
+              // Check if this commit also created a tx_loan_sync_* (automatic, not manual)
+              const hasSyncTx = nextTxs.some(t => t && !prevTxMap.has(String(t.id)) && String(t.id || '').startsWith('tx_loan_sync_' + nd.id + '_'));
+              const hadEditedLinkedTx = nextTxs.some(t => {
+                if (!t || !t.id) return false;
+                const pt = prevTxMap.get(String(t.id));
+                return pt && (Number(t.updatedAt) || 0) > (Number(pt.updatedAt) || 0) && String(t.linkedDebtId || '') === String(nd.id);
+              });
+              if (!hasSyncTx && !hadEditedLinkedTx) {
+                const ts = Math.max(Number(nd.updatedAt) || 0, stTs);
+                const prevMax = debtHasManualEditAfter.get(String(nd.id)) || 0;
+                if (ts > prevMax) debtHasManualEditAfter.set(String(nd.id), ts);
+              }
+            }
+          }
+
+          // A. Check EDITED transactions in this commit
+          for (const nextTx of nextTxs) {
+            if (!nextTx || !nextTx.id) continue;
+            const prevTx = prevTxMap.get(String(nextTx.id));
+            if (!prevTx) continue;
+            if (prevTx.type === 'transfer' || nextTx.type === 'transfer' || prevTx.type === 'yield' || nextTx.type === 'yield') continue;
+
+            const updatedChanged = (Number(nextTx.updatedAt) || 0) > (Number(prevTx.updatedAt) || 0);
+            const finChanged = (
+              Math.abs((Number(nextTx.amount) || 0) - (Number(prevTx.amount) || 0)) >= 0.01 ||
+              String(nextTx.currency || 'UYU') !== String(prevTx.currency || 'UYU') ||
+              String(nextTx.type || 'expense') !== String(prevTx.type || 'expense') ||
+              String(nextTx.accountId || '') !== String(prevTx.accountId || '') ||
+              String(nextTx.title || '') !== String(prevTx.title || '')
+            );
+            if (!updatedChanged || !finChanged) continue;
+
+            const editTs = Number(nextTx.updatedAt) || stTs || Date.now();
+            const matchedHistDebt = findDebtInListForTx(prevTx, prevDebts) || findDebtInListForTx(nextTx, nextDebts);
+            const currDebt = matchedHistDebt
+              ? (currDebtsById.get(String(matchedHistDebt.id)) || findDebtInListForTx(nextTx, currDebts))
+              : findDebtInListForTx(nextTx, currDebts);
+            if (!currDebt) continue;
+
+            const dId = String(currDebt.id);
+            const prevD = prevDebtMap.get(dId);
+            const nextD = nextDebtMap.get(dId);
+            const debtUpdatedInSameCommit = Boolean(prevD && nextD && (
+              Math.abs((Number(nextD.amount) || 0) - (Number(prevD.amount) || 0)) >= 0.01 ||
+              String(nextD.currency || 'UYU') !== String(prevD.currency || 'UYU') ||
+              String(nextD.kind || 'debt') !== String(prevD.kind || 'debt') ||
+              String(nextD.cardName || '') !== String(prevD.cardName || '')
+            ));
+            if (debtUpdatedInSameCommit) continue;
+
+            const isCardPrev = /^card_/i.test(String(prevTx.accountId || ''));
+            const isCardNext = /^card_/i.test(String(nextTx.accountId || ''));
+
+            if (isLoanSettlementTx(prevTx) || isLoanSettlementTx(nextTx)) {
+              const oldAmt = Math.abs(Number(prevTx.amount) || 0);
+              const newAmt = Math.abs(Number(nextTx.amount) || 0);
+              const dCur = currDebt.currency || 'UYU';
+              const oldInD = convCur(oldAmt, prevTx.currency || 'UYU', dCur, Number(prevTx.fxRate) || rate);
+              const newInD = convCur(newAmt, nextTx.currency || 'UYU', dCur, Number(nextTx.fxRate) || rate);
+              const deltaPaid = Number((newInD - oldInD).toFixed(2));
+              if (Math.abs(deltaPaid) >= 0.05) {
+                const isPartial = prevTx.settlementKind === 'partial' || /^(?:🤖\s*)?(?:abono|cobro)\s+parcial/i.test(String(prevTx.title || '').trim());
+                if (isPartial) {
+                  const rKey = `pend_settle_edit_${dId}_${nextTx.id}_${editTs}`;
+                  const curRem = currDebt.status === 'settled' ? 0 : getDebtRemainingAmount(currDebt);
+                  const nextRem = Number(Math.max(0, curRem - deltaPaid).toFixed(2));
+                  findingsByKey.set(rKey, {
+                    repairKey: rKey,
+                    actionType: 'apply_settlement_edit_delta',
+                    source: 'GitHub',
+                    kindLabel: 'Abono parcial editado',
+                    debtId: dId,
+                    txId: String(nextTx.id),
+                    title: currDebt.title || nextTx.title,
+                    date: nextTx.date || '',
+                    editTs,
+                    prevSummary: `Abono: ${formatMoney(oldAmt, prevTx.currency || 'UYU')} → ${formatMoney(newAmt, nextTx.currency || 'UYU')} (Pendiente actual: ${formatMoney(curRem, dCur)})`,
+                    nextSummary: `Nuevo pendiente: ${formatMoney(nextRem, dCur)}`,
+                    badgeText: `${deltaPaid > 0 ? '-' : '+'}${formatMoney(Math.abs(deltaPaid), dCur)}`,
+                    oldTxRef: prevTx,
+                    newTxRef: nextTx,
+                    alreadyRepaired: repairedSet.has(rKey),
+                    hadLaterManualDebtEdit: (debtHasManualEditAfter.get(dId) || 0) > editTs + 2000,
+                    selected: !repairedSet.has(rKey) && !((debtHasManualEditAfter.get(dId) || 0) > editTs + 2000)
+                  });
+                }
+              }
+            } else if (isCardPrev && !isCardNext) {
+              const rKey = `pend_card_moved_off_${dId}_${nextTx.id}`;
+              findingsByKey.set(rKey, {
+                repairKey: rKey,
+                actionType: 'delete_debt',
+                source: 'GitHub',
+                kindLabel: 'Pasado de tarjeta a cuenta',
+                debtId: dId,
+                txId: String(nextTx.id),
+                title: currDebt.title || nextTx.title,
+                date: nextTx.date || '',
+                editTs,
+                prevSummary: `Aún figura en Pendientes (${formatMoney(currDebt.amount, currDebt.currency || 'UYU')})`,
+                nextSummary: `Quitar de Pendientes (ya fue pasado a ${nextTx.accountName || 'cuenta contado'})`,
+                badgeText: 'Quitar',
+                alreadyRepaired: repairedSet.has(rKey),
+                hadLaterManualDebtEdit: (debtHasManualEditAfter.get(dId) || 0) > editTs + 2000,
+                selected: !repairedSet.has(rKey) && !((debtHasManualEditAfter.get(dId) || 0) > editTs + 2000)
+              });
+            } else if (isCardNext && !nextTx.isDebtAdjustment && !nextTx.isDebtSettlement) {
+              const liveTx = currTxsById.get(String(nextTx.id)) || nextTx;
+              const liveAmt = Math.abs(Number(liveTx.amount) || 0);
+              const liveCur = liveTx.currency || 'UYU';
+              const liveCard = String(liveTx.accountName || currDebt.cardName || '').trim();
+              const needsCardUpdate = (
+                Math.abs((Number(currDebt.amount) || 0) - liveAmt) >= 0.01 ||
+                String(currDebt.currency || 'UYU') !== liveCur ||
+                (liveCard && normalizeStr(currDebt.cardName || '') !== normalizeStr(liveCard))
+              );
+              if (needsCardUpdate) {
+                const rKey = `pend_card_edit_${dId}_${liveTx.id}_${Math.round(liveAmt * 100)}`;
+                findingsByKey.set(rKey, {
+                  repairKey: rKey,
+                  actionType: 'update_card_debt',
+                  source: 'GitHub',
+                  kindLabel: 'Compra con tarjeta editada',
+                  debtId: dId,
+                  txId: String(liveTx.id),
+                  title: currDebt.title || liveTx.title,
+                  date: liveTx.date || '',
+                  editTs,
+                  prevSummary: `Pendientes actual: ${formatMoney(currDebt.amount, currDebt.currency || 'UYU')}`,
+                  nextSummary: `Actualizar a ${formatMoney(liveAmt, liveCur)}${liveCard ? ' (' + liveCard + ')' : ''}`,
+                  badgeText: formatMoney(liveAmt, liveCur),
+                  targetAmount: liveAmt,
+                  targetCurrency: liveCur,
+                  targetCardName: liveCard,
+                  alreadyRepaired: repairedSet.has(rKey),
+                  hadLaterManualDebtEdit: (debtHasManualEditAfter.get(dId) || 0) > editTs + 2000,
+                  selected: !repairedSet.has(rKey) && !((debtHasManualEditAfter.get(dId) || 0) > editTs + 2000)
+                });
+              }
+            } else if (isLoanPrincipalOrAdjustmentTx(prevTx, currDebt) || isLoanPrincipalOrAdjustmentTx(nextTx, currDebt)) {
+              const prevEv = debtMissedLoanEvent.get(dId);
+              if (!prevEv || editTs >= prevEv.latestTs) {
+                debtMissedLoanEvent.set(dId, {
+                  latestTs: editTs,
+                  txId: String(nextTx.id),
+                  source: 'GitHub',
+                  kindLabel: 'Movimiento de préstamo editado',
+                  detail: `Movimiento editado: ${prevTx.type === 'income' ? '+' : '-'}${formatMoney(prevTx.amount, prevTx.currency || 'UYU')} → ${nextTx.type === 'income' ? '+' : '-'}${formatMoney(nextTx.amount, nextTx.currency || 'UYU')}`,
+                  date: nextTx.date || '',
+                  preferredAccId: nextTx.accountId || ''
+                });
+              }
+            }
+          }
+
+          // B. Check DELETED transactions in this commit
+          for (const prevTx of prevTxs) {
+            if (!prevTx || !prevTx.id || nextTxMap.has(String(prevTx.id))) continue;
+            if (prevTx.type === 'transfer' || prevTx.type === 'yield') continue;
+            if (String(prevTx.id || '').startsWith('tx_loan_sync_')) continue;
+
+            const matchedHistDebt = findDebtInListForTx(prevTx, prevDebts);
+            const currDebt = matchedHistDebt ? currDebtsById.get(String(matchedHistDebt.id)) : null;
+            if (!currDebt) continue;
+
+            const dId = String(currDebt.id);
+            const prevD = prevDebtMap.get(dId);
+            const nextD = nextDebtMap.get(dId);
+            if (!nextD) continue; // Debt was already deleted in that commit
+            const debtChangedInCommit = Boolean(prevD && (
+              Math.abs((Number(nextD.amount) || 0) - (Number(prevD.amount) || 0)) >= 0.01 ||
+              (parseInt(nextD.paidInstallments, 10) || 0) !== (parseInt(prevD.paidInstallments, 10) || 0) ||
+              nextD.status !== prevD.status
+            ));
+            if (debtChangedInCommit) continue;
+
+            const delTs = stTs || Date.now();
+            if (isLoanSettlementTx(prevTx)) {
+              const rKey = `pend_settle_del_${dId}_${prevTx.id}`;
+              const dCur = currDebt.currency || 'UYU';
+              const paidInD = Number(convCur(Math.abs(Number(prevTx.amount) || 0), prevTx.currency || 'UYU', dCur, Number(prevTx.fxRate) || rate).toFixed(2));
+              findingsByKey.set(rKey, {
+                repairKey: rKey,
+                actionType: 'revert_deleted_settlement',
+                source: 'GitHub',
+                kindLabel: 'Pago/abono eliminado en Movimientos',
+                debtId: dId,
+                txId: String(prevTx.id),
+                title: currDebt.title || prevTx.title,
+                date: prevTx.date || '',
+                editTs: delTs,
+                prevSummary: `Se borró "${prevTx.title}" (${formatMoney(prevTx.amount, prevTx.currency || 'UYU')})`,
+                nextSummary: `Restaurar +${formatMoney(paidInD, dCur)} en Pendientes`,
+                badgeText: `+${formatMoney(paidInD, dCur)}`,
+                deletedTxRef: prevTx,
+                alreadyRepaired: repairedSet.has(rKey),
+                hadLaterManualDebtEdit: (debtHasManualEditAfter.get(dId) || 0) > delTs + 2000,
+                selected: !repairedSet.has(rKey) && !((debtHasManualEditAfter.get(dId) || 0) > delTs + 2000)
+              });
+            } else if (/^card_/i.test(String(prevTx.accountId || '')) && !prevTx.isDebtAdjustment) {
+              const rKey = `pend_card_del_${dId}_${prevTx.id}`;
+              findingsByKey.set(rKey, {
+                repairKey: rKey,
+                actionType: 'delete_debt',
+                source: 'GitHub',
+                kindLabel: 'Compra con tarjeta eliminada',
+                debtId: dId,
+                txId: String(prevTx.id),
+                title: currDebt.title || prevTx.title,
+                date: prevTx.date || '',
+                editTs: delTs,
+                prevSummary: `Se borró el movimiento (${formatMoney(prevTx.amount, prevTx.currency || 'UYU')}) pero sigue en Pendientes`,
+                nextSummary: 'Eliminar registro de Pendientes',
+                badgeText: 'Eliminar',
+                alreadyRepaired: repairedSet.has(rKey),
+                hadLaterManualDebtEdit: (debtHasManualEditAfter.get(dId) || 0) > delTs + 2000,
+                selected: !repairedSet.has(rKey) && !((debtHasManualEditAfter.get(dId) || 0) > delTs + 2000)
+              });
+            } else if (isLoanPrincipalOrAdjustmentTx(prevTx, currDebt)) {
+              const prevEv = debtMissedLoanEvent.get(dId);
+              if (!prevEv || delTs >= prevEv.latestTs) {
+                debtMissedLoanEvent.set(dId, {
+                  latestTs: delTs,
+                  txId: String(prevTx.id),
+                  source: 'GitHub',
+                  kindLabel: 'Movimiento de préstamo eliminado',
+                  detail: `Se eliminó "${prevTx.title}" (${formatMoney(prevTx.amount, prevTx.currency || 'UYU')})`,
+                  date: prevTx.date || '',
+                  preferredAccId: ''
+                });
+              }
+            }
+          }
+        }
+      }
+
+      // 2. Local State Scan (catches recent/offline edits AND builds consolidated loan findings)
+      for (const d of currDebts) {
+        if (!d || !d.id || String(d.id).startsWith('debt_demo_')) continue;
+        const dId = String(d.id);
+        const isCard = d.paymentMethod === 'credit_card' || isDebtCardInstrument(d) || Boolean(String(d.cardName || '').trim());
+
+        if (!isCard) {
+          const allLoanTxs = findLoanPrincipalTransactionsForDebt(d);
+          const userLoanTxs = allLoanTxs.filter(t => !String(t.id || '').startsWith('tx_loan_sync_'));
+          const syncLoanTxs = allLoanTxs.filter(t => String(t.id || '').startsWith('tx_loan_sync_'));
+          const histEv = debtMissedLoanEvent.get(dId) || null;
+
+          const debtEditTs = Math.max(Number(d.updatedAt) || 0, Number(d.createdAt) || 0, Number(d.cashCreditedAt) || 0);
+          const editedUserTxs = userLoanTxs.filter(t =>
+            (Number(t.updatedAt) || 0) > debtEditTs + 2000 ||
+            ((t.isLoanPrincipal || String(t.id || '').startsWith('tx_loan_')) && t.category && t.category !== 'Préstamo')
+          );
+          const latestUserTxEditTs = editedUserTxs.reduce((mx, t) => Math.max(mx, Number(t.updatedAt) || 0), 0);
+          const refEventTs = Math.max(histEv ? histEv.latestTs : 0, latestUserTxEditTs);
+
+          if (!histEv && !editedUserTxs.length) continue;
+
+          const bogusSyncTxIds = syncLoanTxs
+            .filter(st => (Number(st.timestamp) || 0) >= refEventTs - 5000)
+            .map(st => String(st.id));
+
+          const manualDebtAfter = (debtHasManualEditAfter.get(dId) || 0) > refEventTs + 2000;
+
+          if (!userLoanTxs.length) {
+            const rKey = `pend_loan_del_all_${dId}_${refEventTs}`;
+            findingsByKey.set(rKey, {
+              repairKey: rKey,
+              actionType: 'delete_debt',
+              source: histEv ? histEv.source : 'Local',
+              kindLabel: histEv ? histEv.kindLabel : 'Préstamo sin movimientos',
+              debtId: dId,
+              txId: histEv ? histEv.txId : '',
+              title: d.title,
+              date: histEv ? histEv.date : '',
+              editTs: refEventTs,
+              prevSummary: `${histEv ? histEv.detail + ' • ' : ''}Pendiente actual: ${formatMoney(d.amount, d.currency || 'UYU')}`,
+              nextSummary: 'Eliminar de Pendientes (no quedan movimientos activos)',
+              badgeText: 'Eliminar',
+              bogusSyncTxIds,
+              alreadyRepaired: repairedSet.has(rKey),
+              hadLaterManualDebtEdit: manualDebtAfter,
+              selected: !repairedSet.has(rKey) && !manualDebtAfter
+            });
+          } else {
+            const calc = computeLoanTargetFromUserTxs(d, userLoanTxs);
+            const curCur = d.currency || 'UYU';
+            const curKind = d.kind || 'debt';
+            const curAmt = Number(d.amount) || 0;
+            const differs = (
+              Math.abs(calc.newRemaining - curAmt) >= 0.05 ||
+              calc.targetCur !== curCur ||
+              calc.newKind !== curKind ||
+              bogusSyncTxIds.length > 0 ||
+              editedUserTxs.some(t => t.category !== 'Préstamo')
+            );
+            if (differs) {
+              const rKey = `pend_loan_sync_${dId}_${Math.round(calc.newRemaining * 100)}_${calc.targetCur}_${calc.newKind}_${bogusSyncTxIds.length}`;
+              const newestEditTx = editedUserTxs.slice().sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))[0];
+              const prefAccId = (histEv && histEv.preferredAccId) || (newestEditTx && newestEditTx.accountId) || '';
+              const nextKindLbl = calc.newKind === 'credit' ? 'Me deben' : 'Debo';
+              const curKindLbl = curKind === 'credit' ? 'Me deben' : 'Debo';
+              const bogusNote = bogusSyncTxIds.length ? ` + quitar ${bogusSyncTxIds.length} ajuste auto` : '';
+              findingsByKey.set(rKey, {
+                repairKey: rKey,
+                actionType: 'sync_loan_from_txs',
+                source: histEv ? histEv.source : 'Local',
+                kindLabel: histEv ? histEv.kindLabel : 'Movimiento de préstamo editado',
+                debtId: dId,
+                txId: (histEv && histEv.txId) || (newestEditTx ? String(newestEditTx.id) : ''),
+                title: d.title,
+                date: (histEv && histEv.date) || (newestEditTx ? newestEditTx.date : ''),
+                editTs: refEventTs,
+                prevSummary: `${histEv ? histEv.detail + ' • ' : ''}Pendientes actual: ${curKindLbl} ${formatMoney(curAmt, curCur)}`,
+                nextSummary: calc.absPrincipal < 0.01
+                  ? 'Cerrar / eliminar de Pendientes'
+                  : `Actualizar Pendientes a ${nextKindLbl} ${formatMoney(calc.newRemaining, calc.targetCur)}${bogusNote}`,
+                badgeText: calc.absPrincipal < 0.01 ? 'Eliminar' : formatMoney(calc.newRemaining, calc.targetCur),
+                preferredAccountId: prefAccId,
+                bogusSyncTxIds,
+                alreadyRepaired: repairedSet.has(rKey),
+                hadLaterManualDebtEdit: manualDebtAfter,
+                selected: !repairedSet.has(rKey) && !manualDebtAfter
+              });
+            }
+          }
+        } else {
+          // Local card purchase tx newer than card debt
+          const cardTx = currTxs.find(t => t && /^card_/i.test(String(t.accountId || '')) && !t.isDebtAdjustment && !t.isDebtSettlement && (
+            (t.linkedDebtId && String(t.linkedDebtId) === dId) ||
+            String(dId).includes(String(t.id))
+          ));
+          if (cardTx) {
+            const debtTs = Math.max(Number(d.updatedAt) || 0, Number(d.createdAt) || 0);
+            const txTs = Number(cardTx.updatedAt) || 0;
+            if (txTs > debtTs + 2000) {
+              const liveAmt = Math.abs(Number(cardTx.amount) || 0);
+              const liveCur = cardTx.currency || 'UYU';
+              const liveCard = String(cardTx.accountName || d.cardName || '').trim();
+              const differs = (
+                Math.abs((Number(d.amount) || 0) - liveAmt) >= 0.01 ||
+                String(d.currency || 'UYU') !== liveCur ||
+                (liveCard && normalizeStr(d.cardName || '') !== normalizeStr(liveCard))
+              );
+              const rKey = `pend_card_edit_${dId}_${cardTx.id}_${Math.round(liveAmt * 100)}`;
+              if (differs && !findingsByKey.has(rKey)) {
+                findingsByKey.set(rKey, {
+                  repairKey: rKey,
+                  actionType: 'update_card_debt',
+                  source: 'Local',
+                  kindLabel: 'Compra con tarjeta editada',
+                  debtId: dId,
+                  txId: String(cardTx.id),
+                  title: d.title || cardTx.title,
+                  date: cardTx.date || '',
+                  editTs: txTs,
+                  prevSummary: `Pendientes actual: ${formatMoney(d.amount, d.currency || 'UYU')}`,
+                  nextSummary: `Actualizar a ${formatMoney(liveAmt, liveCur)}${liveCard ? ' (' + liveCard + ')' : ''}`,
+                  badgeText: formatMoney(liveAmt, liveCur),
+                  targetAmount: liveAmt,
+                  targetCurrency: liveCur,
+                  targetCardName: liveCard,
+                  alreadyRepaired: repairedSet.has(rKey),
+                  hadLaterManualDebtEdit: false,
+                  selected: !repairedSet.has(rKey)
+                });
+              }
+            }
+          }
+        }
+      }
+
+      return Array.from(findingsByKey.values()).sort((a, b) => (Number(b.editTs) || 0) - (Number(a.editTs) || 0));
+    }
+
+    async function scanMissedPendingEditsFromHistory() {
+      let snapshots = [];
+      try {
+        snapshots = await fetchGitHubSyncSnapshots(35);
+      } catch (e) {
+        snapshots = [];
+      }
+      return detectMissedPendingEditsFromSnapshotsAndLocal(snapshots, Number(state.resetAt) || 0, state.repairedPendingEditKeys || []);
+    }
+
+    function applyMissedPendingEditItems(itemsToApply, silent = false) {
+      const list = Array.isArray(itemsToApply) ? itemsToApply : [];
+      if (!list.length) return [];
+      if (!Array.isArray(state.repairedPendingEditKeys)) state.repairedPendingEditKeys = [];
+      const applied = [];
+      const yieldTouched = new Map();
+
+      list.forEach(item => {
+        if (!item || !item.repairKey || state.repairedPendingEditKeys.includes(item.repairKey)) return;
+        const d = (Array.isArray(state.debts) ? state.debts : []).find(x => x && String(x.id) === String(item.debtId));
+        if (!d) return;
+
+        // First clean up any bogus auto-sync tx that fought against a previous movement edit
+        if (Array.isArray(item.bogusSyncTxIds) && item.bogusSyncTxIds.length && Array.isArray(state.transactions)) {
+          const bogusSet = new Set(item.bogusSyncTxIds.map(String));
+          state.transactions.forEach(t => {
+            if (t && bogusSet.has(String(t.id))) {
+              recordDeletedId(t.id);
+              const touched = applyTxEffectToAccounts(t, -1);
+              if (touched && touched.yieldEnabled) {
+                const ts = Number(t.timestamp) || Date.now();
+                const prevMin = yieldTouched.get(touched.id);
+                yieldTouched.set(touched.id, prevMin ? Math.min(prevMin, ts) : ts);
+              }
+            }
+          });
+          state.transactions = state.transactions.filter(t => !t || !bogusSet.has(String(t.id)));
+        }
+
+        let didChange = false;
+        if (item.actionType === 'sync_loan_from_txs') {
+          const loanTxs = findLoanPrincipalTransactionsForDebt(d);
+          loanTxs.forEach(t => {
+            t.category = 'Préstamo';
+            t.isLoanPrincipal = true;
+            t.linkedDebtId = d.id;
+          });
+          const res = syncLoanDebtFromPrincipalMovements(d, { preferredAccountId: item.preferredAccountId || null });
+          if (res.action === 'delete_debt') {
+            recordDeletedId(d.id);
+            state.debts = state.debts.filter(x => x && String(x.id) !== String(d.id));
+            didChange = true;
+          } else if (res.action === 'updated') {
+            didChange = true;
+          }
+        } else if (item.actionType === 'update_card_debt') {
+          d.amount = Number(item.targetAmount) || d.amount;
+          d.currency = item.targetCurrency || d.currency;
+          if (item.targetCardName) {
+            d.cardName = item.targetCardName;
+            d.counterparty = item.targetCardName;
+          }
+          if (d.amount > 0.01 && d.status === 'settled' && (parseInt(d.paidInstallments, 10) || 0) < (parseInt(d.installmentsCount, 10) || 1)) {
+            d.status = 'pending';
+            delete d.settledAt;
+          }
+          d.updatedAt = Date.now();
+          const txRef = (state.transactions || []).find(t => t && String(t.id) === String(item.txId));
+          if (txRef) txRef.linkedDebtId = d.id;
+          didChange = true;
+        } else if (item.actionType === 'apply_settlement_edit_delta') {
+          if (syncDebtFromSettlementTxEdit(d, item.oldTxRef, item.newTxRef)) {
+            const txRef = (state.transactions || []).find(t => t && String(t.id) === String(item.txId));
+            if (txRef) { txRef.linkedDebtId = d.id; txRef.isDebtSettlement = true; }
+            didChange = true;
+          }
+        } else if (item.actionType === 'revert_deleted_settlement') {
+          if (revertDebtFromSettlementTxDelete(d, item.deletedTxRef)) {
+            didChange = true;
+          }
+        } else if (item.actionType === 'delete_debt') {
+          recordDeletedId(d.id);
+          state.debts = state.debts.filter(x => x && String(x.id) !== String(d.id));
+          didChange = true;
+        }
+
+        if (didChange) {
+          state.repairedPendingEditKeys.push(item.repairKey);
+          applied.push(item);
+        }
+      });
+
+      if (applied.length > 0) {
+        if (state.repairedPendingEditKeys.length > 300) state.repairedPendingEditKeys = state.repairedPendingEditKeys.slice(-300);
+        yieldTouched.forEach((minTs, accId) => {
+          const acc = (state.accounts || []).find(a => a.id === accId);
+          if (acc && acc.yieldEnabled) recalculateYieldsForAccountFrom(acc, minTs, Date.now());
+        });
+        saveState(true, true);
+        if (!silent) {
+          spawnFloatingBurst(`🛠️ ${applied.length} ${applied.length === 1 ? 'edición aplicada en Pendientes' : 'ediciones aplicadas en Pendientes'}`, true);
+        }
+      }
+      return applied;
+    }
+
+    async function repairMissedPendingEditsFromHistory(autoApply = false) {
+      if (ui.pendingRepairLoading) return;
+      ui.pendingRepairLoading = true;
+      ui.pendingRepairError = '';
+      if (!autoApply) render();
+      try {
+        const findings = await scanMissedPendingEditsFromHistory();
+        ui.pendingRepairItems = findings;
+        const pendingAuto = findings.filter(f => !f.alreadyRepaired && !f.hadLaterManualDebtEdit);
+        const pendingManual = findings.filter(f => !f.alreadyRepaired && f.hadLaterManualDebtEdit);
+
+        if (autoApply && pendingAuto.length > 0) {
+          const applied = applyMissedPendingEditItems(pendingAuto, false);
+          if (applied.length > 0) {
+            applied.forEach(a => {
+              const ref = ui.pendingRepairItems.find(x => x.repairKey === a.repairKey);
+              if (ref) { ref.alreadyRepaired = true; ref.selected = false; }
+            });
+            ui.pendingRepairSummary = {
+              applied,
+              pendingManualCount: pendingManual.length
+            };
+          }
+        } else if (autoApply && pendingManual.length > 0) {
+          ui.pendingRepairSummary = {
+            applied: [],
+            pendingManualCount: pendingManual.length
+          };
+        } else if (autoApply) {
+          ui.pendingRepairSummary = null;
+        }
+        ui.pendingRepairLoading = false;
+        render();
+      } catch (err) {
+        ui.pendingRepairLoading = false;
+        ui.pendingRepairError = `No se pudo auditar Pendientes: ${err && err.message ? err.message : 'error de conexión'}`;
+        if (!autoApply) render();
+      }
+    }
+
+    function openPendingRepairModal() {
+      ui.showNotificationsModal = false;
+      ui.showPendingRepairModal = true;
+      render();
+      repairMissedPendingEditsFromHistory(false);
+    }
+
+    function togglePendingRepairItem(repairKey, checked) {
+      const it = (ui.pendingRepairItems || []).find(x => x.repairKey === repairKey);
+      if (it && !it.alreadyRepaired) {
+        it.selected = Boolean(checked);
+        render();
+      }
+    }
+
+    function applySelectedPendingRepairs() {
+      const chosen = (ui.pendingRepairItems || []).filter(x => x.selected && !x.alreadyRepaired);
+      if (!chosen.length) {
+        ui.showPendingRepairModal = false;
+        render();
+        return;
+      }
+      const applied = applyMissedPendingEditItems(chosen, false);
+      if (applied.length > 0) {
+        applied.forEach(a => {
+          const ref = ui.pendingRepairItems.find(x => x.repairKey === a.repairKey);
+          if (ref) { ref.alreadyRepaired = true; ref.selected = false; }
+        });
+        ui.pendingRepairSummary = {
+          applied,
+          pendingManualCount: (ui.pendingRepairItems || []).filter(x => !x.alreadyRepaired).length
+        };
+      }
+      ui.showPendingRepairModal = false;
       render();
     }
 
@@ -8114,7 +8851,8 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
         if (t.isDebtSettlement || t.linkedDebtId) return false;
         if (isSettlementTransactionTitle(t.title || '')) return false;
         const tIdStr = String(t.id || '');
-        if (!tIdStr.startsWith('tx_loan_') && t.category !== 'Préstamo') return false;
+        const looksLoanTitle = /^🤝|\bpr[eé]stamo\b/i.test(String(t.title || ''));
+        if (!tIdStr.startsWith('tx_loan_') && t.category !== 'Préstamo' && !t.isLoanPrincipal && !looksLoanTitle) return false;
         const tNorm = normalizeStr(`${t.title || ''} ${t.accountName || ''}`);
         if (dTitle.length >= 3 && tNorm.includes(dTitle)) return true;
         if (dParty.length >= 3 && !['por pagar', 'por cobrar', 'prestamo'].includes(dParty) && tNorm.includes(dParty)) return true;
@@ -8201,6 +8939,16 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
         const expectedPrincipal = Number((Math.abs(Number(d.amount) || 0) + partialSum).toFixed(2));
         if (expectedPrincipal <= 0) continue;
         const expectedSigned = Number((expectedSign * expectedPrincipal).toFixed(2));
+
+        // Si algún movimiento principal fue editado MÁS RECIENTEMENTE que la deuda (o perdió la categoría Préstamo al editarse),
+        // no revertir el movimiento desde Pendientes: el auditor de Pendientes sincronizará la deuda hacia el movimiento editado.
+        const debtEditRefTs = Math.max(Number(d.updatedAt) || 0, Number(d.createdAt) || 0, Number(d.cashCreditedAt) || 0);
+        const userPrincipalTxs = principalTxs.filter(t => !String(t.id || '').startsWith('tx_loan_sync_'));
+        const hasNewerEditedMovement = userPrincipalTxs.some(t =>
+          (Number(t.updatedAt) || 0) > debtEditRefTs + 2000 ||
+          ((t.isLoanPrincipal || String(t.id || '').startsWith('tx_loan_')) && t.category && t.category !== 'Préstamo')
+        );
+        if (hasNewerEditedMovement) continue;
 
         let postedSigned = 0;
         if (principalTxs.length > 0) {
@@ -10784,6 +11532,10 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
             isPollingBridge = false;
           }
           autoCreditLegacyReceivedLoans(false);
+          if (localStorage.getItem('KRONO_PENDING_REPAIR_DONE_V6610') !== '1') {
+            await repairMissedPendingEditsFromHistory(true);
+            localStorage.setItem('KRONO_PENDING_REPAIR_DONE_V6610', '1');
+          }
           reconcileHistoricalLoanEdits(false);
           if (localStorage.getItem('KRONO_EDIT_SCAN_DONE_V660') !== '1') {
             await repairMissedTransactionEditsFromGitHub(true);
@@ -10875,6 +11627,17 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
           </div>
         </div>
         ${renderSmartAlertsStrip()}
+        ${ui.pendingRepairSummary && (ui.pendingRepairSummary.applied.length || ui.pendingRepairSummary.pendingManualCount > 0) ? `<div class="glass-97 rounded-2xl p-4 border border-cyan-400/50 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-extrabold text-cyan-200">🛠️ ${ui.pendingRepairSummary.applied.length ? `Ediciones previas aplicadas en Pendientes (${ui.pendingRepairSummary.applied.length})` : `Ediciones previas de Pendientes para revisar (${ui.pendingRepairSummary.pendingManualCount})`}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openPendingRepairModal()" class="text-[10px] font-bold text-cyan-300 hover:text-cyan-100">Ver detalle</button>
+              <button type="button" onclick="ui.pendingRepairSummary=null;render();" class="text-slate-400 text-xs">✕</button>
+            </div>
+          </div>
+          ${ui.pendingRepairSummary.applied.length ? `<div class="space-y-1 text-[11px] text-slate-200">${ui.pendingRepairSummary.applied.map(a => `<div class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/50 border border-white/10"><span class="truncate"><strong>${escapeAttr(a.title)}</strong> · <span class="text-slate-300">${escapeAttr(a.nextSummary)}</span></span><span class="mono font-extrabold text-emerald-300 shrink-0">✓ ${escapeAttr(a.badgeText || 'Aplicado')}</span></div>`).join('')}</div>` : ''}
+          ${ui.pendingRepairSummary.pendingManualCount > 0 ? `<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-amber-200"><span>Hay ${ui.pendingRepairSummary.pendingManualCount} edición(es) con cambios manuales posteriores para confirmar.</span><button type="button" onclick="openPendingRepairModal()" class="spring-btn px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-100 font-bold text-[10px] shrink-0">Revisar</button></div>` : ''}
+        </div>` : ''}
         ${ui.editRepairSummary && (ui.editRepairSummary.applied.length || ui.editRepairSummary.pendingManualCount > 0) ? `<div class="glass-97 rounded-2xl p-4 border border-emerald-400/45 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="text-xs font-extrabold text-emerald-200">🛠️ ${ui.editRepairSummary.applied.length ? `Corrección automática de ediciones previas (${ui.editRepairSummary.applied.length})` : `Ediciones previas pendientes de revisión (${ui.editRepairSummary.pendingManualCount})`}</div>
@@ -11424,12 +12187,24 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
             <p class="text-xs text-slate-400 mt-0.5">Control individual de tarjetas (ej. Itaú Visa), próximo pago, cuotas y saldos</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openPendingRepairModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-xs">🛠️ Auditar Ediciones</button>
             ${(() => { const adj = getPendingLoanPrincipalAdjustments(); return adj.length ? `<button type="button" onclick="reconcileHistoricalLoanEdits(false)" class="spring-btn px-3.5 py-2 rounded-xl bg-amber-500/25 border border-amber-400/45 text-amber-200 font-bold text-xs">⚖️ Ajustar préstamos (${adj.length})</button>` : ''; })()}
             ${(() => { const unc = getUncreditedNonCardDebts(); return unc.length ? `<button type="button" onclick="openRetroLoanCreditModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold text-xs">💵 Cargar en Efectivo (${unc.length})</button>` : ''; })()}
             <button onclick="openNewCardModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 font-bold text-xs">+ Nueva tarjeta</button>
             <button onclick="ui.showNewDebtModal=true;render();setTimeout(()=>updateNewDebtLoanUI(),25);" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
           </div>
         </div>
+        ${ui.pendingRepairSummary && (ui.pendingRepairSummary.applied.length || ui.pendingRepairSummary.pendingManualCount > 0) ? `<div class="glass-97 rounded-2xl p-4 border border-cyan-400/50 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="text-xs font-extrabold text-cyan-200">🛠️ ${ui.pendingRepairSummary.applied.length ? `Ediciones previas aplicadas en Pendientes (${ui.pendingRepairSummary.applied.length})` : `Ediciones previas de Pendientes para revisar (${ui.pendingRepairSummary.pendingManualCount})`}</div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="openPendingRepairModal()" class="text-[10px] font-bold text-cyan-300 hover:text-cyan-100">Ver detalle</button>
+              <button type="button" onclick="ui.pendingRepairSummary=null;render();" class="text-slate-400 text-xs">✕</button>
+            </div>
+          </div>
+          ${ui.pendingRepairSummary.applied.length ? `<div class="space-y-1 text-[11px] text-slate-200">${ui.pendingRepairSummary.applied.map(a => `<div class="flex flex-wrap items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/50 border border-white/10"><span class="truncate"><strong>${escapeAttr(a.title)}</strong> · <span class="text-slate-300">${escapeAttr(a.nextSummary)}</span></span><span class="mono font-extrabold text-emerald-300 shrink-0">✓ ${escapeAttr(a.badgeText || 'Aplicado')}</span></div>`).join('')}</div>` : ''}
+          ${ui.pendingRepairSummary.pendingManualCount > 0 ? `<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-amber-200"><span>Hay ${ui.pendingRepairSummary.pendingManualCount} edición(es) con cambios manuales posteriores para confirmar.</span><button type="button" onclick="openPendingRepairModal()" class="spring-btn px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-100 font-bold text-[10px] shrink-0">Revisar</button></div>` : ''}
+        </div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="spring-card glass-97 rounded-3xl p-4">
             <div class="text-[11px] text-slate-400">Me deben / Prestado</div>
@@ -11690,6 +12465,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
             <div class="flex flex-wrap gap-2">
               <button onclick="exportBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-cyan-500/20 text-cyan-200 font-bold text-xs">📤 Exportar</button>
               <button onclick="importBackupJSON()" class="spring-btn px-3 py-2 rounded-xl bg-violet-500/20 text-violet-200 font-bold text-xs">📥 Importar</button>
+              <button type="button" onclick="openPendingRepairModal()" class="spring-btn px-3 py-2 rounded-xl bg-cyan-500/20 text-cyan-200 font-bold text-xs">🛠️ Auditar Pendientes</button>
               <button type="button" onclick="openEditRepairModal()" class="spring-btn px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-200 font-bold text-xs">🛠️ Ediciones GitHub</button>
               <button onclick="wipeAllAndStartFresh()" class="spring-btn px-3 py-2 rounded-xl bg-amber-500/20 text-amber-200 font-bold text-xs">🧹 Desde Cero</button>
               <button onclick="restoreDemoData()" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">🔄 Demo</button>
@@ -12675,6 +13451,54 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
             <div class="flex justify-end gap-2 pt-2 border-t border-white/10 shrink-0">
               <button type="button" onclick="closeTopModal(true)" class="px-4 py-2 text-xs text-slate-300">Cerrar</button>
               ${items.length ? `<button type="button" onclick="confirmBulkImportSelected()" ${selCount === 0 ? 'disabled' : ''} class="spring-btn px-5 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">✅ Importar ${selCount} seleccionados</button>` : ''}
+            </div>
+          </div></div>`;
+        })()}
+        ${(() => {
+          if (!ui.showPendingRepairModal) return '';
+          const items = Array.isArray(ui.pendingRepairItems) ? ui.pendingRepairItems : [];
+          const pendingSelCount = items.filter(x => x.selected && !x.alreadyRepaired).length;
+          return `<div onclick="if(event.target===this)closeTopModal(true);" class="krono-modal-backdrop fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4${modalAnimClass}"><div class="glass-97 w-full max-w-lg rounded-3xl p-6 border-2 border-cyan-400/50 space-y-3.5 max-h-[90dvh] overflow-y-auto krono-modal-card${modalAnimClass}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-base font-extrabold text-white">🛠️ Auditoría de Ediciones en Pendientes</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">Escanea tu historial de GitHub y estado actual para detectar ediciones o eliminaciones previas de movimientos que no se habían reflejado en Pendientes.</p>
+              </div>
+              <button type="button" onclick="closeTopModal(true)" class="text-slate-400">✕</button>
+            </div>
+            ${ui.pendingRepairLoading ? `<div class="p-6 text-center text-xs text-cyan-200 font-semibold">🔍 Revisando historial de movimientos y préstamos...</div>` : ''}
+            ${ui.pendingRepairError ? `<div class="p-3 rounded-2xl bg-rose-500/15 border border-rose-400/35 text-xs text-rose-200">${escapeAttr(ui.pendingRepairError)}</div>` : ''}
+            ${!ui.pendingRepairLoading && !ui.pendingRepairError ? (
+              items.length ? `<div class="space-y-2 max-h-72 overflow-y-auto krono-box-scroll pr-1">${items.map(it => {
+                const isDone = Boolean(it.alreadyRepaired);
+                const safeKey = escapeAttr(it.repairKey).replace(/'/g, "\\'");
+                return `<div class="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-950/55 border ${isDone ? 'border-emerald-400/25 opacity-80' : (it.selected ? 'border-cyan-400/50' : 'border-white/10')}">
+                <input type="checkbox" ${isDone ? 'checked disabled' : (it.selected ? 'checked' : '')} onchange="togglePendingRepairItem('${safeKey}', this.checked)" class="mt-0.5 accent-cyan-400 shrink-0 ${isDone ? '' : 'cursor-pointer'}" />
+                <div class="min-w-0 flex-1 text-xs space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-white truncate">${escapeAttr(it.title)}</span>
+                    <span class="mono font-extrabold shrink-0 text-cyan-200">${escapeAttr(it.badgeText || '')}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-300">${escapeAttr(it.prevSummary)}</div>
+                  <div class="text-[10px] text-emerald-200 font-semibold">→ ${escapeAttr(it.nextSummary)}</div>
+                  <div class="text-[10px] text-slate-400 flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span class="px-1.5 py-0.5 rounded bg-white/10 text-slate-200 font-semibold">${escapeAttr(it.kindLabel || 'Edición')}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 mono">${escapeAttr(it.source || 'Local')}</span>
+                    ${it.date ? `<span class="mono">${escapeAttr(it.date)}</span>` : ''}
+                    ${isDone ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-bold">✓ Aplicado</span>' : ''}
+                    ${(!isDone && it.hadLaterManualDebtEdit) ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 font-bold">⚠️ Editado manual luego</span>' : ''}
+                  </div>
+                </div>
+              </div>`;
+              }).join('')}</div>`
+              : `<div class="p-5 rounded-2xl bg-slate-950/45 border border-white/10 text-center text-xs text-emerald-200 font-semibold">✅ No hay ediciones previas pendientes por aplicar: tus préstamos y tarjetas coinciden con tus movimientos.</div>`
+            ) : ''}
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-white/10">
+              <button type="button" onclick="repairMissedPendingEditsFromHistory(false)" class="spring-btn px-3 py-2 rounded-xl bg-white/10 text-slate-200 font-bold text-xs">🔄 Re-escanear</button>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="closeTopModal(true)" class="px-3.5 py-2 text-xs text-slate-300">Cerrar</button>
+                ${pendingSelCount > 0 ? `<button type="button" onclick="applySelectedPendingRepairs()" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-xs">Aplicar (${pendingSelCount})</button>` : ''}
+              </div>
             </div>
           </div></div>`;
         })()}
