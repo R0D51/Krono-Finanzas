@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Krono Finanzas</title>
   <script>
-    // KRONO OTA BOOTLOADER v6.6.7
+    // KRONO OTA BOOTLOADER v6.6.8
     (function() {
       if (window.__KRONO_OTA_BOOTED__) return;
       const params = new URLSearchParams(window.location.search);
@@ -1101,7 +1101,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
   <div id="app-root" class="relative z-10 h-[100dvh] max-h-[100dvh] w-full max-w-[100vw] flex flex-col overflow-hidden"></div>
 
   <script>
-    const APP_BASE_VERSION = '6.6.7';
+    const APP_BASE_VERSION = '6.6.8';
     const STORAGE_KEY = 'krono_finanzas_v4_state';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('krono_finanzas_realtime_v4') : null;
 
@@ -1127,7 +1127,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
       cloudWebhookUrl: DEFAULT_CLOUD_WEBHOOK_URL,
       githubRepo: DEFAULT_GH_REPO, githubBranch: 'main', githubFilePath: 'ota.json',
       githubToken: '',
-      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.7',
+      githubAutoPublishRelease: true, lastReleaseTag: 'v6.6.8',
       autoCheckOta: true, processedCommandIds: [], externalCommandHistory: [],
       exchangeRate: 41.5, defaultCurrency: 'UYU', ttsEnabled: true, voiceLang: 'es-UY',
       accounts: [
@@ -2284,6 +2284,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
         isPollingBridge = false;
       }
       autoCreditLegacyReceivedLoans(false);
+      reconcileHistoricalLoanEdits(false);
       processAllYieldAccounts(Date.now(), false);
       processAutoRecurringExpenses(false);
       if (state.autoCheckOta || manual) await checkGitHubReleaseOtaUpdate(manual);
@@ -7756,6 +7757,56 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
         }
       });
     }
+    function findLoanPrincipalTransactionsForDebt(d) {
+      if (!d) return [];
+      const accs = Array.isArray(state.accounts) ? state.accounts : [];
+      if (!accs.length) return [];
+      const realAccIds = new Set(accs.map(a => String(a.id)));
+      const txs = Array.isArray(state.transactions) ? state.transactions : [];
+      const dIdStr = String(d.id || '');
+      const direct = txs.filter(t => {
+        if (!t || !realAccIds.has(String(t.accountId || ''))) return false;
+        if (t.isDebtSettlement) return false;
+        const tIdStr = String(t.id || '');
+        if (tIdStr === 'tx_loan_retro_' + dIdStr) return true;
+        if (t.linkedDebtId && String(t.linkedDebtId) === dIdStr) {
+          if (t.isLoanPrincipal || t.isDebtAdjustment || tIdStr.startsWith('tx_loan_')) return true;
+        }
+        return false;
+      });
+      if (direct.length) return direct;
+
+      // Legacy fallback for older loan principal transactions created without linkedDebtId
+      const isLoanLike = d.paymentMethod === 'personal' || /\b(?:prestamo|prestamos|presto|prestaron|prestado)\b/i.test(normalizeStr(`${d.title || ''} ${d.notes || ''}`));
+      if (!isLoanLike) return [];
+      const dTitle = normalizeStr(d.title || '');
+      const dParty = normalizeStr(d.counterparty || '');
+      return txs.filter(t => {
+        if (!t || !realAccIds.has(String(t.accountId || ''))) return false;
+        if (t.isDebtSettlement || t.linkedDebtId) return false;
+        if (isSettlementTransactionTitle(t.title || '')) return false;
+        const tIdStr = String(t.id || '');
+        if (!tIdStr.startsWith('tx_loan_') && t.category !== 'Préstamo') return false;
+        const tNorm = normalizeStr(`${t.title || ''} ${t.accountName || ''}`);
+        if (dTitle.length >= 3 && tNorm.includes(dTitle)) return true;
+        if (dParty.length >= 3 && !['por pagar', 'por cobrar', 'prestamo'].includes(dParty) && tNorm.includes(dParty)) return true;
+        return false;
+      });
+    }
+
+    function getDebtPartialPaymentsTotalInDebtCurrency(d) {
+      if (!d || !Array.isArray(d.partialPayments) || !d.partialPayments.length) return 0;
+      const rate = Number(state.exchangeRate) || 41.5;
+      const dCur = d.currency || 'UYU';
+      return Number(d.partialPayments.reduce((sum, pp) => {
+        if (!pp) return sum;
+        const pAmt = Math.abs(Number(pp.amount) || 0);
+        const pCur = pp.currency || dCur;
+        const inDebt = (pCur === dCur) ? pAmt : (pCur === 'USD' && dCur === 'UYU' ? pAmt * rate : pAmt / rate);
+        return sum + inDebt;
+      }, 0).toFixed(2));
+    }
+
     function resolveReferencedAccountForDebt(d) {
       if (!d || d.paymentMethod === 'credit_card') return null;
       const accs = Array.isArray(state.accounts) ? state.accounts : [];
@@ -7763,6 +7814,11 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
       if (d.cashCreditedAccountId) {
         const byId = accs.find(a => String(a.id) === String(d.cashCreditedAccountId));
         if (byId) return byId;
+      }
+      const principalTxs = findLoanPrincipalTransactionsForDebt(d);
+      if (principalTxs.length) {
+        const byTx = accs.find(a => String(a.id) === String(principalTxs[0].accountId));
+        if (byTx) return byTx;
       }
       const txs = Array.isArray(state.transactions) ? state.transactions : [];
       const linkedTx = txs.find(t => t && (
@@ -7777,6 +7833,163 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
         return pickDefaultCashAccount(d.currency || 'UYU');
       }
       return null;
+    }
+
+    function getPendingLoanPrincipalAdjustments() {
+      const list = Array.isArray(state.debts) ? state.debts : [];
+      const txs = Array.isArray(state.transactions) ? state.transactions : [];
+      const delMap = (state.deletedIds && typeof state.deletedIds === 'object') ? state.deletedIds : {};
+      const rate = Number(state.exchangeRate) || 41.5;
+      const convCur = (val, fromCur, toCur, fx = rate) => {
+        if (fromCur === toCur) return val;
+        if (fromCur === 'USD' && toCur === 'UYU') return val * fx;
+        if (fromCur === 'UYU' && toCur === 'USD') return val / fx;
+        return val;
+      };
+      const items = [];
+
+      for (const d of list) {
+        if (!d || d.status === 'settled') continue;
+        if (String(d.id || '').startsWith('debt_demo_')) continue;
+        if (d.skipAutoCashCredit) continue;
+        if (d.paymentMethod === 'credit_card' || isDebtCardInstrument(d) || String(d.cardName || '').trim()) continue;
+
+        const principalTxs = findLoanPrincipalTransactionsForDebt(d);
+        const hasCreditedAmt = Boolean(d.cashCredited) && Number(d.cashCreditedAmount) > 0;
+        if (!principalTxs.length && !hasCreditedAmt) continue;
+
+        const refAcc = resolveReferencedAccountForDebt(d);
+        if (!refAcc) continue;
+
+        const dCur = d.currency || 'UYU';
+        const dKind = d.kind || 'debt';
+        const expectedSign = (dKind === 'credit') ? -1 : 1;
+        const instCount = Math.max(1, parseInt(d.installmentsCount, 10) || 1);
+        const hasPartials = Array.isArray(d.partialPayments) && d.partialPayments.length > 0;
+        // Skip ambiguous multi-installment scaled partial-payment loans
+        if (hasPartials && instCount > 1) continue;
+
+        const partialSum = hasPartials ? getDebtPartialPaymentsTotalInDebtCurrency(d) : 0;
+        const expectedPrincipal = Number((Math.abs(Number(d.amount) || 0) + partialSum).toFixed(2));
+        if (expectedPrincipal <= 0) continue;
+        const expectedSigned = Number((expectedSign * expectedPrincipal).toFixed(2));
+
+        let postedSigned = 0;
+        if (principalTxs.length > 0) {
+          postedSigned = Number(principalTxs.reduce((sum, t) => {
+            const tAmt = Math.abs(Number(t.amount) || 0);
+            const tCur = t.currency || 'UYU';
+            const tFx = Number(t.fxRate) || rate;
+            const tSign = (t.type === 'income') ? 1 : -1;
+            return sum + (tSign * convCur(tAmt, tCur, dCur, tFx));
+          }, 0).toFixed(2));
+        } else {
+          postedSigned = Number((expectedSign * Math.abs(Number(d.cashCreditedAmount) || 0)).toFixed(2));
+        }
+
+        const deltaSigned = Number((expectedSigned - postedSigned).toFixed(2));
+        if (Math.abs(deltaSigned) < 0.05) continue;
+
+        if (
+          Number(d.reconciledLoanPrincipal) === expectedPrincipal &&
+          String(d.reconciledLoanCurrency || '') === dCur &&
+          String(d.reconciledLoanKind || '') === dKind
+        ) {
+          continue;
+        }
+
+        const syncTxId = `tx_loan_sync_${d.id}_${Math.round(expectedPrincipal * 100)}_${deltaSigned > 0 ? 'p' : 'n'}`;
+        if (delMap[syncTxId] || txs.some(t => t && t.id === syncTxId)) continue;
+
+        // Guard against legacy pay_obligations exact_amount reductions that already logged a settlement tx
+        const dTitleNorm = normalizeStr(d.title || '');
+        const dPartyNorm = normalizeStr(d.counterparty || '');
+        if ((expectedSign * deltaSigned) < 0) {
+          const reducedAmt = Math.abs(deltaSigned);
+          const hasMatchingSettlement = txs.some(t => {
+            if (!t || (!t.isDebtSettlement && !isSettlementTransactionTitle(t.title || ''))) return false;
+            const tInDebtCur = convCur(Math.abs(Number(t.amount) || 0), t.currency || 'UYU', dCur, Number(t.fxRate) || rate);
+            if (Math.abs(tInDebtCur - reducedAmt) > 0.15) return false;
+            const tNorm = normalizeStr(t.title || '');
+            return (dTitleNorm.length >= 3 && tNorm.includes(dTitleNorm)) || (dPartyNorm.length >= 3 && tNorm.includes(dPartyNorm));
+          });
+          if (hasMatchingSettlement) continue;
+        }
+
+        items.push({
+          debt: d,
+          refAcc,
+          dCur,
+          dKind,
+          postedAbs: Number(Math.abs(postedSigned).toFixed(2)),
+          expectedPrincipal,
+          deltaSigned,
+          syncTxId
+        });
+      }
+      return items;
+    }
+
+    function reconcileHistoricalLoanEdits(silent = false) {
+      const pending = getPendingLoanPrincipalAdjustments();
+      if (!pending.length) return 0;
+      if (!Array.isArray(state.transactions)) state.transactions = [];
+      const rate = Number(state.exchangeRate) || 41.5;
+      const nowTs = Date.now();
+      const now = new Date(nowTs);
+      let appliedCount = 0;
+      let lastSummary = '';
+
+      pending.forEach((item, idx) => {
+        const { debt: d, refAcc, dCur, dKind, postedAbs, expectedPrincipal, deltaSigned, syncTxId } = item;
+        const absDelta = Math.abs(deltaSigned);
+        if (absDelta < 0.05) return;
+        const txTs = nowTs + idx;
+        if (refAcc.yieldEnabled) processYieldForAccount(refAcc, txTs);
+        applyAmountToAccount(refAcc, absDelta, dCur, deltaSigned > 0 ? 1 : -1);
+
+        const txType = deltaSigned > 0 ? 'income' : 'expense';
+        state.transactions.unshift({
+          id: syncTxId,
+          title: `🤝 Ajuste préstamo: ${d.title} (${formatMoney(postedAbs, dCur)} → ${formatMoney(expectedPrincipal, dCur)})`,
+          amount: absDelta,
+          currency: dCur,
+          type: txType,
+          category: 'Préstamo',
+          accountId: refAcc.id,
+          accountName: refAcc.name,
+          date: formatTxDateDisplay(now),
+          timestamp: txTs,
+          fxRate: rate,
+          isLoanPrincipal: true,
+          isDebtAdjustment: true,
+          linkedDebtId: d.id,
+          updatedAt: txTs
+        });
+
+        if (refAcc.yieldEnabled) recalculateYieldsForAccountFrom(refAcc, txTs, Date.now());
+        d.cashCredited = true;
+        d.cashCreditedAccountId = refAcc.id;
+        d.cashCreditedAmount = expectedPrincipal;
+        d.cashCreditedAt = txTs;
+        d.reconciledLoanPrincipal = expectedPrincipal;
+        d.reconciledLoanCurrency = dCur;
+        d.reconciledLoanKind = dKind;
+        d.updatedAt = txTs;
+        appliedCount++;
+        lastSummary = `${refAcc.name.split(' ')[0]}: ${deltaSigned > 0 ? '+' : '-'}${formatMoney(absDelta, dCur)}`;
+      });
+
+      if (appliedCount > 0) {
+        saveState(true, true);
+        if (!silent) {
+          const msg = appliedCount === 1
+            ? `🤝 Ajuste de préstamo generado (${lastSummary})`
+            : `🤝 ${appliedCount} ajustes de préstamos generados en sus cuentas`;
+          spawnFloatingBurst(msg, true);
+        }
+      }
+      return appliedCount;
     }
 
     function recordDebtEditAccountImpact(d, prevSnap, targetAccountChoice = null) {
@@ -7907,10 +8120,14 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
 
         if (oldAcc.yieldEnabled) recalculateYieldsForAccountFrom(oldAcc, nowTs, Date.now());
         if (targetAcc.yieldEnabled) recalculateYieldsForAccountFrom(targetAcc, nowTs, Date.now());
+        const pSumRe = getDebtPartialPaymentsTotalInDebtCurrency(d);
         d.cashCredited = true;
         d.cashCreditedAccountId = targetAcc.id;
-        d.cashCreditedAmount = newAmt;
+        d.cashCreditedAmount = Number((newAmt + pSumRe).toFixed(2));
         d.cashCreditedAt = nowTs;
+        d.reconciledLoanPrincipal = Number((newAmt + pSumRe).toFixed(2));
+        d.reconciledLoanCurrency = newCur;
+        d.reconciledLoanKind = newKind;
         d.skipAutoCashCredit = false;
         return { changed: true, summary: `🤝 Reasignado: ${oldAcc.name.split(' ')[0]} → ${targetAcc.name.split(' ')[0]}` };
       }
@@ -7956,10 +8173,14 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
           updatedAt: nowTs
         });
         if (targetAcc.yieldEnabled) recalculateYieldsForAccountFrom(targetAcc, nowTs, Date.now());
+        const pSumAdj = getDebtPartialPaymentsTotalInDebtCurrency(d);
         d.cashCredited = true;
         d.cashCreditedAccountId = targetAcc.id;
-        d.cashCreditedAmount = newAmt;
+        d.cashCreditedAmount = Number((newAmt + pSumAdj).toFixed(2));
         d.cashCreditedAt = nowTs;
+        d.reconciledLoanPrincipal = Number((newAmt + pSumAdj).toFixed(2));
+        d.reconciledLoanCurrency = newCur;
+        d.reconciledLoanKind = newKind;
         d.skipAutoCashCredit = false;
         return {
           changed: true,
@@ -9426,6 +9647,13 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
                 const paidUYU = Math.min(remItemUYU, remPoolUYU);
                 const paidCur = (d.currency === 'USD' ? paidUYU / rate : paidUYU);
                 const newRemCur = Math.max(0, remItem - paidCur);
+                if (!Array.isArray(d.partialPayments)) d.partialPayments = [];
+                d.partialPayments.unshift({
+                  amount: Number(paidCur.toFixed(2)),
+                  currency: d.currency || 'UYU',
+                  note: 'Pago parcial',
+                  timestamp: effTs
+                });
                 if (newRemCur <= 0.01) {
                   d.amount = 0;
                   d.paidInstallments = instCount;
@@ -9892,6 +10120,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
       } finally {
         isPollingBridge = false;
       }
+      reconcileHistoricalLoanEdits(false);
       processAllYieldAccounts(Date.now(), false);
       processAutoRecurringExpenses(false);
     }
@@ -10085,6 +10314,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
             isPollingBridge = false;
           }
           autoCreditLegacyReceivedLoans(false);
+          reconcileHistoricalLoanEdits(false);
           if (localStorage.getItem('KRONO_EDIT_SCAN_DONE_V660') !== '1') {
             await repairMissedTransactionEditsFromGitHub(true);
             localStorage.setItem('KRONO_EDIT_SCAN_DONE_V660', '1');
@@ -10724,6 +10954,7 @@ input[type=number][step="any"]::-webkit-outer-spin-button {
             <p class="text-xs text-slate-400 mt-0.5">Control individual de tarjetas (ej. Itaú Visa), próximo pago, cuotas y saldos</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            ${(() => { const adj = getPendingLoanPrincipalAdjustments(); return adj.length ? `<button type="button" onclick="reconcileHistoricalLoanEdits(false)" class="spring-btn px-3.5 py-2 rounded-xl bg-amber-500/25 border border-amber-400/45 text-amber-200 font-bold text-xs">⚖️ Ajustar préstamos (${adj.length})</button>` : ''; })()}
             ${(() => { const unc = getUncreditedNonCardDebts(); return unc.length ? `<button type="button" onclick="openRetroLoanCreditModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold text-xs">💵 Cargar en Efectivo (${unc.length})</button>` : ''; })()}
             <button onclick="openNewCardModal()" class="spring-btn px-3.5 py-2 rounded-xl bg-violet-500/25 border border-violet-400/40 text-violet-200 font-bold text-xs">+ Nueva tarjeta</button>
             <button onclick="ui.showNewDebtModal=true;render();setTimeout(()=>updateNewDebtLoanUI(),25);" class="spring-btn px-4 py-2 rounded-xl bg-cyan-400 text-slate-950 font-bold text-xs">+ Nuevo</button>
