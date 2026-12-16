@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797385449909,
+  "updatedAt": 1797432006685,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -116,9 +116,15 @@
     "gtask_RFFONjJnZng1RFc3UERJQg",
     "gtask_Xzhrd3dLYXhTLUNzQzhqbg",
     "gtask_cnJJaG5YaDVOWnVRd1Q1cA",
-    "gtask_T1dfRnJ4S1J1YnV2YWtvZA"
+    "gtask_T1dfRnJ4S1J1YnV2YWtvZA",
+    "gtask_a19fWnJmLWVDb1E0R0lUWQ"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_a19fWnJmLWVDb1E0R0lUWQ",
+      "command": "Gasté $200 pesos en débito en huevos para ensuciar al Fede",
+      "date": "16/12 11:39"
+    },
     {
       "id": "gtask_T1dfRnJ4S1J1YnV2YWtvZA",
       "command": "Gasté $645 pesos en gomitas (en débito)",
@@ -163,11 +169,6 @@
       "id": "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ",
       "command": "El Santi me prestó $1,608 pesos para la casa",
       "date": "13/12 12:11"
-    },
-    {
-      "id": "gtask_LTZIcENWUmVESUxic2lXZA",
-      "command": "Me pagó en efectivo el Santi $1608 pesos",
-      "date": "13/12 12:10"
     }
   ],
   "accounts": [
@@ -184,14 +185,14 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 10860,
+      "balance": 10660,
       "icon": "🏦"
     },
     {
       "id": "acc_1796794105401",
       "name": "Mercado Pago",
       "currency": "UYU",
-      "balance": 34739.52,
+      "balance": 34744.99,
       "icon": "🫱🏼‍🫲🏼",
       "yieldEnabled": true,
       "yieldAnnualRate": 5.75,
@@ -199,8 +200,8 @@
       "yieldBusinessDaysOnly": true,
       "yieldStartTs": 1796796522223,
       "yieldStartDate": "2026-12-09",
-      "yieldLastProcessedDate": "2026-12-15",
-      "updatedAt": 1797335842757,
+      "yieldLastProcessedDate": "2026-12-16",
+      "updatedAt": 1797432006681,
       "isSavings": true
     },
     {
@@ -450,6 +451,40 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1797432006684_806",
+      "title": "🤖 Huevos para ensuciar al Fede",
+      "amount": 200,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Supermercado",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "16/12 11:39",
+      "timestamp": 1797431982711,
+      "fxRate": 41.5
+    },
+    {
+      "id": "tx_yield_acc_1796794105401_2026-12-16",
+      "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
+      "amount": 5.47,
+      "currency": "UYU",
+      "type": "yield",
+      "yieldSign": 1,
+      "isAutoYield": true,
+      "category": "Rendimientos",
+      "accountId": "acc_1796794105401",
+      "accountName": "Mercado Pago",
+      "date": "16/12 00:01",
+      "timestamp": 1797390060000,
+      "yieldCutoffDate": "2026-12-15",
+      "yieldCreditDate": "2026-12-16",
+      "yieldCutoffTs": 1797361200000,
+      "yieldDays": 1,
+      "yieldRate": 5.75,
+      "yieldBaseBalance": 34739.52,
+      "updatedAt": 1797432006681
+    },
     {
       "id": "tx_yield_acc_1796794105401_2026-12-15",
       "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
