@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797454972990,
+  "updatedAt": 1797455005469,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -185,7 +185,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 10768,
+      "balance": 11788,
       "icon": "🏦"
     },
     {
@@ -800,18 +800,19 @@
     },
     {
       "id": "tx_loan_ai_1797174928845_511",
-      "title": "🤖 🤝 Préstamo recibido: Préstamo de Bruno (Bruno)",
-      "amount": 1608,
+      "title": "🤝 Préstamo recibido: Préstamo de Bruno (Bruno)",
+      "amount": 2628,
       "currency": "UYU",
       "type": "income",
-      "category": "Préstamo",
+      "category": "Ingreso",
       "accountId": "acc_1796791468742",
       "accountName": "Itaú Debito",
       "date": "13/12 12:14",
       "timestamp": 1797174899881,
       "fxRate": 41.5,
       "isLoanPrincipal": true,
-      "linkedDebtId": "debt_1797174928845_174"
+      "linkedDebtId": "debt_1797174928845_174",
+      "updatedAt": 1797455005469
     },
     {
       "id": "tx_loan_ai_1797174877372_772",
