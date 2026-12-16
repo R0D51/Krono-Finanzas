@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797454898464,
+  "updatedAt": 1797454921784,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -185,7 +185,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 11788,
+      "balance": 10768,
       "icon": "🏦"
     },
     {
@@ -293,7 +293,7 @@
       "cardName": "",
       "installmentsCount": 1,
       "paidInstallments": 0,
-      "amount": 2628,
+      "amount": 1608,
       "currency": "UYU",
       "kind": "debt",
       "dueDate": "",
@@ -302,12 +302,13 @@
       "createdAt": 1797174899881,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_1796791468742",
-      "cashCreditedAmount": 2628,
-      "cashCreditedAt": 1797454836373,
-      "reconciledLoanPrincipal": 2628,
+      "cashCreditedAmount": 1608,
+      "cashCreditedAt": 1797454921783,
+      "reconciledLoanPrincipal": 1608,
       "reconciledLoanCurrency": "UYU",
       "reconciledLoanKind": "debt",
-      "updatedAt": 1797454836373
+      "updatedAt": 1797454921783,
+      "skipAutoCashCredit": false
     },
     {
       "id": "debt_1797174877371_452",
@@ -469,6 +470,23 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_loan_adj_1797454921783_642",
+      "title": "🤝 Ajuste préstamo: Préstamo de Bruno ($ 2.628 → $ 1.608)",
+      "amount": 1020,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Préstamo",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "16/12 18:02",
+      "timestamp": 1797454921783,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1797174928845_174",
+      "updatedAt": 1797454921783
+    },
     {
       "id": "tx_loan_adj_1797454898463_622",
       "title": "🤝 Ajuste préstamo: Lucas ($ 2.625 → $ 1.608)",
