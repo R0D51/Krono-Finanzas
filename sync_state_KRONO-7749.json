@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797454921784,
+  "updatedAt": 1797454929866,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -176,7 +176,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 10725,
+      "balance": 9600,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -342,7 +342,7 @@
       "cardName": "",
       "installmentsCount": 1,
       "paidInstallments": 0,
-      "amount": 2625,
+      "amount": 1500,
       "currency": "UYU",
       "kind": "debt",
       "dueDate": "",
@@ -351,12 +351,13 @@
       "createdAt": 1797174664145,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_cash",
-      "cashCreditedAmount": 2625,
-      "cashCreditedAt": 1797454836375,
-      "reconciledLoanPrincipal": 2625,
+      "cashCreditedAmount": 1500,
+      "cashCreditedAt": 1797454929865,
+      "reconciledLoanPrincipal": 1500,
       "reconciledLoanCurrency": "UYU",
       "reconciledLoanKind": "debt",
-      "updatedAt": 1797454836375
+      "updatedAt": 1797454929865,
+      "skipAutoCashCredit": false
     },
     {
       "id": "debt_1796792225686_242",
@@ -470,6 +471,23 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_loan_adj_1797454929865_548",
+      "title": "🤝 Ajuste préstamo: El Santi ($ 2.625 → $ 1.500)",
+      "amount": 1125,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "16/12 18:02",
+      "timestamp": 1797454929865,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1797174722800_432",
+      "updatedAt": 1797454929865
+    },
     {
       "id": "tx_loan_adj_1797454921783_642",
       "title": "🤝 Ajuste préstamo: Préstamo de Bruno ($ 2.628 → $ 1.608)",
