@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797455392287,
+  "updatedAt": 1797455402439,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -185,7 +185,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 12700,
+      "balance": 13720,
       "icon": "🏦"
     },
     {
@@ -471,23 +471,6 @@
     }
   ],
   "transactions": [
-    {
-      "id": "tx_loan_adj_1797455392285_435",
-      "title": "🤝 Ajuste préstamo: Préstamo de Bruno ($ 2.628 → $ 1.608)",
-      "amount": 1020,
-      "currency": "UYU",
-      "type": "expense",
-      "category": "Préstamo",
-      "accountId": "acc_1796791468742",
-      "accountName": "Itaú Debito",
-      "date": "16/12 18:09",
-      "timestamp": 1797455392285,
-      "fxRate": 41.5,
-      "isLoanPrincipal": true,
-      "isDebtAdjustment": true,
-      "linkedDebtId": "debt_1797174928845_174",
-      "updatedAt": 1797455392285
-    },
     {
       "id": "tx_1797432006684_806",
       "title": "🤖 Huevos para ensuciar al Fede",
@@ -1119,7 +1102,8 @@
     "tx_loan_adj_1797454921783_642": 1797455207494,
     "tx_loan_adj_1797454929865_548": 1797455210367,
     "tx_loan_adj_1797454972988_693": 1797455211765,
-    "tx_loan_adj_1797455334875_680": 1797455374754
+    "tx_loan_adj_1797455334875_680": 1797455374754,
+    "tx_loan_adj_1797455392285_435": 1797455402438
   },
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
