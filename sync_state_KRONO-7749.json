@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797455061941,
+  "updatedAt": 1797455191463,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -185,7 +185,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 13828,
+      "balance": 12808,
       "icon": "🏦"
     },
     {
@@ -623,23 +623,6 @@
       "isDebtAdjustment": true,
       "linkedDebtId": "debt_1797174877371_452",
       "updatedAt": 1797454836374
-    },
-    {
-      "id": "tx_loan_sync_debt_1797174928845_174_262800_p",
-      "title": "🤝 Ajuste préstamo: Préstamo de Bruno ($ 1.608 → $ 2.628)",
-      "amount": 1020,
-      "currency": "UYU",
-      "type": "income",
-      "category": "Préstamo",
-      "accountId": "acc_1796791468742",
-      "accountName": "Itaú Debito",
-      "date": "16/12 18:00",
-      "timestamp": 1797454836373,
-      "fxRate": 41.5,
-      "isLoanPrincipal": true,
-      "isDebtAdjustment": true,
-      "linkedDebtId": "debt_1797174928845_174",
-      "updatedAt": 1797454836373
     },
     {
       "id": "tx_1797432006684_806",
@@ -1261,7 +1244,8 @@
     "debt_1795461568642_995": 1796155879414,
     "debt_1795461189346_365": 1796155879414,
     "debt_demo_1": 1796155879414,
-    "debt_demo_2": 1796155879414
+    "debt_demo_2": 1796155879414,
+    "tx_loan_sync_debt_1797174928845_174_262800_p": 1797455191457
   },
   "repairedEditKeys": [
     "tx_loan_1796792225686_708_1796843759385"
