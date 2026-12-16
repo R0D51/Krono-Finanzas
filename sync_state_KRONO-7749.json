@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797432006685,
+  "updatedAt": 1797434442197,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -293,7 +293,7 @@
       "cardName": "",
       "installmentsCount": 1,
       "paidInstallments": 0,
-      "amount": 2628,
+      "amount": 1608,
       "currency": "UYU",
       "kind": "debt",
       "dueDate": "",
