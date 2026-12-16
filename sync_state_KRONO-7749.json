@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797454891360,
+  "updatedAt": 1797454898464,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -176,7 +176,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 11742,
+      "balance": 10725,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -412,7 +412,7 @@
       "cardName": "",
       "installmentsCount": 1,
       "paidInstallments": 0,
-      "amount": 2625,
+      "amount": 1608,
       "currency": "UYU",
       "kind": "debt",
       "dueDate": "20",
@@ -421,11 +421,11 @@
       "createdAt": 1796792119000,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_cash",
-      "cashCreditedAmount": 2625,
-      "cashCreditedAt": 1797454836377,
+      "cashCreditedAmount": 1608,
+      "cashCreditedAt": 1797454898463,
       "skipAutoCashCredit": false,
-      "updatedAt": 1797454836377,
-      "reconciledLoanPrincipal": 2625,
+      "updatedAt": 1797454898463,
+      "reconciledLoanPrincipal": 1608,
       "reconciledLoanCurrency": "UYU",
       "reconciledLoanKind": "debt"
     },
@@ -469,6 +469,23 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_loan_adj_1797454898463_622",
+      "title": "🤝 Ajuste préstamo: Lucas ($ 2.625 → $ 1.608)",
+      "amount": 1017,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "16/12 18:01",
+      "timestamp": 1797454898463,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1796792119950_887",
+      "updatedAt": 1797454898463
+    },
     {
       "id": "tx_loan_adj_1797454891358_974",
       "title": "🤝 Ajuste préstamo: Nano ($ 2.628 → $ 1.608)",
