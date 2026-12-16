@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797455053429,
+  "updatedAt": 1797455061941,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -185,7 +185,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 12808,
+      "balance": 13828,
       "icon": "🏦"
     },
     {
@@ -1024,17 +1024,18 @@
     {
       "id": "tx_loan_1796792119950_490",
       "title": "🤝 Préstamo: Lucas (Casa Gurices)",
-      "amount": 1608,
+      "amount": 2628,
       "currency": "UYU",
       "type": "income",
-      "category": "Préstamo",
+      "category": "Ingreso",
       "accountId": "acc_1796791468742",
       "accountName": "Itaú Debito",
       "date": "09/12 01:55",
       "timestamp": 1796792119000,
       "isLoanPrincipal": true,
       "linkedDebtId": "debt_1796792119950_887",
-      "updatedAt": 1796843773971
+      "updatedAt": 1797455061940,
+      "fxRate": 41.5
     },
     {
       "id": "tx_loan_1796791960714_803",
