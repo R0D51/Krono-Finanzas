@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797455402439,
+  "updatedAt": 1797458567064,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -293,7 +293,7 @@
       "cardName": "",
       "installmentsCount": 1,
       "paidInstallments": 0,
-      "amount": 1608,
+      "amount": 2628,
       "currency": "UYU",
       "kind": "debt",
       "dueDate": "",
@@ -304,10 +304,10 @@
       "cashCreditedAccountId": "acc_1796791468742",
       "cashCreditedAmount": 1608,
       "cashCreditedAt": 1797455392285,
-      "reconciledLoanPrincipal": 1608,
+      "reconciledLoanPrincipal": 2628,
       "reconciledLoanCurrency": "UYU",
       "reconciledLoanKind": "debt",
-      "updatedAt": 1797455392284,
+      "updatedAt": 1797458567061,
       "skipAutoCashCredit": false
     },
     {
