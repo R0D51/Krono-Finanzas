@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797434474626,
+  "updatedAt": 1797454836374,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -176,7 +176,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 9708,
+      "balance": 12762,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -185,7 +185,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 10660,
+      "balance": 11788,
       "icon": "🏦"
     },
     {
@@ -302,8 +302,12 @@
       "createdAt": 1797174899881,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_1796791468742",
-      "cashCreditedAmount": 1608,
-      "cashCreditedAt": 1797174928845
+      "cashCreditedAmount": 2628,
+      "cashCreditedAt": 1797454836373,
+      "reconciledLoanPrincipal": 2628,
+      "reconciledLoanCurrency": "UYU",
+      "reconciledLoanKind": "debt",
+      "updatedAt": 1797454836373
     },
     {
       "id": "debt_1797174877371_452",
@@ -323,7 +327,11 @@
       "cashCredited": true,
       "cashCreditedAccountId": "acc_1796791468742",
       "cashCreditedAmount": 1608,
-      "cashCreditedAt": 1797174877372
+      "cashCreditedAt": 1797454836374,
+      "reconciledLoanPrincipal": 1608,
+      "reconciledLoanCurrency": "UYU",
+      "reconciledLoanKind": "debt",
+      "updatedAt": 1797454836374
     },
     {
       "id": "debt_1797174722800_432",
@@ -342,8 +350,12 @@
       "createdAt": 1797174664145,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_cash",
-      "cashCreditedAmount": 1608,
-      "cashCreditedAt": 1797174722801
+      "cashCreditedAmount": 2625,
+      "cashCreditedAt": 1797454836375,
+      "reconciledLoanPrincipal": 2625,
+      "reconciledLoanCurrency": "UYU",
+      "reconciledLoanKind": "debt",
+      "updatedAt": 1797454836375
     },
     {
       "id": "debt_1796792225686_242",
@@ -362,10 +374,13 @@
       "createdAt": 1796792225000,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_cash",
-      "cashCreditedAmount": 1608,
-      "cashCreditedAt": 1796792787062,
+      "cashCreditedAmount": 2628,
+      "cashCreditedAt": 1797454836376,
       "skipAutoCashCredit": false,
-      "updatedAt": 1796792787062
+      "updatedAt": 1797454836376,
+      "reconciledLoanPrincipal": 2628,
+      "reconciledLoanCurrency": "UYU",
+      "reconciledLoanKind": "debt"
     },
     {
       "id": "debt_1796792173684_879",
@@ -406,10 +421,13 @@
       "createdAt": 1796792119000,
       "cashCredited": true,
       "cashCreditedAccountId": "acc_cash",
-      "cashCreditedAmount": 1608,
-      "cashCreditedAt": 1796792787062,
+      "cashCreditedAmount": 2625,
+      "cashCreditedAt": 1797454836377,
       "skipAutoCashCredit": false,
-      "updatedAt": 1796792787062
+      "updatedAt": 1797454836377,
+      "reconciledLoanPrincipal": 2625,
+      "reconciledLoanCurrency": "UYU",
+      "reconciledLoanKind": "debt"
     },
     {
       "id": "debt_1796791960714_791",
@@ -451,6 +469,91 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_loan_sync_debt_1796792119950_887_262500_p",
+      "title": "🤝 Ajuste préstamo: Lucas ($ 1.608 → $ 2.625)",
+      "amount": 1017,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "16/12 18:00",
+      "timestamp": 1797454836377,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1796792119950_887",
+      "updatedAt": 1797454836377
+    },
+    {
+      "id": "tx_loan_sync_debt_1796792225686_242_262800_p",
+      "title": "🤝 Ajuste préstamo: Nano ($ 1.608 → $ 2.628)",
+      "amount": 1020,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "16/12 18:00",
+      "timestamp": 1797454836376,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1796792225686_242",
+      "updatedAt": 1797454836376
+    },
+    {
+      "id": "tx_loan_sync_debt_1797174722800_432_262500_p",
+      "title": "🤝 Ajuste préstamo: El Santi ($ 1.608 → $ 2.625)",
+      "amount": 1017,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Préstamo",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "16/12 18:00",
+      "timestamp": 1797454836375,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1797174722800_432",
+      "updatedAt": 1797454836375
+    },
+    {
+      "id": "tx_loan_sync_debt_1797174877371_452_160800_p",
+      "title": "🤝 Ajuste préstamo: Préstamo de Leo ($ 1.500 → $ 1.608)",
+      "amount": 108,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Préstamo",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "16/12 18:00",
+      "timestamp": 1797454836374,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1797174877371_452",
+      "updatedAt": 1797454836374
+    },
+    {
+      "id": "tx_loan_sync_debt_1797174928845_174_262800_p",
+      "title": "🤝 Ajuste préstamo: Préstamo de Bruno ($ 1.608 → $ 2.628)",
+      "amount": 1020,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Préstamo",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "16/12 18:00",
+      "timestamp": 1797454836373,
+      "fxRate": 41.5,
+      "isLoanPrincipal": true,
+      "isDebtAdjustment": true,
+      "linkedDebtId": "debt_1797174928845_174",
+      "updatedAt": 1797454836373
+    },
     {
       "id": "tx_1797432006684_806",
       "title": "🤖 Huevos para ensuciar al Fede",
