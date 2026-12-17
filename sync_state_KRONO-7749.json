@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797482825722,
+  "updatedAt": 1797482832751,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -117,9 +117,15 @@
     "gtask_Xzhrd3dLYXhTLUNzQzhqbg",
     "gtask_cnJJaG5YaDVOWnVRd1Q1cA",
     "gtask_T1dfRnJ4S1J1YnV2YWtvZA",
-    "gtask_a19fWnJmLWVDb1E0R0lUWQ"
+    "gtask_a19fWnJmLWVDb1E0R0lUWQ",
+    "gtask_VXFLZ3RQaVVVOU93dXZxdg"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_VXFLZ3RQaVVVOU93dXZxdg",
+      "command": "Gasté $88 pesos en Mercado Pago",
+      "date": "16/12 20:03"
+    },
     {
       "id": "gtask_a19fWnJmLWVDb1E0R0lUWQ",
       "command": "Gasté $200 pesos en débito en huevos para ensuciar al Fede",
@@ -164,11 +170,6 @@
       "id": "gtask_U1Q0M29fTTNQeU1CNW9PTw",
       "command": "Préstamo de Leo: $1608 pesos (Itaú)",
       "date": "13/12 12:13"
-    },
-    {
-      "id": "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ",
-      "command": "El Santi me prestó $1,608 pesos para la casa",
-      "date": "13/12 12:11"
     }
   ],
   "accounts": [
@@ -192,7 +193,7 @@
       "id": "acc_1796794105401",
       "name": "Mercado Pago",
       "currency": "UYU",
-      "balance": 34750.46,
+      "balance": 34662.46,
       "icon": "🫱🏼‍🫲🏼",
       "yieldEnabled": true,
       "yieldAnnualRate": 5.75,
@@ -201,7 +202,7 @@
       "yieldStartTs": 1796796522223,
       "yieldStartDate": "2026-12-09",
       "yieldLastProcessedDate": "2026-12-17",
-      "updatedAt": 1797482825720,
+      "updatedAt": 1797482832749,
       "isSavings": true
     },
     {
@@ -492,6 +493,19 @@
       "yieldRate": 5.75,
       "yieldBaseBalance": 34744.99,
       "updatedAt": 1797482825720
+    },
+    {
+      "id": "tx_1797482832748_185",
+      "title": "🤖 Gasto en Mercado Pago",
+      "amount": 88,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "General",
+      "accountId": "acc_1796794105401",
+      "accountName": "Mercado Pago",
+      "date": "16/12 20:03",
+      "timestamp": 1797462192857,
+      "fxRate": 41.5
     },
     {
       "id": "tx_1797432006684_806",
