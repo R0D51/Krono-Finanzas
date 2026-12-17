@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797482832751,
+  "updatedAt": 1797482957198,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -177,7 +177,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 10725,
+      "balance": 10675,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -473,6 +473,19 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1797482957197_728",
+      "title": "Comida",
+      "amount": 50,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Comida y Salidas",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo",
+      "date": "17/12 01:49",
+      "timestamp": 1797482957000,
+      "fxRate": 41.5
+    },
     {
       "id": "tx_yield_acc_1796794105401_2026-12-17",
       "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
