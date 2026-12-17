@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797483004472,
+  "updatedAt": 1797544440970,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -118,9 +118,15 @@
     "gtask_cnJJaG5YaDVOWnVRd1Q1cA",
     "gtask_T1dfRnJ4S1J1YnV2YWtvZA",
     "gtask_a19fWnJmLWVDb1E0R0lUWQ",
-    "gtask_VXFLZ3RQaVVVOU93dXZxdg"
+    "gtask_VXFLZ3RQaVVVOU93dXZxdg",
+    "gtask_Ym90bHh5dmhHZENtWldQSA"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_Ym90bHh5dmhHZENtWldQSA",
+      "command": "Transferí de efectivo a débito $9,600",
+      "date": "17/12 15:07"
+    },
     {
       "id": "gtask_VXFLZ3RQaVVVOU93dXZxdg",
       "command": "Gasté $88 pesos en Mercado Pago",
@@ -165,11 +171,6 @@
       "id": "gtask_NVpaU0NWMk12NUxnSmI2aA",
       "command": "Bruno me prestó $1608 pesos en Itaú",
       "date": "13/12 12:14"
-    },
-    {
-      "id": "gtask_U1Q0M29fTTNQeU1CNW9PTw",
-      "command": "Préstamo de Leo: $1608 pesos (Itaú)",
-      "date": "13/12 12:13"
     }
   ],
   "accounts": [
@@ -177,7 +178,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 9655,
+      "balance": 55,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -186,7 +187,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 14740,
+      "balance": 24340,
       "icon": "🏦"
     },
     {
@@ -473,6 +474,25 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_tr_1797544440968_300",
+      "title": "🤖 ⇄ Transferencia: Efectivo → Itaú Debito",
+      "amount": 9600,
+      "currency": "UYU",
+      "type": "transfer",
+      "category": "Transferencia",
+      "accountId": "acc_cash",
+      "accountName": "Efectivo → Itaú Debito",
+      "fromAccountId": "acc_cash",
+      "toAccountId": "acc_1796791468742",
+      "fromAmount": 9600,
+      "fromCurrency": "UYU",
+      "toAmount": 9600,
+      "toCurrency": "UYU",
+      "date": "17/12 15:07",
+      "timestamp": 1797530825145,
+      "isDebtSettlement": true
+    },
     {
       "id": "tx_tr_1797483004472_51",
       "title": "⇄ Transferencia: Efectivo → Itaú Debito",
