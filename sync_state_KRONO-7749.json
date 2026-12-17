@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797459996543,
+  "updatedAt": 1797482825722,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -192,7 +192,7 @@
       "id": "acc_1796794105401",
       "name": "Mercado Pago",
       "currency": "UYU",
-      "balance": 34744.99,
+      "balance": 34750.46,
       "icon": "🫱🏼‍🫲🏼",
       "yieldEnabled": true,
       "yieldAnnualRate": 5.75,
@@ -200,8 +200,8 @@
       "yieldBusinessDaysOnly": true,
       "yieldStartTs": 1796796522223,
       "yieldStartDate": "2026-12-09",
-      "yieldLastProcessedDate": "2026-12-16",
-      "updatedAt": 1797432006681,
+      "yieldLastProcessedDate": "2026-12-17",
+      "updatedAt": 1797482825720,
       "isSavings": true
     },
     {
@@ -472,6 +472,27 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_yield_acc_1796794105401_2026-12-17",
+      "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
+      "amount": 5.47,
+      "currency": "UYU",
+      "type": "yield",
+      "yieldSign": 1,
+      "isAutoYield": true,
+      "category": "Rendimientos",
+      "accountId": "acc_1796794105401",
+      "accountName": "Mercado Pago",
+      "date": "17/12 00:01",
+      "timestamp": 1797476460000,
+      "yieldCutoffDate": "2026-12-16",
+      "yieldCreditDate": "2026-12-17",
+      "yieldCutoffTs": 1797447600000,
+      "yieldDays": 1,
+      "yieldRate": 5.75,
+      "yieldBaseBalance": 34744.99,
+      "updatedAt": 1797482825720
+    },
     {
       "id": "tx_1797432006684_806",
       "title": "🤖 Huevos para ensuciar al Fede",
