@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797544440970,
+  "updatedAt": 1797617694927,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -123,41 +123,6 @@
   ],
   "externalCommandHistory": [
     {
-      "id": "gtask_Ym90bHh5dmhHZENtWldQSA",
-      "command": "Transferí de efectivo a débito $9,600",
-      "date": "17/12 15:07"
-    },
-    {
-      "id": "gtask_VXFLZ3RQaVVVOU93dXZxdg",
-      "command": "Gasté $88 pesos en Mercado Pago",
-      "date": "16/12 20:03"
-    },
-    {
-      "id": "gtask_a19fWnJmLWVDb1E0R0lUWQ",
-      "command": "Gasté $200 pesos en débito en huevos para ensuciar al Fede",
-      "date": "16/12 11:39"
-    },
-    {
-      "id": "gtask_T1dfRnJ4S1J1YnV2YWtvZA",
-      "command": "Gasté $645 pesos en gomitas (en débito)",
-      "date": "13/12 23:00"
-    },
-    {
-      "id": "gtask_cnJJaG5YaDVOWnVRd1Q1cA",
-      "command": "Gasté $3880 pesos en regalo de mamá y Flor (crédito a 1 cuota)",
-      "date": "13/12 23:00"
-    },
-    {
-      "id": "gtask_Xzhrd3dLYXhTLUNzQzhqbg",
-      "command": "Gasté $300 pesos en nafta (con débito)",
-      "date": "13/12 22:59"
-    },
-    {
-      "id": "gtask_RFFONjJnZng1RFc3UERJQg",
-      "command": "Gasté $3407 pesos en ropa (jersey blanco y jersey café para la fiesta, para mí, en 1 cuota con tarjeta de crédito)",
-      "date": "13/12 22:58"
-    },
-    {
       "id": "gtask_UkVqTDRvWF9rWjB3NGt0Sw",
       "command": "Gasté $212 pesos en débito",
       "date": "13/12 16:05"
@@ -171,6 +136,41 @@
       "id": "gtask_NVpaU0NWMk12NUxnSmI2aA",
       "command": "Bruno me prestó $1608 pesos en Itaú",
       "date": "13/12 12:14"
+    },
+    {
+      "id": "gtask_U1Q0M29fTTNQeU1CNW9PTw",
+      "command": "Préstamo de Leo: $1608 pesos (Itaú)",
+      "date": "13/12 12:13"
+    },
+    {
+      "id": "gtask_bUZTUHdPSDhaUWN2ZDQ4cQ",
+      "command": "El Santi me prestó $1,608 pesos para la casa",
+      "date": "13/12 12:11"
+    },
+    {
+      "id": "gtask_LTZIcENWUmVESUxic2lXZA",
+      "command": "Me pagó en efectivo el Santi $1608 pesos",
+      "date": "13/12 12:10"
+    },
+    {
+      "id": "gtask_ZDdTTlp3SEg4WGFXMTdtNA",
+      "command": "Me transfirió Leo $1500 pesos a la cuenta",
+      "date": "13/12 12:10"
+    },
+    {
+      "id": "gtask_N09sVFBqTzltYWYwa2pfeA",
+      "command": "Me ingresaron $1608 pesos en débito",
+      "date": "11/12 21:06"
+    },
+    {
+      "id": "gtask_UXVpT1g1OUJ6Z0RaQkZqVw",
+      "command": "Ingreso de $3400 pesos en efectivo",
+      "date": "11/12 01:31"
+    },
+    {
+      "id": "gtask_djNOdGdWWWtDMXMtUFRXZw",
+      "command": "Me ingresaron $100 dólares en efectivo",
+      "date": "10/12 03:40"
     }
   ],
   "accounts": [
@@ -178,7 +178,7 @@
       "id": "acc_cash",
       "name": "Efectivo",
       "currency": "UYU",
-      "balance": 55,
+      "balance": -962,
       "icon": "👛",
       "updatedAt": 1796876722611,
       "isSavings": false
@@ -187,14 +187,14 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 24340,
+      "balance": 21280,
       "icon": "🏦"
     },
     {
       "id": "acc_1796794105401",
       "name": "Mercado Pago",
       "currency": "UYU",
-      "balance": 34662.46,
+      "balance": 34667.93,
       "icon": "🫱🏼‍🫲🏼",
       "yieldEnabled": true,
       "yieldAnnualRate": 5.75,
@@ -202,8 +202,8 @@
       "yieldBusinessDaysOnly": true,
       "yieldStartTs": 1796796522223,
       "yieldStartDate": "2026-12-09",
-      "yieldLastProcessedDate": "2026-12-17",
-      "updatedAt": 1797482832749,
+      "yieldLastProcessedDate": "2026-12-18",
+      "updatedAt": 1797617694136,
       "isSavings": true
     },
     {
@@ -475,6 +475,27 @@
   ],
   "transactions": [
     {
+      "id": "tx_yield_acc_1796794105401_2026-12-18",
+      "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
+      "amount": 5.47,
+      "currency": "UYU",
+      "type": "yield",
+      "yieldSign": 1,
+      "isAutoYield": true,
+      "category": "Rendimientos",
+      "accountId": "acc_1796794105401",
+      "accountName": "Mercado Pago",
+      "date": "18/12 00:01",
+      "timestamp": 1797562860000,
+      "yieldCutoffDate": "2026-12-17",
+      "yieldCreditDate": "2026-12-18",
+      "yieldCutoffTs": 1797534000000,
+      "yieldDays": 1,
+      "yieldRate": 5.75,
+      "yieldBaseBalance": 34750.46,
+      "updatedAt": 1797617694136
+    },
+    {
       "id": "tx_tr_1797544440968_300",
       "title": "🤖 ⇄ Transferencia: Efectivo → Itaú Debito",
       "amount": 9600,
@@ -544,7 +565,7 @@
       "yieldDays": 1,
       "yieldRate": 5.75,
       "yieldBaseBalance": 34744.99,
-      "updatedAt": 1797482825720
+      "updatedAt": 1797617694136
     },
     {
       "id": "tx_1797482832748_185",
@@ -591,7 +612,7 @@
       "yieldDays": 1,
       "yieldRate": 5.75,
       "yieldBaseBalance": 34739.52,
-      "updatedAt": 1797432006681
+      "updatedAt": 1797617694136
     },
     {
       "id": "tx_yield_acc_1796794105401_2026-12-15",
@@ -612,7 +633,7 @@
       "yieldDays": 1,
       "yieldRate": 5.75,
       "yieldBaseBalance": 34734.05,
-      "updatedAt": 1797335842757
+      "updatedAt": 1797617694136
     },
     {
       "id": "tx_yield_acc_1796794105401_2026-12-14",
@@ -633,7 +654,7 @@
       "yieldDays": 3,
       "yieldRate": 5.75,
       "yieldBaseBalance": 34717.64,
-      "updatedAt": 1797217269452
+      "updatedAt": 1797617694136
     },
     {
       "id": "tx_1797213658255_953",
@@ -738,7 +759,7 @@
       "amount": 1500,
       "currency": "UYU",
       "type": "income",
-      "category": "Préstamo",
+      "category": "Ingreso",
       "accountId": "acc_1796791468742",
       "accountName": "Itaú Debito",
       "date": "13/12 12:13",
@@ -1130,6 +1151,18 @@
   "recurringExpenses": [],
   "savingsGoals": [],
   "deletedIds": {
+    "tx_loan_adj_1797455392285_435": 1797455402438,
+    "tx_loan_adj_1797455334875_680": 1797455374754,
+    "tx_loan_adj_1797454972988_693": 1797455211765,
+    "tx_loan_adj_1797454929865_548": 1797455210367,
+    "tx_loan_adj_1797454921783_642": 1797455207494,
+    "tx_loan_adj_1797454898463_622": 1797455206321,
+    "tx_loan_adj_1797454891358_974": 1797455205090,
+    "tx_loan_sync_debt_1796792119950_887_262500_p": 1797455203776,
+    "tx_loan_sync_debt_1796792225686_242_262800_p": 1797455201015,
+    "tx_loan_sync_debt_1797174722800_432_262500_p": 1797455199781,
+    "tx_loan_sync_debt_1797174877371_452_160800_p": 1797455198490,
+    "tx_loan_sync_debt_1797174928845_174_262800_p": 1797455191457,
     "tx_1797174698196_418": 1797174888619,
     "tx_1797174720716_730": 1797174783934,
     "tx_1797174721747_726": 1797174743576,
@@ -1179,29 +1212,13 @@
     "debt_1795461568642_995": 1796155879414,
     "debt_1795461189346_365": 1796155879414,
     "debt_demo_1": 1796155879414,
-    "debt_demo_2": 1796155879414,
-    "tx_loan_sync_debt_1797174928845_174_262800_p": 1797455191457,
-    "tx_loan_sync_debt_1797174877371_452_160800_p": 1797455198490,
-    "tx_loan_sync_debt_1797174722800_432_262500_p": 1797455199781,
-    "tx_loan_sync_debt_1796792225686_242_262800_p": 1797455201015,
-    "tx_loan_sync_debt_1796792119950_887_262500_p": 1797455203776,
-    "tx_loan_adj_1797454891358_974": 1797455205090,
-    "tx_loan_adj_1797454898463_622": 1797455206321,
-    "tx_loan_adj_1797454921783_642": 1797455207494,
-    "tx_loan_adj_1797454929865_548": 1797455210367,
-    "tx_loan_adj_1797454972988_693": 1797455211765,
-    "tx_loan_adj_1797455334875_680": 1797455374754,
-    "tx_loan_adj_1797455392285_435": 1797455402438
+    "debt_demo_2": 1796155879414
   },
   "repairedEditKeys": [
-    "tx_loan_1796792225686_708_1796843759385"
-  ],
-  "repairedPendingEditKeys": [
-    "pend_loan_sync_debt_1797174722800_432_262500_UYU_debt_0",
-    "pend_loan_sync_debt_1796792225686_242_262800_UYU_debt_0",
-    "pend_loan_sync_debt_1796792119950_887_262800_UYU_debt_0",
-    "pend_loan_sync_debt_1797174877371_452_150000_UYU_debt_0",
-    "pend_loan_sync_debt_1797174928845_174_262800_UYU_debt_0"
+    "tx_loan_1796792225686_708_1796843759385",
+    "tx_loan_1796792173684_936_1796843768080",
+    "tx_loan_1796792119950_490_1796843773971",
+    "tx_loan_1796791960714_803_1796843783315"
   ],
   "reviewedEditKeys": [
     "tx_loan_1796791960714_803_1796843783315",
