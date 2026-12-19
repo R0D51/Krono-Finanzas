@@ -1,6 +1,6 @@
 {
   "syncCode": "KRONO-7749",
-  "updatedAt": 1797617694927,
+  "updatedAt": 1797651601530,
   "cloudWebhookUrl": "https://script.google.com/macros/s/AKfycby2HmNrwI4L6FbvK54Dc4--14QteiM68vc7rwA8BhO3Cj1qhXIizrClZUlhaV-KF7M8lA/exec",
   "exchangeRate": 41.5,
   "defaultCurrency": "UYU",
@@ -119,9 +119,27 @@
     "gtask_T1dfRnJ4S1J1YnV2YWtvZA",
     "gtask_a19fWnJmLWVDb1E0R0lUWQ",
     "gtask_VXFLZ3RQaVVVOU93dXZxdg",
-    "gtask_Ym90bHh5dmhHZENtWldQSA"
+    "gtask_Ym90bHh5dmhHZENtWldQSA",
+    "gtask_QzdkaFpwYkw5MmNPRXRUbQ",
+    "gtask_Tm92T1JvMmEzdlhUaWVIZg",
+    "gtask_b1dWQ2lzZXUwQURJeUlWMQ"
   ],
   "externalCommandHistory": [
+    {
+      "id": "gtask_b1dWQ2lzZXUwQURJeUlWMQ",
+      "command": "Gaste $1932 pesos con débito en herramientas, alicate, cuchilla pelacable y destornilladores",
+      "date": "18/12 20:38"
+    },
+    {
+      "id": "gtask_Tm92T1JvMmEzdlhUaWVIZg",
+      "command": "Cobre $12849 pesos de aguinaldo en cuenta itau",
+      "date": "18/12 20:37"
+    },
+    {
+      "id": "gtask_QzdkaFpwYkw5MmNPRXRUbQ",
+      "command": "Gaste $297 pesos en relé sonoff 5v en debito",
+      "date": "18/12 20:37"
+    },
     {
       "id": "gtask_UkVqTDRvWF9rWjB3NGt0Sw",
       "command": "Gasté $212 pesos en débito",
@@ -156,21 +174,6 @@
       "id": "gtask_ZDdTTlp3SEg4WGFXMTdtNA",
       "command": "Me transfirió Leo $1500 pesos a la cuenta",
       "date": "13/12 12:10"
-    },
-    {
-      "id": "gtask_N09sVFBqTzltYWYwa2pfeA",
-      "command": "Me ingresaron $1608 pesos en débito",
-      "date": "11/12 21:06"
-    },
-    {
-      "id": "gtask_UXVpT1g1OUJ6Z0RaQkZqVw",
-      "command": "Ingreso de $3400 pesos en efectivo",
-      "date": "11/12 01:31"
-    },
-    {
-      "id": "gtask_djNOdGdWWWtDMXMtUFRXZw",
-      "command": "Me ingresaron $100 dólares en efectivo",
-      "date": "10/12 03:40"
     }
   ],
   "accounts": [
@@ -187,7 +190,7 @@
       "id": "acc_1796791468742",
       "name": "Itaú Debito",
       "currency": "UYU",
-      "balance": 21280,
+      "balance": 31900,
       "icon": "🏦"
     },
     {
@@ -474,6 +477,45 @@
     }
   ],
   "transactions": [
+    {
+      "id": "tx_1797651601528_240",
+      "title": "🤖 herramientas, alicate, cuchilla pelacable y destornilladores",
+      "amount": 1932,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Hogar",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "18/12 20:38",
+      "timestamp": 1797637096723,
+      "fxRate": 41.5
+    },
+    {
+      "id": "tx_1797651601527_688",
+      "title": "🤖 aguinaldo",
+      "amount": 12849,
+      "currency": "UYU",
+      "type": "income",
+      "category": "Sueldo",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "18/12 20:37",
+      "timestamp": 1797637029920,
+      "fxRate": 41.5
+    },
+    {
+      "id": "tx_1797651601524_214",
+      "title": "🤖 relé sonoff 5v",
+      "amount": 297,
+      "currency": "UYU",
+      "type": "expense",
+      "category": "Tecnología",
+      "accountId": "acc_1796791468742",
+      "accountName": "Itaú Debito",
+      "date": "18/12 20:37",
+      "timestamp": 1797637029663,
+      "fxRate": 41.5
+    },
     {
       "id": "tx_yield_acc_1796794105401_2026-12-18",
       "title": "📈 Rendimiento diario Mercado Pago (5.75% TNA)",
@@ -1219,6 +1261,13 @@
     "tx_loan_1796792173684_936_1796843768080",
     "tx_loan_1796792119950_490_1796843773971",
     "tx_loan_1796791960714_803_1796843783315"
+  ],
+  "repairedPendingEditKeys": [
+    "pend_loan_sync_debt_1797174722800_432_262500_UYU_debt_0",
+    "pend_loan_sync_debt_1796792225686_242_262800_UYU_debt_0",
+    "pend_loan_sync_debt_1796792119950_887_262800_UYU_debt_0",
+    "pend_loan_sync_debt_1797174877371_452_150000_UYU_debt_0",
+    "pend_loan_sync_debt_1797174928845_174_262800_UYU_debt_0"
   ],
   "reviewedEditKeys": [
     "tx_loan_1796791960714_803_1796843783315",
